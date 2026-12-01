@@ -437,6 +437,8 @@ details.howto summary{font-size:17px}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C = code => `<div class="code"><button class="copy" type="button">Kopijuoti</button><pre><code>${esc(code.replace(/^\n/, ''))}</code></pre></div>`;
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+// Lietuviškas daugiskaitos pasirinkimas: plur(n, 'klausimas', 'klausimai', 'klausimų')
+const plur = (n, a, b, c) => { const t = n % 10, h = n % 100; return t === 1 && h !== 11 ? a : t >= 2 && (h < 12 || h > 19) ? b : c; };
 const nums = s => s.trim().split(/\s+/).filter(Boolean).map(Number);
 
 // ===== 11 klasė: VBE I dalis =====
@@ -2900,8 +2902,8 @@ function home() {
   main.innerHTML = `
   ${examCountdown()}
   <section class="hero">
-    <h1>${typeof ME !== 'undefined' && ME ? `Labas, ${esc((PROF?.display_name || '').split(' ')[0])}!` : 'Pasiruošimas informatikos VBE'}</h1>
-    <p class="lede">Teorija, ${MODS.reduce((s, m) => s + m.qs.length, 0)} klausimai su paaiškinimais, ${TASKS.length} programavimo užduočių ir bandomieji egzaminai – 11 ir 12 klasei.</p>
+    <h1>${typeof ME !== 'undefined' && ME ? 'Ką šiandien mokysiesi?' : 'Pasiruošimas informatikos VBE'}</h1>
+    <p class="lede">${(n => `Teorija, ${n} ${plur(n, 'klausimas', 'klausimai', 'klausimų')} su paaiškinimais`)(MODS.reduce((s, m) => s + m.qs.length, 0))}, ${TASKS.length} programavimo ${plur(TASKS.length, 'užduotis', 'užduotys', 'užduočių')} ir bandomieji egzaminai 11 ir 12 klasėms.</p>
   </section>
   <h2>Ką daryti toliau</h2>
   <div class="next">
@@ -3454,7 +3456,7 @@ async function teacherPage() {
    <div class="row"><button type="button" id="ncode">Sukurti naują kodą</button></div>
    <h2>Egzamino data</h2><p>Mokiniai pradžios puslapyje matys, kiek dienų liko iki egzamino. Datą rasite NŠA paskelbtame VBE tvarkaraštyje.</p>
    <div class="row"><label>Egzamino data<input type="date" id="exd" value="${esc(cur.exam_date || '')}"></label><button type="button" id="exds">Išsaugoti datą</button></div>
-  <details class="danger"><summary>Mokslo metų pabaiga</summary><p>Ištrins visų šios klasės mokinių pažangą bei užduotis ir atjungs mokinius nuo klasės. Mokinių paskyros liks – jas ištrinti galite Supabase skydelyje (Authentication → Users).</p>
+  <details class="danger"><summary>Mokslo metų pabaiga</summary><p>Bus ištrinta visų šios klasės mokinių pažanga ir klasės užduotys, o mokiniai bus atjungti nuo klasės. Mokinių paskyros liks – jas ištrinti galite Supabase skydelyje (Authentication → Users).</p>
   <div class="row"><label class="grow">Patvirtinimui įrašykite klasės pavadinimą<input id="clrn"></label><button type="button" id="clr">Išvalyti klasę</button></div>
   <button type="button" id="cdel">Ištrinti klasę</button></details></div>
   <div class="tpane" data-tp="mok" ${TV.tab === 'mok' ? '' : 'hidden'}>
@@ -3498,7 +3500,7 @@ function privacyPage() {
   const school = CFG?.schoolName || 'mokykla', contact = CFG?.contactEmail || '';
   main.innerHTML = `<section class="thead"><h1>Privatumo pranešimas</h1><p class="lede">Kokie duomenys renkami, kai naudojatės prisijungimu šioje svetainėje.</p></section><article class="prose">
   <h3>Kas tvarko duomenis</h3><p>Duomenų valdytojas – ${esc(school)}. Svetainę administruoja informatikos mokytojas${contact ? `, kontaktas: <b>${esc(contact)}</b>` : ''}.</p>
-  <h3>Kokie duomenys renkami</h3><ul><li><b>El. pašto adresas ir slaptažodis</b> – prisijungimui. Slaptažodis saugomas tik užšifruotas (maišos pavidalu), jo nemato niekas, ir mokytojas taip pat.</li><li><b>Rodomas vardas</b> – kad mokytojas atpažintų mokinį. Rekomenduojama naudoti vardą ir pavardės pirmąją raidę.</li><li><b>Klasė</b> – prie kurios mokinys prisijungė su kodu.</li><li><b>Mokymosi pažanga</b> – atsakymai į klausimus, išspręstos užduotys, bandomųjų egzaminų rezultatai, pateiktų darbų įvertinimai.</li><li><b>Mokytojo skirtų darbų sprendimai</b> – atsakymai, pradžios ir pateikimo laikas, įvertinimas.</li></ul>
+  <h3>Kokie duomenys renkami</h3><ul><li><b>El. pašto adresas ir slaptažodis</b> – prisijungimui. Slaptažodis saugomas tik užšifruotas (maišos pavidalu), jo nemato niekas, net mokytojas.</li><li><b>Rodomas vardas</b> – kad mokytojas atpažintų mokinį. Rekomenduojama naudoti vardą ir pavardės pirmąją raidę.</li><li><b>Klasė</b> – prie kurios mokinys prisijungė su kodu.</li><li><b>Mokymosi pažanga</b> – atsakymai į klausimus, išspręstos užduotys, bandomųjų egzaminų rezultatai, pateiktų darbų įvertinimai.</li><li><b>Mokytojo skirtų darbų sprendimai</b> – atsakymai, pradžios ir pateikimo laikas, įvertinimas.</li></ul>
   <p>Nerenkami asmens kodai, gimimo datos, adresai ar telefono numeriai. Įkeltų programų tekstas į serverį nesiunčiamas.</p>
   <h3>Kam naudojami</h3><p>Tik pasiruošimui informatikos egzaminui: kad pažanga išliktų tarp įrenginių ir mokytojas galėtų matyti, kurias temas reikia pakartoti. Duomenys nenaudojami reklamai ir neperduodami kitiems.</p>
   <h3>Kas mato</h3><p>Mokinys mato tik savo duomenis. Mokytojas mato tik savo klasių mokinių vardus ir pažangą. Tai užtikrina duomenų bazės prieigos taisyklės serveryje.</p>
@@ -3628,12 +3630,12 @@ function assignIntro(asg, sub, again) {
   const nq = M.qs.filter(Boolean).length, nt = M.tasks.filter(Boolean).length, pts = nq + M.tasks.reduce((s, x) => s + (x ? x.pts : 0), 0);
   const late = new Date(asg.due_at) < new Date();
   main.innerHTML = `<section class="thead"><p class="kicker"><a href="#uzduotys">Mano užduotys</a></p>${kindTag(asg.kind)}<h1>${esc(asg.title)}</h1>
-  <p class="lede">${nq ? `${nq} klausim${nq === 1 ? 'as' : nq < 10 ? 'ai' : 'ų'}` : ''}${nq && nt ? ' ir ' : ''}${nt ? `${nt} programavimo užduot${nt === 1 ? 'is' : 'ys'}` : ''} · iš viso ${pts} tšk.</p></section>
+  <p class="lede">${nq ? `${nq} ${plur(nq, 'klausimas', 'klausimai', 'klausimų')}` : ''}${nq && nt ? ' ir ' : ''}${nt ? `${nt} programavimo ${plur(nt, 'užduotis', 'užduotys', 'užduočių')}` : ''} · iš viso ${pts} tšk.</p></section>
   <div class="prose"><ul>
    <li>Terminas: <b>${fmtDT(asg.due_at)}</b>${late ? ' – <span class="badt">jau praėjo. Darbą pateikti dar galima, bet jis bus pažymėtas kaip pavėluotas.</span>' : ` (${leftTxt(asg.due_at)}).`}</li>
-   ${asg.time_limit ? `<li>Laiko limitas: <b>${asg.time_limit} min.</b> Laikas pradedamas skaičiuoti paspaudus „Pradėti“ ir nesustoja, net jei uždarysi naršyklę. Baigus laikui darbas pateikiamas automatiškai.</li>` : ''}
+   ${asg.time_limit ? `<li>Laiko limitas: <b>${asg.time_limit} min.</b> Laikas pradedamas skaičiuoti paspaudus „Pradėti“ ir nesustoja, net jei uždarysi naršyklę. Pasibaigus laikui, darbas pateikiamas automatiškai.</li>` : ''}
    <li>${asg.single_attempt ? '<b>Galimas tik vienas bandymas</b> – pateikus darbo pakeisti nebegalėsi.' : 'Galima spręsti kelis kartus – įskaitomas geriausias rezultatas.'}</li>
-   <li>${o.hide && !asg.revealed ? 'Pateikęs matysi tik surinktus taškus. Teisingus atsakymus mokytojas parodys vėliau.' : 'Pateikęs matysi, kuriuos atsakymus atsakei teisingai.'}</li>
+   <li>${o.hide && !asg.revealed ? 'Pateikęs matysi tik surinktus taškus. Teisingus atsakymus mokytojas parodys vėliau.' : 'Pateikęs matysi, į kuriuos klausimus atsakei teisingai.'}</li>
    ${nt ? '<li>Programavimo užduotį spręsk savo aplinkoje: nukopijuok pateiktus duomenis į failą, paleisk programą ir įklijuok rezultatų failo turinį.</li>' : ''}
    <li>Atsakymai išsaugomi automatiškai – nutrūkus ryšiui galėsi tęsti.</li></ul></div>
   <div class="row"><button id="ago2" class="pri big">${sub && !again ? 'Tęsti' : again ? 'Spręsti dar kartą' : 'Pradėti'}</button></div><p id="amsg2" class="badt" aria-live="polite"></p>`;
@@ -3710,7 +3712,7 @@ function reviewHTMLInto(box, L, A, showAns, ext, gradeMode) {
       d.classList.add('openq'); d.dataset.i = i;
       d.innerHTML = `<div class="qh"><span class="qn">${n}</span><p>${esc(q.q)}</p><span class="qp">${g && g.p != null ? `<b>${g.p} / ${OPEN_PTS} tšk.</b>` : `${OPEN_PTS} tšk.`}</span></div>${q.code ? `<div class="qcode"><span class="lang">C++</span>${C(q.code)}</div>` : ''}
       <h4>${gradeMode ? 'Mokinio atsakymas' : 'Tavo atsakymas'}</h4><div class="ansbox">${ansT ? esc(ansT) : '<span class="muted">(neatsakyta)</span>'}</div>
-      ${gradeMode ? `<div class="model"><h4>Pavyzdinis atsakymas</h4><p>${esc(q.model)}</p><h4>Kriterijai – pažymėkite, kas atsakyme yra</h4>${q.crit.map((c, k) => `<label class="ck"><input type="checkbox" data-gc="${k}" ${g?.c?.[k] ? 'checked' : ''}> ${esc(c)}</label>`).join('')}<p>Taškai: <b class="gp">${g?.p ?? 0}</b> / ${OPEN_PTS}</p></div>`
+      ${gradeMode ? `<div class="model"><h4>Pavyzdinis atsakymas</h4><p>${esc(q.model)}</p><h4>Kriterijai – pažymėkite tuos, kuriuos atsakymas atitinka</h4>${q.crit.map((c, k) => `<label class="ck"><input type="checkbox" data-gc="${k}" ${g?.c?.[k] ? 'checked' : ''}> ${esc(c)}</label>`).join('')}<p>Taškai: <b class="gp">${g?.p ?? 0}</b> / ${OPEN_PTS}</p></div>`
       : g && g.p != null ? `${showAns ? `<div class="model"><h4>Pavyzdinis atsakymas</h4><p>${esc(q.model)}</p></div>` : ''}` : '<p class="note">Šį atsakymą įvertins mokytojas.</p>'}`;
       if (gradeMode) d.querySelectorAll('[data-gc]').forEach(c => c.onchange = () => { const cs = q.crit.map((_, k) => d.querySelector(`[data-gc="${k}"]`).checked); d.querySelector('.gp').textContent = Math.round(OPEN_PTS * cs.filter(Boolean).length / q.crit.length * 2) / 2; });
       return;
@@ -3736,7 +3738,7 @@ async function assignResult(asg, sub, auto) {
   main.innerHTML = `<section class="thead"><p class="kicker"><a href="#uzduotys">Mano užduotys</a></p>${kindTag(asg.kind)}<h1>${esc(asg.title)}</h1>
   ${auto ? '<p class="note">Baigėsi laikas – darbas pateiktas automatiškai.</p>' : ''}</section>
   <section class="result-top"><div class="score"><span class="big">${got}<small> / ${max} tšk.</small></span><span>${pctOf(got, max)} %</span><span>Pažymys <b>${pend ? '–' : gradeOf(got, max, o.scale)}</b></span></div>
-  ${pend ? `<p class="note">${pend === 1 ? 'Vieną atvirąjį klausimą' : `${pend} atviruosius klausimus`} dar įvertins mokytojas – tada taškai ir pažymys pasikeis.</p>` : ''}
+  ${pend ? `<p class="note">${pend === 1 ? 'Vieną atvirąjį klausimą' : `${pend} ${plur(pend, 'atvirąjį klausimą', 'atviruosius klausimus', 'atvirųjų klausimų')}`} dar įvertins mokytojas – tada taškai ir pažymys pasikeis.</p>` : ''}
   <p class="muted">Pateikta ${fmtDT(sub.submitted_at)}${sub.late ? ' · <span class="badt">pavėluota</span>' : ''}${sub.attempts > 1 ? ` · bandymų: ${sub.attempts} (rodomas geriausias)` : ''}</p>
   ${sub.comment ? `<div class="tcomment"><b>Mokytojo komentaras</b><p>${esc(sub.comment)}</p></div>` : ''}
   ${!asg.single_attempt ? '<div class="row"><button id="again" type="button">Spręsti dar kartą</button></div>' : ''}</section>
@@ -3782,7 +3784,7 @@ async function assignNewPage() {
     <label class="ck"><input type="checkbox" id="o3"> Slėpti teisingus atsakymus, kol jų neatskleisiu (mokinys mato tik taškus)</label>
     <details><summary>Pažymių skalė</summary><p class="muted">Kiek procentų reikia pažymiui 10, 9, 8 … 2 (žemiau – 1).</p><input id="osc" value="${DEF_SCALE.join(', ')}"></details></div>
   </div>
-  <h2>3. Klausimai</h2><p class="muted">Pažymėk konkrečius klausimus arba nurodyk, kiek atsitiktinių klausimų iš temos gaus kiekvienas mokinys (jie skirsis). Klausimas – 1 taškas. Atvirieji klausimai (pažymėti „atviras“) verti 2 taškų – juos įvertinsite patys pagal kriterijus. Atsitiktiniai klausimai renkami tik iš automatiškai tikrinamų.</p>
+  <h2>3. Klausimai</h2><p class="muted">Pažymėkite konkrečius klausimus arba nurodykite, kiek atsitiktinių klausimų iš temos gaus kiekvienas mokinys (jie skirsis). Klausimas – 1 taškas. Atvirieji klausimai (pažymėti „atviras“) verti 2 taškų – juos įvertinsite patys pagal kriterijus. Atsitiktiniai klausimai renkami tik iš automatiškai tikrinamų.</p>
   ${MODS.filter(m => qsOf(m).length).map(m => `<details class="pick"><summary><b>${esc(m.title)}</b> <small class="muted">${m.part === 1 ? '11 kl.' : '12 kl.'} · ${qsOf(m).length} klaus.</small> <span class="pc" data-pc="${m.id}"></span></summary>
    <div class="row"><label>Atsitiktinių klausimų iš šios temos<input type="number" min="0" max="${m.qs.filter(gradable).length}" value="0" data-r="${m.id}"></label><button type="button" class="sm" data-all="${m.id}">Pažymėti visus</button></div>
    <div class="qpick">${qsOf(m).map(q => `<label class="ck"><input type="checkbox" data-q="${q.qid}" data-m="${m.id}"><span>${q.t === 'open' ? '<b class="ktag">atviras</b>' : ''}${esc(q.q)}${q.code ? ` <code>${esc(q.code.split('\n')[0])}…</code>` : ''} <small class="muted">${q.t === 'open' ? 'Pavyzdinis: ' + esc(q.model || '').slice(0, 120) : 'Ats.: ' + esc(correctText(q)).slice(0, 120)}</small></span></label>`).join('')}</div></details>`).join('')}
@@ -3808,7 +3810,7 @@ async function assignNewPage() {
     f.querySelectorAll('[data-p]:checked').forEach(c => it.push({ t: 'p', id: c.dataset.p, pts: Math.max(1, Math.min(100, Math.round(+f.querySelector(`[data-pp="${c.dataset.p}"]`).value || 10))) }));
     return it; };
   const sum = () => { const it = items(); const nq = it.reduce((s, x) => s + (x.t === 'q' || x.t === 'bq' ? 1 : x.t === 'r' || x.t === 'br' ? x.n : 0), 0), tp = it.filter(x => x.t === 'p'), nopen = it.filter(x => x.t === 'q' && QBYID.get(x.id)?.q.t === 'open').length, pts = nq + nopen * (OPEN_PTS - 1) + tp.reduce((s, x) => s + x.pts, 0);
-    $('nsum').textContent = `Iš viso: ${nq} klausim${nq === 1 ? 'as' : nq > 1 && nq < 10 ? 'ai' : 'ų'}${tp.length ? `, ${tp.length} programavimo užduot${tp.length === 1 ? 'is' : 'ys'}` : ''} · ${pts} tšk.`;
+    $('nsum').textContent = `Iš viso: ${nq} ${plur(nq, 'klausimas', 'klausimai', 'klausimų')}${tp.length ? `, ${tp.length} programavimo ${plur(tp.length, 'užduotis', 'užduotys', 'užduočių')}` : ''} · ${pts} tšk.`;
     MODS.forEach(m => { const el = f.querySelector(`[data-pc="${m.id}"]`); if (!el) return; const k = f.querySelectorAll(`[data-q][data-m="${m.id}"]:checked`).length, r = +f.querySelector(`[data-r="${m.id}"]`).value || 0; el.textContent = k || r ? `– pasirinkta ${k}${r ? ` + ${r} atsit.` : ''}` : ''; }); };
   f.addEventListener('input', sum); f.addEventListener('change', sum); sum();
   f.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { const cs = f.querySelectorAll(`[data-q][data-m="${b.dataset.all}"]`); const on = [...cs].some(c => !c.checked); cs.forEach(c => c.checked = on); sum(); });
@@ -3816,9 +3818,9 @@ async function assignNewPage() {
     e.preventDefault(); const msg = t => $('nmsg').textContent = t;
     const title = $('nt').value.trim(), it = items(), s = new Date($('ns').value), d = new Date($('nd').value), tl = $('nl').value ? Math.round(+$('nl').value) : null;
     const sc = $('osc').value.split(/[,;\s]+/).filter(Boolean).map(Number);
-    if (!title) return msg('Įrašyk pavadinimą.');
-    if (!it.length) return msg('Pasirink bent vieną klausimą arba užduotį.');
-    if (isNaN(s) || isNaN(d)) return msg('Nurodyk pradžios ir termino datas.');
+    if (!title) return msg('Įrašykite pavadinimą.');
+    if (!it.length) return msg('Pasirinkite bent vieną klausimą arba užduotį.');
+    if (isNaN(s) || isNaN(d)) return msg('Nurodykite pradžios ir termino datas.');
     if (d <= s) return msg('Terminas turi būti vėliau nei pradžia.');
     if (tl != null && !(tl >= 1 && tl <= 300)) return msg('Laiko limitas – nuo 1 iki 300 minučių.');
     if (sc.length !== 9 || sc.some(x => isNaN(x) || x < 0 || x > 100) || sc.some((x, i) => i && x > sc[i - 1])) return msg('Pažymių skalė: 9 mažėjantys skaičiai nuo 0 iki 100.');
@@ -3844,7 +3846,7 @@ async function assignTeacherPage(id) {
   const o = asg.opts || {};
   let BQ = {}; if (asg.items.some(x => x.t === 'bq' || x.t === 'br')) { const br = await bankLoad(); BQ = bankMap(br.list); }
   const people = (studs || []).filter(s => s.id !== ME.id).map(s => ({ ...s }));
-  (subs || []).forEach(s => { if (!people.some(p => p.id === s.student_id)) people.push({ id: s.student_id, display_name: '(nebe šioje klasėje)' }); });
+  (subs || []).forEach(s => { if (!people.some(p => p.id === s.student_id)) people.push({ id: s.student_id, display_name: '(jau ne šios klasės mokinys)' }); });
   const rows = people.map(p => { const s = (subs || []).find(x => x.student_id === p.id); let sc = null, warn = false;
     if (s?.submitted_at && s.answers?.L) { sc = scoreL(s.answers.L, s.answers, { BQ, keys: true, tg: s.tgrades }); warn = Math.abs(sc.auto + sc.bank - +s.got) > 1e-6; }
     return { p, s, sc, warn }; });
@@ -3876,7 +3878,7 @@ async function assignTeacherPage(id) {
   if (open) { const sc2 = reviewHTMLInto(document.getElementById('adet'), open.s.answers.L, open.s.answers, true, { BQ, keys: true, tg: open.s.tgrades }, true);
     document.getElementById('tgs').onclick = async () => { const { error } = await SB.rpc('teacher_grade', { a: id, student: open.p.id, grades: sc2.collect(), cmt: document.getElementById('tcm').value }); const m = document.getElementById('tgm'); if (error) { m.className = 'badt'; m.textContent = /teacher_grade|function/i.test(error.message) ? 'Pirmiausia Supabase paleiskite atnaujinimas2.sql.' : ERRLT(error.message); return; } assignTeacherPage(id); }; }
   main.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const r = rows[+b.dataset.v]; AV.open = AV.open === r.p.id ? null : r.p.id; assignTeacherPage(id); });
-  main.querySelectorAll('[data-rt]').forEach(b => { let armed = false; b.onclick = async () => { if (!armed) { armed = true; b.textContent = 'Ištrinti sprendimą? Spausk dar kartą'; return; } const r = rows[+b.dataset.rt]; const { error } = await SB.from('submissions').delete().eq('assignment_id', id).eq('student_id', r.p.id); if (error) return msg(ERRLT(error.message)); assignTeacherPage(id); }; });
+  main.querySelectorAll('[data-rt]').forEach(b => { let armed = false; b.onclick = async () => { if (!armed) { armed = true; b.textContent = 'Ištrinti sprendimą? Spauskite dar kartą'; return; } const r = rows[+b.dataset.rt]; const { error } = await SB.from('submissions').delete().eq('assignment_id', id).eq('student_id', r.p.id); if (error) return msg(ERRLT(error.message)); assignTeacherPage(id); }; });
   const rv = document.getElementById('arv'); if (rv) rv.onclick = async () => { const { error } = await SB.from('assignments').update({ revealed: !asg.revealed }).eq('id', id); if (error) return msg(ERRLT(error.message)); assignTeacherPage(id); };
   document.getElementById('adues').onclick = async () => { const d = new Date(document.getElementById('adue').value); if (isNaN(d) || d <= new Date(asg.starts_at)) return msg('Terminas turi būti vėliau nei pradžia.'); const { error } = await SB.from('assignments').update({ due_at: d.toISOString() }).eq('id', id); if (error) return msg(ERRLT(error.message)); msg('Terminas pakeistas.', true); };
   let armedD = false; const del = document.getElementById('adel');
@@ -3914,7 +3916,7 @@ function mistakesPage() {
   ${all.length ? `<div class="row"><button type="button" id="rvt" class="${RVALL ? '' : 'pri'}">${RVALL ? 'Rodyti tik šiandienos' : `Kartoti visus (${all.length})`}</button></div>` : ''}
   <div id="rvl"></div>`;
   const box = document.getElementById('rvl');
-  if (!list.length) box.innerHTML = all.length ? '<p class="note">Šiandien kartoti nieko nereikia. Gali pakartoti visus klausimus iš karto arba grįžti rytoj.</p>' : '<p class="note">Kol kas klaidų nėra. Spręsk temų klausimus – neteisingai atsakyti atsiras čia.</p>';
+  if (!list.length) box.innerHTML = all.length ? '<p class="note">Šiandien kartoti nieko nereikia. Gali pakartoti visus klausimus iš karto arba grįžti rytoj.</p>' : '<p class="note">Kol kas klaidų nėra. Spręsk temų klausimus – klausimai, į kuriuos atsakysi neteisingai, atsiras čia.</p>';
   list.forEach(([id], k) => { const { q, m } = QBYID.get(id); const d = document.createElement('div'); d.className = 'qcard'; box.appendChild(d);
     renderQ(d, q, k + 1, { mode: 'practice', onResult(ok) { const r = rvAnswer(q, ok); d.querySelector('.fb').insertAdjacentHTML('beforeend', `<p class="note">${esc(m.short)} · ${r.done ? '<b class="okt">Išmokta – daugiau nebekartosi.</b>' : ok ? `Kitas kartojimas po ${RV_GAPS[r.b]} d.` : 'Pakartosi rytoj.'}</p>`); renderNav('klaidos'); } }); });
   const t = document.getElementById('rvt'); if (t) t.onclick = () => { RVALL = !RVALL; mistakesPage(); };
@@ -3977,7 +3979,7 @@ async function bankPage() {
    <label>Klausimas<textarea id="bq" rows="3" style="font-family:inherit;font-size:16px" maxlength="2000"></textarea></label>
    <label>C++ kodas (nebūtina)<textarea id="bc" rows="4" maxlength="4000" placeholder="int a = 5;&#10;cout << a / 2;"></textarea></label>
    <div id="bmc"><p class="muted" style="margin:10px 0 4px">Atsakymų variantai – pažymėkite teisingą.</p>${[0, 1, 2, 3].map(i => `<div class="row bopt"><input type="radio" name="bcor" value="${i}" ${i ? '' : 'checked'} aria-label="Teisingas ${i + 1} variantas"><input data-o="${i}" maxlength="300" placeholder="${i + 1} variantas${i > 1 ? ' (nebūtina)' : ''}"></div>`).join('')}</div>
-   <div id="bin" hidden><label>Teisingi atsakymai – kiekvienas naujoje eilutėje<textarea id="ba" rows="3" style="font-family:inherit;font-size:16px" placeholder="256&#10;256 spalvos"></textarea></label><p class="note">Didžiosios ir mažosios raidės, tarpai pradžioje ir pabaigoje bei kablelis vietoj taško nesvarbūs.</p></div>
+   <div id="bin" hidden><label>Teisingi atsakymai (kiekvieną rašykite naujoje eilutėje)<textarea id="ba" rows="3" style="font-family:inherit;font-size:16px" placeholder="256&#10;256 spalvos"></textarea></label><p class="note">Didžiosios ir mažosios raidės, tarpai pradžioje ir pabaigoje bei kablelis vietoj taško nesvarbūs.</p></div>
    <div class="row"><button class="pri" id="bsave">Pridėti klausimą</button></div><p id="bmsg" aria-live="polite"></p></form>
   <h2>Mano klausimai (${list.length})</h2>
   ${list.length ? topics.map(t => `<h3>${esc(topicName(t))}</h3>${list.filter(q => q.topic === t).map(q => `<div class="qcard bankq"><div class="qh"><p>${esc(q.q)}</p><button type="button" class="sm" data-del="${q.id}">Ištrinti</button></div>${q.code ? C(q.code) : ''}
