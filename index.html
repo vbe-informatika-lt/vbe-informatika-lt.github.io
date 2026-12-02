@@ -8287,6 +8287,17 @@ document.addEventListener('click', e => {
   const fb = () => { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Pažymėta – spausk Ctrl+C'; };
   try { navigator.clipboard.writeText(txt).then(ok, fb); } catch (err) { fb(); }
 });
+// ---------- šviesi / tamsi tema ----------
+(() => {
+  const b = document.getElementById('themebtn'); if (!b) return;
+  const set = (dark, keep) => {
+    if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+    b.textContent = dark ? '☀' : '☾'; b.setAttribute('aria-label', dark ? 'Įjungti šviesią temą' : 'Įjungti tamsią temą'); b.setAttribute('aria-pressed', dark);
+    if (keep) { try { localStorage.setItem('vbe-theme', dark ? 'dark' : 'light'); } catch (e) {} }
+  };
+  set(document.documentElement.dataset.theme === 'dark', false);
+  b.onclick = () => set(document.documentElement.dataset.theme !== 'dark', true);
+})();
 route();
 cloudInit();
 }
