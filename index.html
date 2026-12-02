@@ -133,6 +133,22 @@ pre.fmt{background:var(--plane);border-radius:8px;padding:10px 14px;overflow-x:a
 .qh p{margin:0;flex:1;font-weight:600;overflow-wrap:anywhere}
 .qn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
 .qp{flex:none;font-size:13.5px;color:var(--mut);white-space:nowrap}
+.solbox{margin:14px 0}.solbox .codehelp{margin-top:0}
+.codehelp{margin-top:12px;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}
+.codehelp summary{cursor:pointer;font-weight:700;color:var(--pri)}
+.codehelp h4{margin:14px 0 6px}
+.cx{font-size:14px;border-radius:8px;background:var(--plane);padding:8px 0;overflow-x:auto}
+.cxr{display:grid;grid-template-columns:minmax(220px,max-content) 1fr;gap:18px;padding:2px 14px;align-items:baseline}
+.cxr:hover{background:color-mix(in srgb,var(--pri) 8%,transparent)}
+.cxr>code{white-space:pre;font-size:13.5px;background:none;padding:0}
+.cxr>span{color:var(--mut);font-size:13.5px;line-height:1.45}
+.cxr>span code{font-size:12.5px}
+.tblw{overflow-x:auto}.trc{margin:10px 0}.trh{margin:0 0 6px;font-weight:600}
+.trc table{border-collapse:collapse;font-size:14px}
+.trc th,.trc td{border:1px solid var(--line);padding:4px 10px;text-align:left;white-space:nowrap}
+.trc thead th{background:var(--plane)}.trc tbody th{font-weight:500;color:var(--mut)}
+@media (max-width:700px){.cxr{grid-template-columns:1fr;gap:0;padding:4px 12px}.cxr>span:empty{display:none}}
+@media print{.codehelp{display:none}}
 .qcode{position:relative}.qcode .lang{position:absolute;top:-2px;left:12px;font-size:12px;color:var(--mut);z-index:1}
 .qcode .code pre{padding-top:22px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -586,11 +602,13 @@ MODS.push({
 ${C(`
 int s = 0;
 for (int i = 1; i <= 4; i++) {
-    if (i % 2 == 0) s += i;
-    else s -= 1;
+    if (i % 2 == 0) {
+        s += i;
+    } else {
+        s -= 1;
+    }
 }
-cout << s;
-`)}
+cout << s;`)}
 <div class="scroll"><table>
 <thead><tr><th>i</th><th>i % 2 == 0?</th><th>s</th></tr></thead>
 <tbody><tr><td>–</td><td>–</td><td>0</td></tr><tr><td>1</td><td>ne</td><td>−1</td></tr><tr><td>2</td><td>taip</td><td>1</td></tr><tr><td>3</td><td>ne</td><td>0</td></tr><tr><td>4</td><td>taip</td><td>4</td></tr></tbody></table></div>
@@ -624,63 +642,68 @@ cout << s;
 <h3>Masyvo algoritmai</h3>
 <p><b>Elemento šalinimas</b> iš k-osios vietos: visi elementai nuo k + 1 pastumiami viena vieta į kairę, o kiekis sumažinamas.</p>
 ${C(`
-for (int i = k; i < n - 1; i++)
+for (int i = k; i < n - 1; i++) {
     a[i] = a[i + 1];
-n--;
-`)}
+}
+n--;`)}
 <p><b>Elemento įterpimas</b> į k-ąją vietą: elementai pastumiami į dešinę, pradedant nuo galo (kitaip juos perrašytume).</p>
 ${C(`
-for (int i = n; i > k; i--)
+for (int i = n; i > k; i--) {
     a[i] = a[i - 1];
+}
 a[k] = x;
-n++;
-`)}
+n++;`)}
 <p><b>Rikiavimas išrinkimu</b> (didėjimo tvarka): kiekvienai pozicijai i randame mažiausią elementą tarp likusių ir sukeičiame.</p>
 ${C(`
 for (int i = 0; i < n - 1; i++) {
     int m = i;
-    for (int j = i + 1; j < n; j++)
-        if (a[j] < a[m]) m = j;
+    for (int j = i + 1; j < n; j++) {
+        if (a[j] < a[m]) {
+            m = j;
+        }
+    }
     swap(a[i], a[m]);
-}
-`)}
+}`)}
 <p><b>Burbulo rikiavimas</b>: lyginame gretimus elementus ir, jei jie netvarkingi, sukeičiame. Po kiekvieno pilno perėjimo didžiausias likęs elementas „išplaukia“ į galą.</p>
 ${C(`
-for (int i = 0; i < n - 1; i++)
-    for (int j = 0; j < n - 1 - i; j++)
-        if (a[j] > a[j + 1]) swap(a[j], a[j + 1]);
-`)}
+for (int i = 0; i < n - 1; i++) {
+    for (int j = 0; j < n - 1 - i; j++) {
+        if (a[j] > a[j + 1]) {
+            swap(a[j], a[j + 1]);
+        }
+    }
+}`)}
 <p>Jei sąlygoje <code>a[j] &gt; a[j + 1]</code> pakeistume į <code>a[j] &lt; a[j + 1]</code>, masyvas būtų rikiuojamas mažėjimo tvarka.</p>
 
 <h3>Eilutės ir failai</h3>
 ${C(`
 string s = "Informatika";
-cout << s.length();      // 11
-cout << s[0];            // I (numeruojama nuo 0)
-cout << s.substr(2, 4);  // form - 4 simboliai nuo 2-osios pozicijos
+cout << s.length();     // 11
+cout << s[0];           // I (numeruojama nuo 0)
+cout << s.substr(2, 4); // form - 4 simboliai nuo 2-osios pozicijos
 
-ifstream fin("Duomenys.txt");   // skaitymas iš failo
+ifstream fin("Duomenys.txt"); // skaitymas iš failo
 int n;
-fin >> n;
-`)}`,
+fin >> n;`)}`,
   qs: [
     { t: 'in', q: 'Ką išves programa?', code: `int x = 17, y = 5;\ncout << x / y << " " << x % y;`, ans: ['3 2'], e: '17 / 5 = 3 (sveikoji dalyba), 17 % 5 = 2.' },
-    { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 1; i <= 5; i++)\n    s += i * i;\ncout << s;`, ans: ['55'], e: '1 + 4 + 9 + 16 + 25 = 55.' },
-    { t: 'in', q: 'Ką išves programa?', code: `int k = 0;\nfor (int i = 10; i > 0; i -= 3)\n    k++;\ncout << k;`, ans: ['4'], e: 'i įgyja reikšmes 10, 7, 4, 1 – ciklas vykdomas 4 kartus.' },
-    { t: 'in', q: 'Ką išves programa?', code: `int a[] = {4, 8, 1, 9, 3};\nint m = 0;\nfor (int i = 1; i < 5; i++)\n    if (a[i] > a[m]) m = i;\ncout << m;`, ans: ['3'], e: 'Programa ieško didžiausio elemento indekso. Didžiausias – 9, jo indeksas 3 (numeruojama nuo 0).' },
+    { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 1; i <= 5; i++) {\n    s += i * i;\n}\ncout << s;`, ans: ['55'], e: '1 + 4 + 9 + 16 + 25 = 55.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int k = 0;\nfor (int i = 10; i > 0; i -= 3) {\n    k++;\n}\ncout << k;`, ans: ['4'], e: 'i įgyja reikšmes 10, 7, 4, 1 – ciklas vykdomas 4 kartus.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int a[] = {4, 8, 1, 9, 3};\nint m = 0;\nfor (int i = 1; i < 5; i++) {\n    if (a[i] > a[m]) {\n        m = i;\n    }\n}\ncout << m;`, ans: ['3'], e: 'Programa ieško didžiausio elemento indekso. Didžiausias – 9, jo indeksas 3 (numeruojama nuo 0).' },
     { t: 'in', q: 'Ką išves programa?', code: `int n = 1234, s = 0;\nwhile (n > 0) {\n    s += n % 10;\n    n /= 10;\n}\ncout << s;`, ans: ['10'], e: 'Ciklas sudeda skaitmenis: 4 + 3 + 2 + 1 = 10.' },
-    { t: 'in', q: 'Ką išves programa?', code: `string s = "programa";\nint k = 0;\nfor (int i = 0; i < s.length(); i++)\n    if (s[i] == 'a') k++;\ncout << k;`, ans: ['2'], e: 'Raidė „a“ eilutėje pasitaiko du kartus.' },
+    { t: 'in', q: 'Ką išves programa?', code: `string s = "programa";\nint k = 0;\nfor (int i = 0; i < s.length(); i++) {\n    if (s[i] == 'a') {\n        k++;\n    }\n}\ncout << k;`, ans: ['2'], e: 'Raidė „a“ eilutėje pasitaiko du kartus.' },
     { t: 'in', q: 'Ką išves programa?', code: `int s = 0;
-for (int i = 2; i <= 10; i += 4)
+for (int i = 2; i <= 10; i += 4) {
     s = s + i;
+}
 cout << s;`, ans: ['18'], e: 'i įgyja reikšmes 2, 6, 10. Suma 18.' },
-    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {5, 2, 7, 1};\nint n = 4, k = 1;\nfor (int i = k; i < n - 1; i++)\n    a[i] = a[i + 1];\nn--;\nfor (int i = 0; i < n; i++)\n    cout << a[i] << " ";`, ans: ['5 7 1'], e: 'Pašalinamas elementas su indeksu 1 (reikšmė 2), likusieji pastumiami į kairę.' },
+    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {5, 2, 7, 1};\nint n = 4, k = 1;\nfor (int i = k; i < n - 1; i++) {\n    a[i] = a[i + 1];\n}\nn--;\nfor (int i = 0; i < n; i++) {\n    cout << a[i] << " ";\n}`, ans: ['5 7 1'], e: 'Pašalinamas elementas su indeksu 1 (reikšmė 2), likusieji pastumiami į kairę.' },
     { t: 'mc', q: 'Kurią sąlygą reikia įrašyti, kad būtų atrinkti skaičiai, kurie NEPRIKLAUSO intervalui [10; 20]?', a: ['x >= 10 && x <= 20', 'x < 10 || x > 20', 'x < 10 && x > 20', '!(x < 10 || x > 20)'], c: 1, e: 'Skaičius nepriklauso intervalui, jei jis mažesnis už 10 ARBA didesnis už 20. Sąlyga su && niekada nebus teisinga.' },
     { t: 'mc', q: 'Burbulo rikiavime parašyta sąlyga if (a[j] < a[j + 1]) swap(a[j], a[j + 1]). Kokia tvarka bus surikiuotas masyvas?', a: ['Didėjimo', 'Mažėjimo', 'Atsitiktine', 'Masyvas nepasikeis'], c: 1, e: 'Elementai sukeičiami, kai kairysis mažesnis – mažesni keliauja į galą, todėl tvarka mažėjanti.' },
     { t: 'mc', q: 'Įterpiant elementą į masyvo vidurį, kodėl elementus reikia stumti nuo galo?', a: ['Nes taip greičiau', 'Kad neperrašytume dar nepastumtų reikšmių', 'Nes C++ kitaip neleidžia', 'Nereikia – galima ir nuo pradžios'], c: 1, e: 'Stumiant nuo pradžios, a[k + 1] būtų perrašytas a[k] reikšme prieš tai, kai a[k + 1] perkeliamas toliau.' },
     { t: 'ord', q: 'Sudėliok rikiavimo išrinkimu žingsnius tinkama tvarka (vienai pozicijai i).', items: ['Laikome, kad mažiausias elementas yra pozicijoje i', 'Peržiūrime elementus nuo i + 1 iki galo', 'Radę mažesnį, įsimename jo vietą', 'Sukeičiame elementą pozicijoje i su rastu mažiausiu'], e: 'Taip kiekvienoje pozicijoje atsiduria mažiausias iš likusių elementų.' },
     { t: 'in', q: 'Ką išves programa?', code: `string s = "Informatika";\ncout << s.substr(2, 4);`, ans: ['form'], e: 'substr(2, 4) – 4 simboliai pradedant nuo indekso 2: f, o, r, m.' },
-    { t: 'in', q: 'Ką išves programa?', code: `bool a = true, b = false;\nif (a && !b) cout << 1;\nelse cout << 0;`, ans: ['1'], e: '!b = true, todėl a && !b = true.' }
+    { t: 'in', q: 'Ką išves programa?', code: `bool a = true, b = false;\nif (a && !b) {\n    cout << 1;\n} else {\n    cout << 0;\n}`, ans: ['1'], e: '!b = true, todėl a && !b = true.' }
   ]
 });
 
@@ -1110,11 +1133,11 @@ ${C(`
 using namespace std;
 
 int main() {
-    ifstream fin("Duomenys.txt");     // skaitymui
-    ofstream fout("Rezultatai.txt");  // rašymui
+    ifstream fin("Duomenys.txt");    // skaitymui
+    ofstream fout("Rezultatai.txt"); // rašymui
 
     int n;
-    fin >> n;                          // kaip cin, tik iš failo
+    fin >> n; // kaip cin, tik iš failo
     for (int i = 0; i < n; i++) {
         string vardas;
         int k;
@@ -1123,31 +1146,30 @@ int main() {
     }
     fout << "Rezultatas" << endl;
     return 0;
-}
-`)}
+}`)}
 <p>Failas <code>Duomenys.txt</code> turi būti tame pačiame aplanke kaip ir programa (arba jos paleidimo aplanke). Jei programa „nieko neperskaito“, pirmiausia patikrink failo vardą ir vietą.</p>
 
 <h3>Kai eilučių skaičius nežinomas</h3>
 ${C(`
 int x;
-while (fin >> x) {     // skaito, kol pavyksta
+while (fin >> x) { // skaito, kol pavyksta
     // ...
 }
 
 string eil;
-while (getline(fin, eil)) {   // skaito po visą eilutę
-    if (eil.empty()) continue; // tuščias eilutes praleidžiame
+while (getline(fin, eil)) { // skaito po visą eilutę
+    if (eil.empty()) {
+        continue; // tuščias eilutes praleidžiame
+    }
     // ...
-}
-`)}
+}`)}
 
 <h3>Kodėl reikia ignore()</h3>
 <p><code>fin &gt;&gt; n</code> perskaito skaičių, bet eilutės pabaigos simbolis lieka. Tada <code>getline</code> perskaitys tuščią eilutę. Todėl:</p>
 ${C(`
 fin >> n;
-fin.ignore();          // praleidžiame likusį '\\n'
-getline(fin, pavadinimas);
-`)}
+fin.ignore(); // praleidžiame likusį '\\n'
+getline(fin, pavadinimas);`)}
 <p>NŠA analizėje minima dažna klaida – <b>maišomas skaitymas po žodį (&gt;&gt;) ir po eilutę (getline)</b>, todėl duomenys perskaitomi neteisingai.</p>
 
 <h3>CSV failai</h3>
@@ -1155,16 +1177,17 @@ getline(fin, pavadinimas);
 ${C(`
 string eil;
 while (getline(fin, eil)) {
-    if (eil.empty()) continue;
+    if (eil.empty()) {
+        continue;
+    }
     stringstream ss(eil);
     string miestas, mokykla, saka, sk;
     getline(ss, miestas, ';');
-    getline(ss, mokykla, ';');   // gali būti tuščia eilutė ""
+    getline(ss, mokykla, ';'); // gali būti tuščia eilutė ""
     getline(ss, saka, ';');
     getline(ss, sk, ';');
-    int dalyviai = stoi(sk);     // tekstą paverčiame skaičiumi
-}
-`)}
+    int dalyviai = stoi(sk); // tekstą paverčiame skaičiumi
+}`)}
 <p><code>stoi</code> – į <code>int</code>, <code>stod</code> – į <code>double</code>. Jei faile yra Windows eilučių pabaigos (<code>\\r</code>), paskutinis laukas gali turėti nematomą simbolį – <code>stoi</code> jį ignoruoja, bet lyginant tekstus jį reikia pašalinti.</p>
 
 <h3>Eilučių funkcijos</h3>
@@ -1183,16 +1206,15 @@ while (getline(fin, eil)) {
 <h3>Rezultatų formatavimas</h3>
 ${C(`
 double vid = 7.4567;
-fout << fixed << setprecision(2) << vid;   // 7.46
-fout << setw(10) << left << "Ona";         // vardas 10 simbolių pločio lauke
-`)}
+fout << fixed << setprecision(2) << vid; // 7.46
+fout << setw(10) << left << "Ona";       // vardas 10 simbolių pločio lauke`)}
 <p><code>fixed</code> + <code>setprecision(2)</code> visada išveda lygiai 2 skaitmenis po taško. Užduotyse dažnai prašoma „du skaitmenys po kablelio“ – tikrink, kad tai padaryta. Vidurkis turi būti <code>double</code>: <code>suma / (double)kiek</code>, kitaip įvyks sveikųjų skaičių dalyba.</p>`,
   qs: [
     { t: 'in', q: 'Ką išves programa?', code: `string s = "Vilnius";\ncout << s.substr(1, 3) << s.length();`, ans: ['iln7'], e: 'substr(1, 3) – „iln“, ilgis 7, išvedama be tarpo.' },
     { t: 'in', q: 'Ką išves programa?', code: `int suma = 7, kiek = 2;\ncout << suma / kiek << " ";\ncout << fixed << setprecision(2) << suma / (double)kiek;`, ans: ['3 3.50'], e: 'Pirmoje vietoje sveikųjų dalyba (3), antroje – realiųjų (3.50).' },
     { t: 'in', q: 'Ką išves programa?', code: `string eil = "Kaunas;;Futbolas;8";\nstringstream ss(eil);\nstring a, b, c, d;\ngetline(ss, a, ';');\ngetline(ss, b, ';');\ngetline(ss, c, ';');\ngetline(ss, d, ';');\ncout << b.length() << " " << c << " " << stoi(d) * 2;`, ans: ['0 Futbolas 16'], e: 'Antrasis laukas tuščias (ilgis 0), trečias – „Futbolas“, ketvirtas – 8.' },
     { t: 'in', q: 'Ką išves programa?', code: `string s = "informatika";\nint p = s.find("ma");\ncout << p;`, ans: ['5'], e: 'Indeksai: i0 n1 f2 o3 r4 m5 – „ma“ prasideda 5-oje pozicijoje.' },
-    { t: 'in', q: 'Ką išves programa?', code: `string s = "abc";\nstring r = "";\nfor (int i = s.length() - 1; i >= 0; i--)\n    r += s[i];\ncout << r;`, ans: ['cba'], e: 'Eilutė apverčiama.' },
+    { t: 'in', q: 'Ką išves programa?', code: `string s = "abc";\nstring r = "";\nfor (int i = s.length() - 1; i >= 0; i--) {\n    r += s[i];\n}\ncout << r;`, ans: ['cba'], e: 'Eilutė apverčiama.' },
     { t: 'mc', q: 'Faile pirmoje eilutėje yra skaičius n, o toliau – n eilučių su knygų pavadinimais (su tarpais). Kaip teisingai perskaityti?', a: ['fin >> n; ir cikle fin >> pavadinimas;', 'fin >> n; fin.ignore(); ir cikle getline(fin, pavadinimas);', 'getline(fin, n);', 'cikle getline(fin, pavadinimas); be n skaitymo'], c: 1, e: 'Pavadinimai su tarpais skaitomi getline, o po skaičiaus reikia praleisti eilutės pabaigą.' },
     { t: 'mc', q: 'Kaip išvesti realųjį skaičių x su lygiai dviem skaitmenimis po taško?', a: ['cout << setprecision(2) << x;', 'cout << fixed << setprecision(2) << x;', 'cout << round(x, 2);', 'cout << (int)(x * 100);'], c: 1, e: 'Be fixed setprecision(2) reiškia 2 reikšminius skaitmenis, ne 2 po taško.' },
     { t: 'mc', q: 'Programa neranda failo Duomenys.txt, nors jis yra. Kokia dažniausia priežastis?', a: ['Failas per didelis', 'Failas yra ne tame aplanke, kuriame paleidžiama programa, arba jo vardas skiriasi', 'Trūksta #include <cmath>', 'Failas turi būti .csv'], c: 1, e: 'Failo vardas ir vieta turi tiksliai sutapti, įskaitant didžiąsias raides ir plėtinį.' }
@@ -1215,20 +1237,18 @@ struct Mokinys {
 
 Mokinys m;
 m.vardas = "Ona";
-m.taskai = 9;
-`)}
+m.taskai = 9;`)}
 
 <h3>Struktūrų masyvas ir masyvas struktūroje</h3>
 ${C(`
 struct Knyga {
     string pavadinimas;
-    int k;                    // kiek įvertinimų
-    int ivert[10];            // masyvas struktūros viduje
+    int k;         // kiek įvertinimų
+    int ivert[10]; // masyvas struktūros viduje
 };
 
-Knyga kn[100];                // struktūrų masyvas (arba vector<Knyga>)
-kn[0].ivert[2] = 5;           // pirmos knygos trečias įvertinimas
-`)}
+Knyga kn[100];      // struktūrų masyvas (arba vector<Knyga>)
+kn[0].ivert[2] = 5; // pirmos knygos trečias įvertinimas`)}
 <p>Patogu naudoti <code>vector</code>: <code>vector&lt;Knyga&gt; kn;</code> ir pridėti <code>kn.push_back(x);</code> – tada nereikia atskiro kiekio kintamojo.</p>
 
 <h3>Funkcijos</h3>
@@ -1236,57 +1256,63 @@ kn[0].ivert[2] = 5;           // pirmos knygos trečias įvertinimas
 ${C(`
 double Vidurkis(const Knyga &kn) {
     int s = 0;
-    for (int i = 0; i < kn.k; i++) s += kn.ivert[i];
+    for (int i = 0; i < kn.k; i++) {
+        s += kn.ivert[i];
+    }
     return (double)s / kn.k;
-}
-`)}
+}`)}
 <p><b>Procedūra</b> (<code>void</code>) su parametrais per nuorodą (&amp;) gali pakeisti perduotus kintamuosius:</p>
 ${C(`
-void Skaityti(vector<Knyga> &kn) {          // & - pakeitimai matomi main
+void Skaityti(vector<Knyga> &kn) { // & - pakeitimai matomi main
     ifstream fin("Duomenys.txt");
     int n;
     fin >> n;
     for (int i = 0; i < n; i++) {
         Knyga x;
         fin >> x.pavadinimas >> x.k;
-        for (int j = 0; j < x.k; j++) fin >> x.ivert[j];
+        for (int j = 0; j < x.k; j++) {
+            fin >> x.ivert[j];
+        }
         kn.push_back(x);
     }
-}
-`)}
+}`)}
 
 <h3>Perdavimas reikšme ir nuoroda</h3>
 ${C(`
-void A(int x)  { x = x * 2; }    // gauna kopiją
-void B(int &x) { x = x * 2; }    // gauna nuorodą į originalą
+void A(int x) {
+    x = x * 2;
+} // gauna kopiją
+void B(int &x) {
+    x = x * 2;
+} // gauna nuorodą į originalą
 
 int a = 5;
-A(a);   // a lieka 5
-B(a);   // a tampa 10
-`)}
+A(a); // a lieka 5
+B(a); // a tampa 10`)}
 <p>Dideles struktūras ar vektorius, kurių nekeisi, perduok <code>const &amp;</code> – nekopijuojama ir apsaugoma nuo netyčinio pakeitimo.</p>
 
 <h3>Programos struktūra egzamine</h3>
 ${C(`
-struct Mokinys { ... };
+struct Mokinys {
+    ...
+};
 
 void Skaityti(vector<Mokinys> &m);
 double Vidurkis(const vector<Mokinys> &m);
 void Rasyti(const vector<Mokinys> &m, double vid);
 
 int main() {
-    vector<Mokinys> m;       // jokių globaliųjų kintamųjų
+    vector<Mokinys> m; // jokių globaliųjų kintamųjų
     Skaityti(m);
     double vid = Vidurkis(m);
     Rasyti(m, vid);
     return 0;
-}
-`)}
+}`)}
 <p>Vertinant atskiri taškai skiriami už duomenų struktūrų aprašymą, duomenų skaitymą funkcija ir už kodo stilių (aiškūs pavadinimai, komentarai).</p>`,
   qs: [
-    { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nvoid A(int x) { x = x * 2; }\nvoid B(int &x) { x = x + 3; }\nint main() {\n    int a = 5;\n    A(a);\n    B(a);\n    cout << a;\n}`, ans: ['8'], e: 'A gauna kopiją – a nesikeičia. B gauna nuorodą – a = 5 + 3 = 8.' },
-    { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nstruct T { string v; int t[3]; };\nint Suma(T x) {\n    int s = 0;\n    for (int i = 0; i < 3; i++) s += x.t[i];\n    return s;\n}\nint main() {\n    T a = {"Ona", {4, 7, 2}};\n    cout << a.v << " " << Suma(a);\n}`, ans: ['Ona 13'], e: 'Funkcija sudeda struktūros masyvo elementus: 4 + 7 + 2 = 13.' },
-    { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint F(int n) {\n    if (n % 2 == 0) return n / 2;\n    return 3 * n + 1;\n}\nint main() {\n    int x = 6, k = 0;\n    while (x != 1) { x = F(x); k++; }\n    cout << k;\n}`, ans: ['8'], e: '6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1: 8 žingsniai.' },
+    { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nvoid A(int x) {\n    x = x * 2;\n}\nvoid B(int &x) {\n    x = x + 3;\n}\nint main() {\n    int a = 5;\n    A(a);\n    B(a);\n    cout << a;\n}`, ans: ['8'], e: 'A gauna kopiją – a nesikeičia. B gauna nuorodą – a = 5 + 3 = 8.' },
+    { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nstruct T {\n    string v;\n    int t[3];\n};\nint Suma(T x) {\n    int s = 0;\n    for (int i = 0; i < 3; i++) {\n        s += x.t[i];\n    }\n    return s;\n}\nint main() {\n    T a = {"Ona", {4, 7, 2}};\n    cout << a.v << " " << Suma(a);\n}`, ans: ['Ona 13'], e: 'Funkcija sudeda struktūros masyvo elementus: 4 + 7 + 2 = 13.' },
+    { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint F(int n) {\n    if (n % 2 == 0) {\n        return n / 2;\n    }\n    return 3 * n + 1;\n}\nint main() {\n    int x = 6, k = 0;\n    while (x != 1) {\n        x = F(x);\n        k++;\n    }\n    cout << k;\n}`, ans: ['8'], e: '6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1: 8 žingsniai.' },
     { t: 'mc', q: 'Kodėl egzamino užduotyje draudžiami globalieji kintamieji?', a: ['Nes jie lėtesni', 'Kad funkcijos būtų nepriklausomos ir duomenys perduodami aiškiai, parametrais', 'Nes C++ jų nepalaiko', 'Nes jie užima daugiau atminties'], c: 1, e: 'Tai vertinama kaip gera programavimo praktika.' },
     { t: 'mc', q: 'Funkcija void Skaityti(vector<Mokinys> m) perskaito duomenis į m, bet main funkcijoje vektorius lieka tuščias. Kodėl?', a: ['Vektorius per mažas', 'Trūksta &: funkcija pildo kopiją', 'Reikia return', 'Failas tuščias'], c: 1, e: 'Turi būti vector<Mokinys> &m, kad būtų keičiamas originalas.' },
     { t: 'mc', q: 'Kaip kreiptis į trečiosios knygos pirmąjį įvertinimą, jei Knyga kn[100], o struktūroje yra masyvas ivert?', a: ['kn.ivert[3][1]', 'kn[2].ivert[0]', 'kn[3].ivert[1]', 'ivert[0].kn[2]'], c: 1, e: 'Indeksai prasideda nuo 0: trečioji knyga – kn[2], pirmasis įvertinimas – ivert[0].' },
@@ -1304,50 +1330,59 @@ ${C(`
 int suma = 0, mx = m[0].taskai, kur = 0;
 for (int i = 0; i < m.size(); i++) {
     suma += m[i].taskai;
-    if (m[i].taskai > mx) { mx = m[i].taskai; kur = i; }  // > - pirmas iš lygių
+    if (m[i].taskai > mx) {
+        mx = m[i].taskai;
+        kur = i;
+    } // > - pirmas iš lygių
 }
-double vid = (double)suma / m.size();
-`)}
+double vid = (double)suma / m.size();`)}
 
 <h3>Tiesinė paieška</h3>
 ${C(`
 int Rasti(const vector<Grupe> &g, string pav) {
-    for (int i = 0; i < g.size(); i++)
-        if (g[i].pav == pav) return i;
-    return -1;                       // nerasta
-}
-`)}
+    for (int i = 0; i < g.size(); i++) {
+        if (g[i].pav == pav) {
+            return i;
+        }
+    }
+    return -1; // nerasta
+}`)}
 
 <h3>Grupavimas (agregavimas) pagal kategoriją</h3>
 <p>Dažna egzamino dalis: „suskaičiuokite kiekvienos sporto šakos dalyvių sumą“. Kategorijų sąrašo iš anksto nežinome, todėl jį kuriame skaitydami:</p>
 ${C(`
-struct Grupe { string pav; int suma; };
+struct Grupe {
+    string pav;
+    int suma;
+};
 
 vector<Grupe> g;
 for (auto &x : irasai) {
     int k = Rasti(g, x.saka);
-    if (k == -1) g.push_back({x.saka, x.dalyviai});   // nauja kategorija
-    else g[k].suma += x.dalyviai;                      // jau yra
-}
-`)}
+    if (k == -1) {
+        g.push_back({x.saka, x.dalyviai}); // nauja kategorija
+    } else {
+        g[k].suma += x.dalyviai; // jau yra
+    }
+}`)}
 <p>Galima naudoti ir <code>map&lt;string, int&gt;</code>: <code>kiek[x.saka] += x.dalyviai;</code> – raktai bus automatiškai surikiuoti abėcėlės tvarka.</p>
 
 <h3>Procentai</h3>
 ${C(`
 double proc = g[i].suma * 100.0 / visoSuma;
-fout << fixed << setprecision(2) << proc;
-`)}
+fout << fixed << setprecision(2) << proc;`)}
 <p>Patikrink: visų dalių procentų suma turi būti apie 100.</p>
 
 <h3>Rikiavimas pagal kelis kriterijus</h3>
 ${C(`
 bool Tvarka(const Grupe &a, const Grupe &b) {
-    if (a.suma != b.suma) return a.suma > b.suma;   // 1) suma mažėjančiai
-    return a.pav < b.pav;                           // 2) pavadinimas abėcėlės tvarka
+    if (a.suma != b.suma) {
+        return a.suma > b.suma; // 1) suma mažėjančiai
+    }
+    return a.pav < b.pav; // 2) pavadinimas abėcėlės tvarka
 }
-sort(g.begin(), g.end(), Tvarka);
-`)}
-<p>Lyginimo funkcija grąžina <code>true</code>, kai <code>a</code> turi būti prieš <code>b</code>. Jei rašai rikiavimą pats (pvz., išrinkimo), naudok tą pačią funkciją: <code>if (Tvarka(a[j], a[m])) m = j;</code></p>
+sort(g.begin(), g.end(), Tvarka);`)}
+<p>Lyginimo funkcija grąžina <code>true</code>, kai <code>a</code> turi būti prieš <code>b</code>. Jei rašai rikiavimą pats (pvz., išrinkimo), naudok tą pačią funkciją: <code>if (Tvarka(a[j], a[m])) { m = j; }</code></p>
 
 <h3>Įterpimas ir šalinimas vektoriuje</h3>
 ${C(`
@@ -1358,11 +1393,11 @@ v.insert(v.begin() + k, x);    // įterpia x į k-ąją vietą
 <h3>Lietuviškos raidės</h3>
 <p>Standartinis eilučių lyginimas remiasi simbolių kodais, todėl lietuviškos raidės (ą, č, š…) rikiuojasi ne abėcėlės tvarka. Egzamino užduotyse dažniausiai nurodoma, kad duomenyse naudojamos tik lotyniškos raidės – perskaityk tai sąlygoje.</p>`,
   qs: [
-    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', full: true, code: `#include <bits/stdc++.h>\nusing namespace std;\nstruct G { string p; int s; };\nbool T(const G &a, const G &b) {\n    if (a.s != b.s) return a.s > b.s;\n    return a.p < b.p;\n}\nint main() {\n    vector<G> g = {{"Ona", 5}, {"Ada", 7}, {"Eva", 5}, {"Ida", 9}};\n    sort(g.begin(), g.end(), T);\n    for (auto x : g) cout << x.p << " ";\n}`, ans: ['Ida Ada Eva Ona'], e: 'Pirmiausia pagal s mažėjančiai (9, 7, 5, 5), lygių – pagal vardą: Eva prieš Oną.' },
+    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', full: true, code: `#include <bits/stdc++.h>\nusing namespace std;\nstruct G {\n    string p;\n    int s;\n};\nbool T(const G &a, const G &b) {\n    if (a.s != b.s) {\n        return a.s > b.s;\n    }\n    return a.p < b.p;\n}\nint main() {\n    vector<G> g = {{"Ona", 5}, {"Ada", 7}, {"Eva", 5}, {"Ida", 9}};\n    sort(g.begin(), g.end(), T);\n    for (auto x : g) {\n        cout << x.p << " ";\n    }\n}`, ans: ['Ida Ada Eva Ona'], e: 'Pirmiausia pagal s mažėjančiai (9, 7, 5, 5), lygių – pagal vardą: Eva prieš Oną.' },
     { t: 'in', q: 'Ką išves programa?', code: `int a = 3, b = 8;\ncout << fixed << setprecision(2) << a * 100.0 / b;`, ans: ['37.50'], e: '300 / 8 = 37,5 – su 2 skaitmenimis 37.50.' },
     { t: 'in', q: 'Ką išves programa?', code: `int a = 3, b = 8;\ncout << a * 100 / b;`, ans: ['37'], e: 'Visi operandai sveikieji – trupmeninė dalis atmetama.' },
-    { t: 'in', q: 'Ką išves programa?', code: `map<string, int> m;\nm["sp"] += 4;\nm["ku"] += 2;\nm["sp"] += 1;\nfor (auto x : m) cout << x.first << x.second << " ";`, ans: ['ku2 sp5'], e: 'map sumuoja pagal raktą ir laiko raktus abėcėlės tvarka.' },
-    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `vector<int> v = {1, 2, 3, 4};\nv.erase(v.begin() + 1);\nv.insert(v.begin(), 9);\nfor (int x : v) cout << x << " ";`, ans: ['9 1 3 4'], e: 'Pašalinamas 2, tada priekyje įterpiamas 9.' },
+    { t: 'in', q: 'Ką išves programa?', code: `map<string, int> m;\nm["sp"] += 4;\nm["ku"] += 2;\nm["sp"] += 1;\nfor (auto x : m) {\n    cout << x.first << x.second << " ";\n}`, ans: ['ku2 sp5'], e: 'map sumuoja pagal raktą ir laiko raktus abėcėlės tvarka.' },
+    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `vector<int> v = {1, 2, 3, 4};\nv.erase(v.begin() + 1);\nv.insert(v.begin(), 9);\nfor (int x : v) {\n    cout << x << " ";\n}`, ans: ['9 1 3 4'], e: 'Pašalinamas 2, tada priekyje įterpiamas 9.' },
     { t: 'mc', q: 'Kurią sąlygą rašyti, kad iš kelių vienodų didžiausių reikšmių būtų išrinkta PASKUTINĖ?', a: ['if (a[i] > mx)', 'if (a[i] >= mx)', 'if (a[i] < mx)', 'if (a[i] == mx)'], c: 1, e: 'Su >= kiekvienas lygus elementas perrašo ankstesnį, todėl lieka paskutinis.' },
     { t: 'mc', q: 'Programa turi išvesti tik veiklas, kurių dalis didesnė už 0. Kur geriausia tai patikrinti?', a: ['Skaitant duomenis', 'Išvedant: if (proc > 0) išvesti', 'Rikiuojant', 'Nereikia tikrinti'], c: 1, e: 'Skaičiuojame viską, o išvesdami praleidžiame nulines reikšmes.' }
   ]
@@ -1413,13 +1448,16 @@ addQ('i1', [
 ]);
 addQ('i2', [
   { t: 'in', q: 'Ką išves programa?', code: `int a = 5, b = 3;\na = a + b;\nb = a - b;\na = a - b;\ncout << a << " " << b;`, ans: ['3 5'], e: 'Šis triukas sukeičia dviejų kintamųjų reikšmes be trečio kintamojo.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int k = 0;\nfor (int i = 1; i <= 3; i++)\n    for (int j = i; j <= 3; j++)\n        k++;\ncout << k;`, ans: ['6'], e: 'Vidinis ciklas įvykdomas 3 + 2 + 1 = 6 kartus.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int k = 0;\nfor (int i = 1; i <= 3; i++) {\n    for (int j = i; j <= 3; j++) {\n        k++;\n    }\n}\ncout << k;`, ans: ['6'], e: 'Vidinis ciklas įvykdomas 3 + 2 + 1 = 6 kartus.' },
   { t: 'in', q: 'Ką išves programa?', code: `int a[] = {3, 8, 1, 6};
 int b = 0;
-for (int i = 0; i < 4; i++)
-    if (a[i] % 2 == 0) b += a[i];
+for (int i = 0; i < 4; i++) {
+    if (a[i] % 2 == 0) {
+        b += a[i];
+    }
+}
 cout << b;`, ans: ['14'], e: 'Lyginiai skaičiai 8 ir 6, suma 14.' },
-  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {7, 3, 9, 4};\nint n = 4;\nfor (int j = 0; j < n - 1; j++)\n    if (a[j] > a[j + 1]) swap(a[j], a[j + 1]);\nfor (int i = 0; i < n; i++) cout << a[i] << " ";`, ans: ['3 7 4 9'], e: 'Tai vienas burbulo rikiavimo perėjimas: didžiausias elementas nukeliauja į galą, bet masyvas dar nesurikiuotas.' },
+  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {7, 3, 9, 4};\nint n = 4;\nfor (int j = 0; j < n - 1; j++) {\n    if (a[j] > a[j + 1]) {\n        swap(a[j], a[j + 1]);\n    }\n}\nfor (int i = 0; i < n; i++) {\n    cout << a[i] << " ";\n}`, ans: ['3 7 4 9'], e: 'Tai vienas burbulo rikiavimo perėjimas: didžiausias elementas nukeliauja į galą, bet masyvas dar nesurikiuotas.' },
   { t: 'mc', q: 'Kuri algoritmo savybė reiškia, kad jis turi baigtis po baigtinio žingsnių skaičiaus?', a: ['Apibrėžtumas', 'Baigtinumas', 'Masiškumas', 'Rezultatyvumas'], c: 1, e: 'Baigtinumas – algoritmas negali vykti be galo.' }
 ]);
 addQ('i3', [
@@ -1457,15 +1495,15 @@ addQ('ii2', [
 ]);
 addQ('ii3', [
   { t: 'in', q: 'Ką išves programa?', code: `string s = "2026-09-15";\ncout << s.substr(0, 7) << " " << stoi(s.substr(8, 2)) + 1;`, ans: ['2026-09 16'], e: 'substr(0, 7) – „2026-09“, substr(8, 2) – „15“, paverstas skaičiumi ir padidintas 1.' },
-  { t: 'in', q: 'Ką išves programa?', code: `stringstream ss("Saule  teka rytais");\nstring z;\nint k = 0;\nwhile (ss >> z) k++;\ncout << k;`, ans: ['3'], e: 'Operatorius >> praleidžia visus tarpus, todėl perskaitomi 3 žodžiai.' },
+  { t: 'in', q: 'Ką išves programa?', code: `stringstream ss("Saule  teka rytais");\nstring z;\nint k = 0;\nwhile (ss >> z) {\n    k++;\n}\ncout << k;`, ans: ['3'], e: 'Operatorius >> praleidžia visus tarpus, todėl perskaitomi 3 žodžiai.' },
   { t: 'mc', q: 'CSV eilutė: „Kaunas;;Futbolas;8“. Kiek kartų reikia kviesti getline(ss, laukas, \';\'), kad perskaitytume visus laukus?', a: ['3', '4', '2', '5'], c: 1, e: 'Laukų yra 4, vienas iš jų tuščias.' }
 ]);
 addQ('ii4', [
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nvoid Keisti(int a[], int n) {\n    for (int i = 0; i < n; i++) a[i] *= 2;\n}\nint main() {\n    int x[3] = {1, 2, 3};\n    Keisti(x, 3);\n    cout << x[0] + x[1] + x[2];\n}`, ans: ['12'], e: 'Masyvas perduodamas kaip adresas, todėl funkcija pakeičia originalą: 2 + 4 + 6 = 12.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nvoid Keisti(int a[], int n) {\n    for (int i = 0; i < n; i++) {\n        a[i] *= 2;\n    }\n}\nint main() {\n    int x[3] = {1, 2, 3};\n    Keisti(x, 3);\n    cout << x[0] + x[1] + x[2];\n}`, ans: ['12'], e: 'Masyvas perduodamas kaip adresas, todėl funkcija pakeičia originalą: 2 + 4 + 6 = 12.' },
   { t: 'mc', q: 'Kurią funkcijos antraštę rinktis, jei funkcija turi grąžinti ir sumą, ir vidurkį?', a: ['int F(vector<int> v)', 'void F(const vector<int> &v, int &suma, double &vid)', 'double F()', 'void F(vector<int> v, int suma, double vid)'], c: 1, e: 'Kelias reikšmes galima grąžinti per parametrus-nuorodas.' }
 ]);
 addQ('ii5', [
-  { t: 'in', q: 'Ką išves programa?', code: `vector<int> v = {4, 1, 3};\nsort(v.begin(), v.end(), greater<int>());\nfor (int x : v) cout << x;`, ans: ['431'], e: 'greater<int>() rikiuoja mažėjimo tvarka.' },
+  { t: 'in', q: 'Ką išves programa?', code: `vector<int> v = {4, 1, 3};\nsort(v.begin(), v.end(), greater<int>());\nfor (int x : v) {\n    cout << x;\n}`, ans: ['431'], e: 'greater<int>() rikiuoja mažėjimo tvarka.' },
   { t: 'mc', q: 'Kiek kartų reikia rikiuoti, jei rezultatus reikia išvesti pagal taškus mažėjančiai, o lygių – pagal vardą?', a: ['Du kartus iš eilės', 'Vieną kartą su lyginimo funkcija, kuri tikrina abu kriterijus', 'Nereikia rikiuoti', 'Tris kartus'], c: 1, e: 'Viena lyginimo funkcija: jei taškai skiriasi – pagal juos, kitaip – pagal vardą.' }
 ]);
 
@@ -1477,14 +1515,14 @@ addQ('i1', [
   { t: 'mc', q: 'Ką reiškia spausdinimo raiška 300 dpi?', a: ['300 taškų viename colyje', '300 pikselių visame vaizde', '300 spalvų paletėje', '300 kadrų per sekundę'], c: 0, e: 'dpi (dots per inch) – kiek taškų telpa viename colyje (2,54 cm). Kuo daugiau, tuo detalesnis spaudinys.' }
 ]);
 addQ('i2', [
-  { t: 'in', q: 'Ką išves programa?', code: `int x = 10;\nwhile (x > 1) x /= 3;\ncout << x;`, ans: ['1'], e: 'Sveikųjų skaičių dalyba: 10 / 3 = 3, 3 / 3 = 1. Kai x = 1, sąlyga x > 1 netenkinama.' },
-  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `for (int i = 0; i < 10; i += 3)\n    cout << i << " ";`, ans: ['0 3 6 9'], e: 'i įgyja reikšmes 0, 3, 6, 9; kai i = 12, ciklas baigiasi.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 1; i <= 10; i++)\n    if (i % 3 == 0) s += i;\ncout << s;`, ans: ['18'], e: 'Sumuojami 3 kartotiniai: 3 + 6 + 9 = 18.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int x = 10;\nwhile (x > 1) {\n    x /= 3;\n}\ncout << x;`, ans: ['1'], e: 'Sveikųjų skaičių dalyba: 10 / 3 = 3, 3 / 3 = 1. Kai x = 1, sąlyga x > 1 netenkinama.' },
+  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `for (int i = 0; i < 10; i += 3) {\n    cout << i << " ";\n}`, ans: ['0 3 6 9'], e: 'i įgyja reikšmes 0, 3, 6, 9; kai i = 12, ciklas baigiasi.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 1; i <= 10; i++) {\n    if (i % 3 == 0) {\n        s += i;\n    }\n}\ncout << s;`, ans: ['18'], e: 'Sumuojami 3 kartotiniai: 3 + 6 + 9 = 18.' },
   { t: 'in', q: 'Ką išves programa?', code: `int a = 7, b = 2;\ncout << a / b * b + a % b;`, ans: ['7'], e: '7 / 2 = 3, 3 · 2 = 6, 7 % 2 = 1, 6 + 1 = 7. Ši tapatybė visada grąžina pradinį skaičių.' },
   { t: 'in', q: 'Ką išves programa?', code: `int k = 5;\ndo {\n    k--;\n} while (k > 5);\ncout << k;`, ans: ['4'], e: 'do...while ciklo kūnas įvykdomas bent kartą: k tampa 4, tada tikrinama sąlyga 4 > 5 – netiesa.' },
-  { t: 'in', q: 'Į masyvą įterpiamas skaičius 4. Ką išves programa? (skaičius atskirk tarpais)', code: `int a[6] = {1, 3, 5, 7, 9};\nint n = 5;\nfor (int i = n; i > 2; i--) a[i] = a[i - 1];\na[2] = 4;\nn++;\nfor (int i = 0; i < n; i++) cout << a[i] << " ";`, ans: ['1 3 4 5 7 9'], e: 'Elementai nuo 2 indekso pastumiami per vieną į dešinę, į atsilaisvinusią vietą įrašomas 4.' },
-  { t: 'in', q: 'Iš masyvo pašalinamas elementas. Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {2, 4, 6, 8, 10};\nint n = 5;\nfor (int i = 1; i < n - 1; i++) a[i] = a[i + 1];\nn--;\nfor (int i = 0; i < n; i++) cout << a[i] << " ";`, ans: ['2 6 8 10'], e: 'Pašalinamas elementas su indeksu 1 (skaičius 4): tolesni pastumiami į kairę, n sumažėja.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int x = 15;\nif (x > 10 && x % 2 == 0) cout << "A";\nelse if (x > 10 || x < 0) cout << "B";\nelse cout << "C";`, ans: ['B'], e: '15 nelyginis, todėl pirma sąlyga netenkinama. Antroje užtenka x > 10 – išvedama B.' }
+  { t: 'in', q: 'Į masyvą įterpiamas skaičius 4. Ką išves programa? (skaičius atskirk tarpais)', code: `int a[6] = {1, 3, 5, 7, 9};\nint n = 5;\nfor (int i = n; i > 2; i--) {\n    a[i] = a[i - 1];\n}\na[2] = 4;\nn++;\nfor (int i = 0; i < n; i++) {\n    cout << a[i] << " ";\n}`, ans: ['1 3 4 5 7 9'], e: 'Elementai nuo 2 indekso pastumiami per vieną į dešinę, į atsilaisvinusią vietą įrašomas 4.' },
+  { t: 'in', q: 'Iš masyvo pašalinamas elementas. Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {2, 4, 6, 8, 10};\nint n = 5;\nfor (int i = 1; i < n - 1; i++) {\n    a[i] = a[i + 1];\n}\nn--;\nfor (int i = 0; i < n; i++) {\n    cout << a[i] << " ";\n}`, ans: ['2 6 8 10'], e: 'Pašalinamas elementas su indeksu 1 (skaičius 4): tolesni pastumiami į kairę, n sumažėja.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int x = 15;\nif (x > 10 && x % 2 == 0) {\n    cout << "A";\n} else if (x > 10 || x < 0) {\n    cout << "B";\n} else {\n    cout << "C";\n}`, ans: ['B'], e: '15 nelyginis, todėl pirma sąlyga netenkinama. Antroje užtenka x > 10 – išvedama B.' }
 ]);
 addQ('i3', [
   { t: 'in', q: 'Duomenys: 3, 9, 4, 10, 4. Kokia jų mediana?', ans: ['4'], e: 'Surikiuoti: 3, 4, 4, 9, 10. Vidurinis (trečias) – 4.' },
@@ -1536,7 +1574,7 @@ addQ('ii3', [
   { t: 'in', q: 'Ką išves programa?', code: `string s = "Informatika";\ncout << s.length();`, ans: ['11'], e: 'Žodyje „Informatika“ 11 simbolių.' },
   { t: 'in', q: 'Ką išves programa?', code: `string s = "VBE 2027";\ncout << s.substr(4, 2);`, ans: ['20'], e: 'substr(4, 2) – 2 simboliai nuo 4 indekso. Indeksai: V0 B1 E2 tarpas3 „2“4 „0“5.' },
   { t: 'in', q: 'Ką išves programa?', code: `string s = "labas";\ns[0] = toupper(s[0]);\ncout << s;`, ans: ['Labas'], e: 'toupper paverčia pirmą raidę didžiąja.' },
-  { t: 'in', q: 'Ką išves programa?', code: `string s = "a,b,,c";\nint k = 0;\nfor (char c : s)\n    if (c == ',') k++;\ncout << k;`, ans: ['3'], e: 'Eilutėje trys kableliai. Tokiu būdu galima suskaičiuoti CSV laukus: laukų = kablelių + 1.' },
+  { t: 'in', q: 'Ką išves programa?', code: `string s = "a,b,,c";\nint k = 0;\nfor (char c : s) {\n    if (c == ',') {\n        k++;\n    }\n}\ncout << k;`, ans: ['3'], e: 'Eilutėje trys kableliai. Tokiu būdu galima suskaičiuoti CSV laukus: laukų = kablelių + 1.' },
   { t: 'in', q: 'Ką išves programa?', code: `string s = "programa";\ncout << s.find('g');`, ans: ['3'], e: 'find grąžina pirmo rasto simbolio indeksą: p0 r1 o2 g3.' },
   { t: 'in', q: 'Ką išves programa?', code: `string eil = "Ona 9 8 10";\nstringstream ss(eil);\nstring v;\nint a, b, c;\nss >> v >> a >> b >> c;\ncout << v << " " << a + b + c;`, ans: ['Ona 27'], e: 'stringstream leidžia eilutę skaidyti taip pat kaip failą: vardas, tada trys skaičiai.' },
   { t: 'mc', q: 'Kuri komanda nuskaito visą eilutę su tarpais iš failo fd į kintamąjį s?', a: ['fd >> s;', 'getline(fd, s);', 'fd.get(s);', 'cin >> s;'], c: 1, e: 'Operatorius >> skaito tik iki tarpo, o getline – iki eilutės pabaigos.' },
@@ -1544,34 +1582,34 @@ addQ('ii3', [
   { t: 'in', q: 'Ką išves programa?', code: `string a = "abc", b = "abd";\ncout << (a < b);`, ans: ['1'], e: 'Eilutės lyginamos leksikografiškai: pirmi du simboliai sutampa, c < d, todėl a < b yra tiesa (1).' },
   { t: 'in', q: 'Ką išves programa?', code: `string s = "2026-12-01";\nint m = stoi(s.substr(5, 2));\ncout << m + 1;`, ans: ['13'], e: 'substr(5, 2) – „12“, stoi paverčia skaičiumi 12, pridėjus 1 gaunama 13.' },
   { t: 'in', q: 'Ką išves programa?', code: `char c = '7';\ncout << c - '0' + 1;`, ans: ['8'], e: 'Skaitmens simbolio kodas minus simbolio „0“ kodas lygus skaitmens vertei: 7, pridėjus 1 – 8.' },
-  { t: 'in', q: 'Ką išves programa?', code: `string s = "Labas", r = "";\nfor (int i = s.size() - 1; i >= 0; i--)\n    r += s[i];\ncout << r;`, ans: ['sabaL'], e: 'Eilutė apverčiama: simboliai pridedami nuo paskutinio.' },
+  { t: 'in', q: 'Ką išves programa?', code: `string s = "Labas", r = "";\nfor (int i = s.size() - 1; i >= 0; i--) {\n    r += s[i];\n}\ncout << r;`, ans: ['sabaL'], e: 'Eilutė apverčiama: simboliai pridedami nuo paskutinio.' },
   { t: 'mc', q: 'Kaip atidaryti failą Rezultatai.txt rašymui?', a: ['ifstream fr("Rezultatai.txt");', 'ofstream fr("Rezultatai.txt");', 'string fr = "Rezultatai.txt";', 'fstream fr;'], c: 1, e: 'ofstream (output file stream) – rašymui, ifstream – skaitymui.' }
 ]);
 addQ('ii4', [
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nstruct Mokinys { string v; int p; };\nint main() {\n    Mokinys m[3] = {{"Ona", 9}, {"Jonas", 7}, {"Ruta", 10}};\n    int s = 0;\n    for (int i = 0; i < 3; i++) s += m[i].p;\n    cout << s;\n}`, ans: ['26'], e: 'Sumuojami struktūrų lauko p elementai: 9 + 7 + 10 = 26.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nstruct Mokinys {\n    string v;\n    int p;\n};\nint main() {\n    Mokinys m[3] = {{"Ona", 9}, {"Jonas", 7}, {"Ruta", 10}};\n    int s = 0;\n    for (int i = 0; i < 3; i++) {\n        s += m[i].p;\n    }\n    cout << s;\n}`, ans: ['26'], e: 'Sumuojami struktūrų lauko p elementai: 9 + 7 + 10 = 26.' },
   { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpu)', full: true, code: `#include <iostream>\nusing namespace std;\nint F(int a) {\n    a = a * 2;\n    return a + 1;\n}\nint main() {\n    int x = 5;\n    int y = F(x);\n    cout << x << " " << y;\n}`, ans: ['5 11'], e: 'Parametras perduotas reikšme, todėl x nepasikeičia. Funkcija grąžina 5 · 2 + 1 = 11.' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nvoid G(int &a) { a += 3; }\nint main() {\n    int x = 4;\n    G(x);\n    G(x);\n    cout << x;\n}`, ans: ['10'], e: 'Parametras-nuoroda keičia patį kintamąjį: 4 + 3 + 3 = 10.' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint Max(int a, int b) { return a > b ? a : b; }\nint main() {\n    cout << Max(Max(3, 8), 5);\n}`, ans: ['8'], e: 'Max(3, 8) = 8, Max(8, 5) = 8.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nvoid G(int &a) {\n    a += 3;\n}\nint main() {\n    int x = 4;\n    G(x);\n    G(x);\n    cout << x;\n}`, ans: ['10'], e: 'Parametras-nuoroda keičia patį kintamąjį: 4 + 3 + 3 = 10.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint Max(int a, int b) {\n    return a > b ? a : b;\n}\nint main() {\n    cout << Max(Max(3, 8), 5);\n}`, ans: ['8'], e: 'Max(3, 8) = 8, Max(8, 5) = 8.' },
   { t: 'mc', q: 'Kodėl didelį struktūrų vektorių funkcijai verta perduoti kaip const vector<Mokinys> &v?', a: ['Taip funkcija galės pakeisti vektorių', 'Vektorius nekopijuojamas (greičiau), o const neleidžia jo netyčia pakeisti', 'Kitaip programa nesikompiliuos', 'Taip vektorius automatiškai surikiuojamas'], c: 1, e: 'Nuoroda (&) perduoda adresą be kopijavimo, o const apsaugo nuo pakeitimų.' },
-  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpu)', full: true, code: `#include <iostream>\nusing namespace std;\nstruct Taskas { int x, y; };\nint main() {\n    Taskas a = {1, 2};\n    Taskas b = a;\n    b.x = 5;\n    cout << a.x << " " << b.x;\n}`, ans: ['1 5'], e: 'Priskiriant struktūra nukopijuojama, todėl b pakeitimas a nepaveikia.' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <iomanip>\nusing namespace std;\ndouble Vid(int s, int k) { return (double)s / k; }\nint main() {\n    cout << fixed << setprecision(2) << Vid(7, 2);\n}`, ans: ['3.50'], e: '(double)7 / 2 = 3,5; su setprecision(2) išvedama 3.50.' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <vector>\nusing namespace std;\nint Kiek(const vector<int> &v, int r) {\n    int k = 0;\n    for (int x : v) if (x >= r) k++;\n    return k;\n}\nint main() {\n    vector<int> v = {4, 9, 6, 10, 3};\n    cout << Kiek(v, 6);\n}`, ans: ['3'], e: 'Ne mažesni už 6: 9, 6, 10.' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint S(int n) {\n    if (n == 0) return 0;\n    return n + S(n - 1);\n}\nint main() {\n    cout << S(4);\n}`, ans: ['10'], e: 'Rekursija: 4 + 3 + 2 + 1 + 0 = 10.' },
+  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpu)', full: true, code: `#include <iostream>\nusing namespace std;\nstruct Taskas {\n    int x, y;\n};\nint main() {\n    Taskas a = {1, 2};\n    Taskas b = a;\n    b.x = 5;\n    cout << a.x << " " << b.x;\n}`, ans: ['1 5'], e: 'Priskiriant struktūra nukopijuojama, todėl b pakeitimas a nepaveikia.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <iomanip>\nusing namespace std;\ndouble Vid(int s, int k) {\n    return (double)s / k;\n}\nint main() {\n    cout << fixed << setprecision(2) << Vid(7, 2);\n}`, ans: ['3.50'], e: '(double)7 / 2 = 3,5; su setprecision(2) išvedama 3.50.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <vector>\nusing namespace std;\nint Kiek(const vector<int> &v, int r) {\n    int k = 0;\n    for (int x : v) {\n        if (x >= r) {\n            k++;\n        }\n    }\n    return k;\n}\nint main() {\n    vector<int> v = {4, 9, 6, 10, 3};\n    cout << Kiek(v, 6);\n}`, ans: ['3'], e: 'Ne mažesni už 6: 9, 6, 10.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint S(int n) {\n    if (n == 0) {\n        return 0;\n    }\n    return n + S(n - 1);\n}\nint main() {\n    cout << S(4);\n}`, ans: ['10'], e: 'Rekursija: 4 + 3 + 2 + 1 + 0 = 10.' },
   { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint k = 1;\nvoid P() {\n    int k = 5;\n    k++;\n}\nint main() {\n    P();\n    cout << k;\n}`, ans: ['1'], e: 'Funkcijoje aprašytas vietinis k uždengia globalųjį – globalusis lieka 1. (Egzamine globaliųjų kintamųjų naudoti negalima.)' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <iomanip>\nusing namespace std;\nstruct Preke { string pav; double kaina; int kiekis; };\nint main() {\n    Preke p = {"Pienas", 1.20, 3};\n    cout << fixed << setprecision(2) << p.kaina * p.kiekis;\n}`, ans: ['3.60'], e: '1,20 · 3 = 3,60.' },
-  { t: 'mc', q: 'Kuri lyginimo funkcija surikiuos mokinius pagal taškus mažėjančiai, o esant vienodiems taškams – pagal vardą abėcėlės tvarka?', a: ['return a.t > b.t;', 'if (a.t != b.t) return a.t > b.t; return a.v < b.v;', 'return a.v < b.v && a.t > b.t;', 'if (a.t != b.t) return a.t < b.t; return a.v > b.v;'], c: 1, e: 'Pirmiausia lyginamas pagrindinis kriterijus; tik jam sutapus – antrasis.' }
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <iomanip>\nusing namespace std;\nstruct Preke {\n    string pav;\n    double kaina;\n    int kiekis;\n};\nint main() {\n    Preke p = {"Pienas", 1.20, 3};\n    cout << fixed << setprecision(2) << p.kaina * p.kiekis;\n}`, ans: ['3.60'], e: '1,20 · 3 = 3,60.' },
+  { t: 'mc', q: 'Kuri lyginimo funkcija surikiuos mokinius pagal taškus mažėjančiai, o esant vienodiems taškams – pagal vardą abėcėlės tvarka?', a: ['return a.t > b.t;', 'if (a.t != b.t) { return a.t > b.t; } return a.v < b.v;', 'return a.v < b.v && a.t > b.t;', 'if (a.t != b.t) { return a.t < b.t; } return a.v > b.v;'], c: 1, e: 'Pirmiausia lyginamas pagrindinis kriterijus; tik jam sutapus – antrasis.' }
 ]);
 addQ('ii5', [
-  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {5, 2, 8, 1};\nint mn = 0;\nfor (int i = 1; i < 4; i++)\n    if (a[i] < a[mn]) mn = i;\ncout << mn;`, ans: ['3'], e: 'Ieškomas mažiausio elemento indeksas: mažiausias 1 yra indeksu 3.' },
-  { t: 'in', q: 'Kiek sukeitimų atliks burbulo rikiavimas? Ką išves programa?', code: `int a[] = {3, 1, 2};\nint k = 0;\nfor (int i = 0; i < 2; i++)\n    for (int j = 0; j < 2 - i; j++)\n        if (a[j] > a[j + 1]) { swap(a[j], a[j + 1]); k++; }\ncout << k;`, ans: ['2'], e: 'Pirmas perėjimas: 3↔1, 3↔2 (2 sukeitimai). Antrame perėjime masyvas jau surikiuotas.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {5, 2, 8, 1};\nint mn = 0;\nfor (int i = 1; i < 4; i++) {\n    if (a[i] < a[mn]) {\n        mn = i;\n    }\n}\ncout << mn;`, ans: ['3'], e: 'Ieškomas mažiausio elemento indeksas: mažiausias 1 yra indeksu 3.' },
+  { t: 'in', q: 'Kiek sukeitimų atliks burbulo rikiavimas? Ką išves programa?', code: `int a[] = {3, 1, 2};\nint k = 0;\nfor (int i = 0; i < 2; i++) {\n    for (int j = 0; j < 2 - i; j++) {\n        if (a[j] > a[j + 1]) {\n            swap(a[j], a[j + 1]);\n            k++;\n        }\n    }\n}\ncout << k;`, ans: ['2'], e: 'Pirmas perėjimas: 3↔1, 3↔2 (2 sukeitimai). Antrame perėjime masyvas jau surikiuotas.' },
   { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpu)', code: `cout << 17 % 5 << " " << 17 / 5;`, ans: ['2 3'], e: '17 = 3 · 5 + 2: dalmuo 3, liekana 2.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {4, 7, 2, 7, 9};\nint r = -1;\nfor (int i = 0; i < 5; i++)\n    if (a[i] == 7) { r = i; break; }\ncout << r;`, ans: ['1'], e: 'break nutraukia paiešką ties pirmu rastu 7 (indeksas 1).' },
-  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {4, 7, 2, 7, 9};\nint r = -1;\nfor (int i = 0; i < 5; i++)\n    if (a[i] == 7) r = i;\ncout << r;`, ans: ['3'], e: 'Be break ciklas eina iki galo, todėl r lieka paskutinio rasto 7 indeksas.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int n = 40521, k = 0;\nwhile (n > 0) { k++; n /= 10; }\ncout << k;`, ans: ['5'], e: 'Kiekvienas dalijimas iš 10 „nukerta“ vieną skaitmenį – skaičius turi 5 skaitmenis.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int n = 40521, s = 0;\nwhile (n > 0) { s += n % 10; n /= 10; }\ncout << s;`, ans: ['12'], e: 'Skaitmenų suma: 4 + 0 + 5 + 2 + 1 = 12.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {4, 7, 2, 7, 9};\nint r = -1;\nfor (int i = 0; i < 5; i++) {\n    if (a[i] == 7) {\n        r = i;\n        break;\n    }\n}\ncout << r;`, ans: ['1'], e: 'break nutraukia paiešką ties pirmu rastu 7 (indeksas 1).' },
+  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {4, 7, 2, 7, 9};\nint r = -1;\nfor (int i = 0; i < 5; i++) {\n    if (a[i] == 7) {\n        r = i;\n    }\n}\ncout << r;`, ans: ['3'], e: 'Be break ciklas eina iki galo, todėl r lieka paskutinio rasto 7 indeksas.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int n = 40521, k = 0;\nwhile (n > 0) {\n    k++;\n    n /= 10;\n}\ncout << k;`, ans: ['5'], e: 'Kiekvienas dalijimas iš 10 „nukerta“ vieną skaitmenį – skaičius turi 5 skaitmenis.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int n = 40521, s = 0;\nwhile (n > 0) {\n    s += n % 10;\n    n /= 10;\n}\ncout << s;`, ans: ['12'], e: 'Skaitmenų suma: 4 + 0 + 5 + 2 + 1 = 12.' },
   { t: 'in', q: 'Ką išves programa?', code: `vector<int> v = {3, 9, 1, 7};\nsort(v.begin(), v.end(), greater<int>());\ncout << v[1];`, ans: ['7'], e: 'Surikiavus mažėjančiai: 9, 7, 3, 1. v[1] = 7.' },
   { t: 'in', q: 'Ką išves programa?', code: `int a = 48, b = 18;\nwhile (b != 0) {\n    int t = a % b;\n    a = b;\n    b = t;\n}\ncout << a;`, ans: ['6'], e: 'Euklido algoritmas: (48, 18) → (18, 12) → (12, 6) → (6, 0). DBD = 6.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {5, 9, 9, 2};\nint mx = 0;\nfor (int i = 1; i < 4; i++)\n    if (a[i] >= a[mx]) mx = i;\ncout << mx;`, ans: ['2'], e: 'Su >= išsaugomas paskutinis didžiausias (indeksas 2). Su > būtų pirmas (indeksas 1).' },
+  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {5, 9, 9, 2};\nint mx = 0;\nfor (int i = 1; i < 4; i++) {\n    if (a[i] >= a[mx]) {\n        mx = i;\n    }\n}\ncout << mx;`, ans: ['2'], e: 'Su >= išsaugomas paskutinis didžiausias (indeksas 2). Su > būtų pirmas (indeksas 1).' },
   { t: 'in', q: 'Ką išves programa?', code: `cout << fixed << setprecision(2) << 2.0 / 3;`, ans: ['0.67'], e: '2 / 3 = 0,666…, apvalinama iki 0.67.' },
   { t: 'mc', q: 'Masyve 1000 nesurikiuotų skaičių. Kiek palyginimų blogiausiu atveju prireiks tiesinei paieškai?', a: ['10', '500', '1000', '1 000 000'], c: 2, e: 'Blogiausiu atveju (elemento nėra arba jis paskutinis) tenka patikrinti visus 1000 elementų.' }
 ]);
@@ -2077,17 +2115,21 @@ int main() {
 <h3>Sąlyga</h3>
 ${C(`int pazymys;
 cin >> pazymys;
-if (pazymys >= 9) cout << "Puiku";
-else if (pazymys >= 5) cout << "Gerai";
-else cout << "Reikia pasistengti";`)}
+if (pazymys >= 9) {
+    cout << "Puiku";
+} else if (pazymys >= 5) {
+    cout << "Gerai";
+} else {
+    cout << "Reikia pasistengti";
+}`)}
 <p>Palyginimai: <code>== != &lt; &gt; &lt;= &gt;=</code>. Sąlygas jungia <code>&amp;&amp;</code> (ir), <code>||</code> (arba), <code>!</code> (ne). Lygybė tikrinama <b>dviem</b> lygybės ženklais.</p>`,
   qs: [
     { t: 'in', q: 'Ką išves programa?', code: `int a = 7, b = 2;\ncout << a / b;`, ans: ['3'], e: 'Abu skaičiai int, todėl dalyba sveikoji: 7 / 2 = 3.' },
     { t: 'in', q: 'Ką išves programa?', code: `int a = 17;\ncout << a % 5;`, ans: ['2'], e: '17 = 3 · 5 + 2, liekana 2.' },
     { t: 'in', q: 'Ką išves programa?', code: `double x = 7.0 / 2;\ncout << x;`, ans: ['3.5'], e: '7.0 – realusis skaičius, todėl dalyba reali: 3.5.' },
     { t: 'in', q: 'Ką išves programa?', code: `int a = 5;\na += 3;\na = a * 2;\ncout << a;`, ans: ['16'], e: '5 + 3 = 8, 8 · 2 = 16.' },
-    { t: 'in', q: 'Ką išves programa?', code: `int pazymys = 7;\nif (pazymys >= 9) cout << "Puiku";\nelse if (pazymys >= 5) cout << "Gerai";\nelse cout << "Silpnai";`, ans: ['Gerai'], e: '7 < 9, bet 7 >= 5 – vykdoma antra šaka.' },
-    { t: 'in', q: 'Ką išves programa?', code: `int x = 12;\nif (x > 10 && x % 2 == 1) cout << "A";\nelse cout << "B";`, ans: ['B'], e: '12 > 10 teisinga, bet 12 % 2 == 1 neteisinga, todėl && grąžina false.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int pazymys = 7;\nif (pazymys >= 9) {\n    cout << "Puiku";\n} else if (pazymys >= 5) {\n    cout << "Gerai";\n} else {\n    cout << "Silpnai";\n}`, ans: ['Gerai'], e: '7 < 9, bet 7 >= 5 – vykdoma antra šaka.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int x = 12;\nif (x > 10 && x % 2 == 1) {\n    cout << "A";\n} else {\n    cout << "B";\n}`, ans: ['B'], e: '12 > 10 teisinga, bet 12 % 2 == 1 neteisinga, todėl && grąžina false.' },
     { t: 'mc', q: 'Kurio tipo kintamajame saugotum mokinio ūgį metrais (pvz., 1.72)?', a: ['int', 'double', 'bool', 'char'], c: 1, e: 'Realieji skaičiai saugomi double tipo kintamuosiuose.' },
     { t: 'mc', q: 'Kuri eilutė tikrina, ar a lygus 5?', a: ['if (a = 5)', 'if (a == 5)', 'if (a := 5)', 'if a is 5'], c: 1, e: 'Vienas = priskiria, du == lygina.' }
   ]
@@ -2144,12 +2186,16 @@ MODS.push({
   sum: ['for – kai žinomas kartojimų skaičius, while – kol tenkinama sąlyga.', 'Funkcija – pavadinta programos dalis; parametrai perduoda duomenis, return grąžina rezultatą.', 'ifstream skaito iš failo, ofstream rašo į failą.', 'Realiuosius skaičius su 2 skaitmenimis po kablelio: fixed << setprecision(2).'],
   theory: `
 <h3>Ciklai</h3>
-${C(`for (int i = 1; i <= 5; i++)
-    cout << i << " ";        // 1 2 3 4 5
+${C(`for (int i = 1; i <= 5; i++) {
+    cout << i << " "; // 1 2 3 4 5
+}
 
 int n = 100, k = 0;
-while (n > 1) { n /= 2; k++; }
-cout << k;                   // 6`)}
+while (n > 1) {
+    n /= 2;
+    k++;
+}
+cout << k; // 6`)}
 <p><b>for</b> – kai žinoma, kiek kartų kartoti; <b>while</b> – kol galioja sąlyga. Svarbu, kad ciklo sąlyga kada nors taptų netiesa – kitaip ciklas begalinis.</p>
 <h3>Funkcijos</h3>
 ${C(`int Kvadratas(int x) {
@@ -2164,18 +2210,21 @@ ${C(`ifstream fd("Duomenys.txt");
 ofstream fr("Rezultatai.txt");
 int n, x, suma = 0;
 fd >> n;
-for (int i = 0; i < n; i++) { fd >> x; suma += x; }
+for (int i = 0; i < n; i++) {
+    fd >> x;
+    suma += x;
+}
 fr << fixed << setprecision(2) << (double)suma / n << endl;`)}
 <p>Reikia <code>#include &lt;fstream&gt;</code> ir <code>&lt;iomanip&gt;</code>. Failą su duomenimis padėk tame pačiame aplanke kaip programą.</p>`,
   qs: [
-    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `for (int i = 2; i <= 10; i += 4)\n    cout << i << " ";`, ans: ['2 6 10'], e: 'i: 2, 6, 10; kai i = 14, ciklas baigiasi.' },
+    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `for (int i = 2; i <= 10; i += 4) {\n    cout << i << " ";\n}`, ans: ['2 6 10'], e: 'i: 2, 6, 10; kai i = 14, ciklas baigiasi.' },
     { t: 'in', q: 'Ką išves programa?', code: `int n = 100, k = 0;\nwhile (n > 1) {\n    n /= 2;\n    k++;\n}\ncout << k;`, ans: ['6'], e: '100 → 50 → 25 → 12 → 6 → 3 → 1: šeši dalijimai.' },
     { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint Kvadratas(int x) {\n    return x * x;\n}\nint main() {\n    cout << Kvadratas(3) + Kvadratas(4);\n}`, ans: ['25'], e: '9 + 16 = 25.' },
     { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nvoid Dvigubinti(int &x) {\n    x = x * 2;\n}\nint main() {\n    int a = 5;\n    Dvigubinti(a);\n    Dvigubinti(a);\n    cout << a;\n}`, ans: ['20'], e: 'Parametras-nuoroda keičia a: 5 → 10 → 20.' },
-    { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 1; i <= 4; i++)\n    for (int j = 1; j <= i; j++)\n        s++;\ncout << s;`, ans: ['10'], e: 'Vidinis ciklas įvykdomas 1 + 2 + 3 + 4 = 10 kartų.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 1; i <= 4; i++) {\n    for (int j = 1; j <= i; j++) {\n        s++;\n    }\n}\ncout << s;`, ans: ['10'], e: 'Vidinis ciklas įvykdomas 1 + 2 + 3 + 4 = 10 kartų.' },
     { t: 'in', q: 'Ką išves programa?', code: `cout << fixed << setprecision(2) << 10.0 / 4;`, ans: ['2.50'], e: '10 / 4 = 2,5; su 2 skaitmenimis po kablelio – 2.50.' },
     { t: 'mc', q: 'Kuri eilutė atidaro failą Rezultatai.txt rašymui?', a: ['ifstream fr("Rezultatai.txt");', 'ofstream fr("Rezultatai.txt");', 'cin >> "Rezultatai.txt";', 'string fr = "Rezultatai.txt";'], c: 1, e: 'ofstream – išvesties failas.' },
-    { t: 'mc', q: 'Kas atsitiks su šiuo ciklu?', code: `int i = 0;\nwhile (i < 5)\n    cout << i;`, a: ['Išves 01234', 'Ciklas bus begalinis, nes i nesikeičia', 'Nieko neišves', 'Programa nesikompiliuos'], c: 1, e: 'i visada lygus 0, todėl sąlyga visada teisinga.' }
+    { t: 'mc', q: 'Kas atsitiks su šiuo ciklu?', code: `int i = 0;\nwhile (i < 5) {\n    cout << i;\n}`, a: ['Išves 01234', 'Ciklas bus begalinis, nes i nesikeičia', 'Nieko neišves', 'Programa nesikompiliuos'], c: 1, e: 'i visada lygus 0, todėl sąlyga visada teisinga.' }
   ]
 });
 
@@ -2186,23 +2235,30 @@ MODS.push({
   theory: `
 <h3>Tiesinė paieška</h3>
 ${C(`int Rasti(int a[], int n, int x) {
-    for (int i = 0; i < n; i++)
-        if (a[i] == x) return i;
-    return -1;      // nerado
+    for (int i = 0; i < n; i++) {
+        if (a[i] == x) {
+            return i;
+        }
+    }
+    return -1; // nerado
 }`)}
 <p>Blogiausiu atveju tikrinami visi n elementų.</p>
 <h3>Dvejetainė paieška</h3>
 <p>Kai masyvas <b>surikiuotas</b>, galima pažiūrėti į vidurinį elementą: jei ieškomas mažesnis – ieškome kairėje pusėje, jei didesnis – dešinėje. Kiekvienu žingsniu sritis sumažėja perpus: 1000 elementų masyve užtenka maždaug 10 žingsnių.</p>
 <h3>Rikiavimas</h3>
 <p><b>Burbulo</b> rikiavimas: einama per masyvą ir sukeičiami gretimi elementai, jei jie netvarkoje; didžiausias elementas „išplaukia“ į galą. <b>Išrinkimo</b> rikiavimas: randamas mažiausias elementas ir sukeičiamas su pirmuoju, tada su antruoju ir t. t.</p>
-${C(`for (int i = 0; i < n - 1; i++)
-    for (int j = 0; j < n - 1 - i; j++)
-        if (a[j] > a[j + 1]) swap(a[j], a[j + 1]);`)}
+${C(`for (int i = 0; i < n - 1; i++) {
+    for (int j = 0; j < n - 1 - i; j++) {
+        if (a[j] > a[j + 1]) {
+            swap(a[j], a[j + 1]);
+        }
+    }
+}`)}
 <p>Praktikoje naudojama <code>sort(a, a + n);</code> arba vektoriui <code>sort(v.begin(), v.end());</code>. Mažėjimo tvarka: <code>sort(v.begin(), v.end(), greater&lt;int&gt;());</code></p>`,
   qs: [
     { t: 'mc', q: 'Kuriai paieškai būtinas surikiuotas masyvas?', a: ['Tiesinei', 'Dvejetainei', 'Abiem', 'Nė vienai'], c: 1, e: 'Dvejetainė paieška remiasi tuo, kad kairėje mažesni, dešinėje didesni elementai.' },
-    { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint Rasti(int a[], int n, int x) {\n    for (int i = 0; i < n; i++)\n        if (a[i] == x) return i;\n    return -1;\n}\nint main() {\n    int a[] = {4, 9, 2, 9, 7};\n    cout << Rasti(a, 5, 9) << " " << Rasti(a, 5, 5);\n}`, ans: ['1 -1'], e: 'Pirmas 9 yra indeksu 1, o 5 masyve nėra – grąžinama −1.' },
-    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {5, 1, 4, 2};\nfor (int j = 0; j < 3; j++)\n    if (a[j] > a[j + 1]) swap(a[j], a[j + 1]);\nfor (int i = 0; i < 4; i++) cout << a[i] << " ";`, ans: ['1 4 2 5'], e: 'Vienas burbulo perėjimas: 5↔1, 5↔4, 5↔2 – didžiausias atsiduria gale.' },
+    { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint Rasti(int a[], int n, int x) {\n    for (int i = 0; i < n; i++) {\n        if (a[i] == x) {\n            return i;\n        }\n    }\n    return -1;\n}\nint main() {\n    int a[] = {4, 9, 2, 9, 7};\n    cout << Rasti(a, 5, 9) << " " << Rasti(a, 5, 5);\n}`, ans: ['1 -1'], e: 'Pirmas 9 yra indeksu 1, o 5 masyve nėra – grąžinama −1.' },
+    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {5, 1, 4, 2};\nfor (int j = 0; j < 3; j++) {\n    if (a[j] > a[j + 1]) {\n        swap(a[j], a[j + 1]);\n    }\n}\nfor (int i = 0; i < 4; i++) {\n    cout << a[i] << " ";\n}`, ans: ['1 4 2 5'], e: 'Vienas burbulo perėjimas: 5↔1, 5↔4, 5↔2 – didžiausias atsiduria gale.' },
     { t: 'in', q: 'Ką išves programa?', code: `vector<int> v = {7, 3, 9, 1};\nsort(v.begin(), v.end());\ncout << v[0] + v[3];`, ans: ['10'], e: 'Surikiavus: 1, 3, 7, 9. 1 + 9 = 10.' },
     { t: 'mc', q: 'Apie kiek žingsnių prireiks dvejetainei paieškai 1000 elementų surikiuotame masyve?', a: ['1000', '500', 'Apie 10', '1'], c: 2, e: 'Kas žingsnį sritis mažėja perpus: 2¹⁰ = 1024.' },
     { t: 'mc', q: 'Kaip veikia išrinkimo rikiavimas?', a: ['Sukeičia gretimus elementus', 'Randa mažiausią likusį elementą ir padeda jį į vietą', 'Atsitiktinai maišo', 'Ištrina pasikartojančius'], c: 1, e: 'Kiekvieną kartą išrenkamas mažiausias likęs elementas.' },
@@ -2534,7 +2590,7 @@ addQ('g9a', [
 addQ('g9b', [
   { t: 'in', q: 'Ką išves programa?', code: `int a = 17, b = 5;\ncout << a / b << " " << a % b;`, ans: ['3 2'], e: 'Sveikųjų dalyba: 17 / 5 = 3, liekana 2.' },
   { t: 'in', q: 'Ką išves programa?', code: `double x = 7 / 2;\ncout << x;`, ans: ['3'], e: '7 / 2 skaičiuojama sveikaisiais (3), tik paskui priskiriama double.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int t = 15;\nif (t > 20) cout << "Karšta";\nelse if (t > 10) cout << "Šilta";\nelse cout << "Šalta";`, ans: ['Šilta'], e: '15 > 20 – ne; 15 > 10 – taip.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int t = 15;\nif (t > 20) {\n    cout << "Karšta";\n} else if (t > 10) {\n    cout << "Šilta";\n} else {\n    cout << "Šalta";\n}`, ans: ['Šilta'], e: '15 > 20 – ne; 15 > 10 – taip.' },
   { t: 'in', q: 'Ką išves programa?', code: `int m = 2024;\nbool k = (m % 4 == 0 && m % 100 != 0) || m % 400 == 0;\ncout << k;`, ans: ['1'], e: '2024 – keliamieji metai; true išvedama kaip 1.' },
   { t: 'mc', q: 'Kurį tipą rinktis kintamajam, saugančiam kainą eurais su centais?', a: ['int', 'double', 'bool', 'char'], c: 1, e: 'Realiesiems skaičiams – double.' },
   { t: 'in', q: 'Ką išves programa?', code: `int a = 5;\na += 3;\na *= 2;\ncout << a;`, ans: ['16'], e: '(5 + 3) · 2 = 16.' }
@@ -2581,18 +2637,18 @@ MODS.push({
 });
 
 addQ('g10a', [
-  { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 2; i <= 10; i += 2)\n    s += i * i;\ncout << s;`, ans: ['220'], e: '4 + 16 + 36 + 64 + 100 = 220.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int n = 2026, k = 0;\nwhile (n > 0) {\n    if (n % 10 == 2) k++;\n    n /= 10;\n}\ncout << k;`, ans: ['2'], e: 'Skaitmenys 2, 0, 2, 6 – dvejetai du.' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint Kv(int x) { return x * x; }\nvoid Dvigubinti(int &x) { x *= 2; }\nint main() {\n    int a = 3;\n    Dvigubinti(a);\n    cout << Kv(a);\n}`, ans: ['36'], e: 'a tampa 6 (perduota nuoroda), 6² = 36.' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nvoid Keisti(int x) { x = 100; }\nint main() {\n    int a = 5;\n    Keisti(a);\n    cout << a;\n}`, ans: ['5'], e: 'Parametras perduotas reikšme – keičiama tik kopija.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 2; i <= 10; i += 2) {\n    s += i * i;\n}\ncout << s;`, ans: ['220'], e: '4 + 16 + 36 + 64 + 100 = 220.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int n = 2026, k = 0;\nwhile (n > 0) {\n    if (n % 10 == 2) {\n        k++;\n    }\n    n /= 10;\n}\ncout << k;`, ans: ['2'], e: 'Skaitmenys 2, 0, 2, 6 – dvejetai du.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nint Kv(int x) {\n    return x * x;\n}\nvoid Dvigubinti(int &x) {\n    x *= 2;\n}\nint main() {\n    int a = 3;\n    Dvigubinti(a);\n    cout << Kv(a);\n}`, ans: ['36'], e: 'a tampa 6 (perduota nuoroda), 6² = 36.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nvoid Keisti(int x) {\n    x = 100;\n}\nint main() {\n    int a = 5;\n    Keisti(a);\n    cout << a;\n}`, ans: ['5'], e: 'Parametras perduotas reikšme – keičiama tik kopija.' },
   { t: 'mc', q: 'Kuri eilutė atidaro failą skaitymui?', a: ['ofstream f("Duomenys.txt");', 'ifstream f("Duomenys.txt");', 'cin >> "Duomenys.txt";', 'open("Duomenys.txt");'], c: 1, e: 'ifstream – skaitymas (input), ofstream – rašymas (output).' },
-  { t: 'in', q: 'Ką išves programa?', code: `int k = 0;\nfor (int i = 1; i <= 20; i++)\n    if (20 % i == 0) k++;\ncout << k;`, ans: ['6'], e: '20 dalikliai: 1, 2, 4, 5, 10, 20 – šeši.' }
+  { t: 'in', q: 'Ką išves programa?', code: `int k = 0;\nfor (int i = 1; i <= 20; i++) {\n    if (20 % i == 0) {\n        k++;\n    }\n}\ncout << k;`, ans: ['6'], e: '20 dalikliai: 1, 2, 4, 5, 10, 20 – šeši.' }
 ]);
 addQ('g10b', [
-  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {5, 2, 9, 1};\nint n = 4;\nfor (int i = 0; i < n - 1; i++) {\n    int m = i;\n    for (int j = i + 1; j < n; j++)\n        if (a[j] < a[m]) m = j;\n    swap(a[i], a[m]);\n}\nfor (int i = 0; i < n; i++) cout << a[i] << " ";`, ans: ['1 2 5 9'], e: 'Išrinkimo rikiavimas didėjimo tvarka.' },
+  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {5, 2, 9, 1};\nint n = 4;\nfor (int i = 0; i < n - 1; i++) {\n    int m = i;\n    for (int j = i + 1; j < n; j++) {\n        if (a[j] < a[m]) {\n            m = j;\n        }\n    }\n    swap(a[i], a[m]);\n}\nfor (int i = 0; i < n; i++) {\n    cout << a[i] << " ";\n}`, ans: ['1 2 5 9'], e: 'Išrinkimo rikiavimas didėjimo tvarka.' },
   { t: 'in', q: 'Kiek daugiausia palyginimų prireiks dvejetainei paieškai 1000 elementų surikiuotame masyve?', ans: ['10'], e: '2¹⁰ = 1024 ≥ 1000, todėl užtenka 10 žingsnių.' },
   { t: 'mc', q: 'Kodėl dvejetainė paieška veikia tik surikiuotame masyve?', a: ['Taip nurodyta C++', 'Ji palygina su viduriniu elementu ir atmeta pusę – tai teisinga tik žinant, kad elementai surikiuoti', 'Nes nesurikiuotas masyvas per ilgas', 'Ji veikia bet kur'], c: 1, e: 'Be tvarkos nežinotume, kurią pusę atmesti.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {3, 8, 8, 2, 8, 5};\nint k = 0, p = -1;\nfor (int i = 0; i < 6; i++)\n    if (a[i] == 8) { k++; if (p == -1) p = i; }\ncout << k << " " << p;`, ans: ['3 1'], e: 'Trys aštuonetai; pirmasis – indeksu 1.' }
+  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {3, 8, 8, 2, 8, 5};\nint k = 0, p = -1;\nfor (int i = 0; i < 6; i++) {\n    if (a[i] == 8) {\n        k++;\n        if (p == -1) {\n            p = i;\n        }\n    }\n}\ncout << k << " " << p;`, ans: ['3 1'], e: 'Trys aštuonetai; pirmasis – indeksu 1.' }
 ]);
 addQ('g10c', [
   { t: 'mc', q: 'Kuo skiriasi simetrinis ir asimetrinis šifravimas?', a: ['Niekuo', 'Simetriniame tas pats raktas šifruoja ir iššifruoja; asimetriniame – viešasis ir privatusis raktai', 'Asimetrinis greitesnis', 'Simetrinis naudoja tik skaičius'], c: 1, e: 'HTTPS naudoja abu: asimetrinį rakto apsikeitimui, simetrinį duomenims.' },
@@ -2688,7 +2744,7 @@ Komandos:
 <p><b>Ribojimai.</b> 1 ≤ n ≤ 50; taškai 0–100; vardai skirtingi, lotyniškomis raidėmis.</p>`,
   sample: `5\nTomas 3b 78\nOna 3a 92\nRuta 4a 78\nJonas 4b 65\nIeva 3a 92`,
   explain: 'Taškai mažėjančiai: 92, 92, 78, 78, 65. Lygių – pagal vardą: Ieva prieš Oną, Ruta prieš Tomą. Vidurkis 405 / 5 = 81.00.',
-  hints: ['Lyginimo funkcija: if (a.t != b.t) return a.t > b.t; return a.v < b.v;', 'sort(v.begin(), v.end(), Tvarka);', 'Vidurkiui – (double)suma / n.'],
+  hints: ['Lyginimo funkcija: if (a.t != b.t) { return a.t > b.t; } return a.v < b.v;', 'sort(v.begin(), v.end(), Tvarka);', 'Vidurkiui – (double)suma / n.'],
   solve(inp) { const L = lines(inp); const n = +L[0]; const a = []; let s = 0; for (let i = 1; i <= n; i++) { const t = L[i].split(/\s+/); a.push([t[0], t[1], +t[2]]); s += +t[2]; } a.sort((x, y) => x[2] !== y[2] ? y[2] - x[2] : (x[0] < y[0] ? -1 : 1)); return a.map(x => x.join(' ')).join('\n') + '\nVidurkis: ' + fmt2(s, n); },
   gen(big) { return safeGen(() => { const n = big ? 30 : rnd(4, 7); return n + '\n' + shuf(NAMES).slice(0, n).map(v => `${v} ${rnd(3, 4)}${pick(['a', 'b', 'c'])} ${big ? rnd(0, 100) : pick([50, 65, 78, 78, 92, 100, 40])}`).join('\n'); }, this.solve); }
 },
@@ -2747,7 +2803,7 @@ Neigiamu stociu: &lt;kiekis&gt;</pre>
 <p><b>Ribojimai.</b> 1 ≤ n ≤ 30; 1 ≤ d ≤ 24; temperatūros nuo −30.0 iki 35.0; pavadinimai skirtingi, be tarpų, lotyniškomis raidėmis.</p>`,
   sample: `4\nVilnius 4 -2.5 0.5 3.0 1.0\nNida 3 4.0 5.5 3.5\nUtena 4 -6.0 -3.5 1.5 0.0\nKaunas 2 0.5 0.5`,
   explain: 'Vidurkiai: Vilnius 2.0 / 4 = 0.50, Nida 13.0 / 3 = 4.33, Utena −8.0 / 4 = −2.00, Kaunas 0.50. Mažėjančiai: Nida, tada Kaunas ir Vilnius (abu 0.50, abėcėlės tvarka), Utena. Žemiausia −6.0 Utenoje. Neigiamų temperatūrų turi Vilnius ir Utena – 2 stotys.',
-  hints: ['struct Stotis { string pav; int d; double t[24]; double vid; };', 'Rikiavimas: if (a.vid != b.vid) return a.vid > b.vid; return a.pav < b.pav;', 'Žemiausią temperatūrą ieškok skaitydamas arba atskiru ciklu – su griežtu <, kad liktų pirma.', 'Temperatūra išvedama fixed << setprecision(1).'],
+  hints: ['struct Stotis { string pav; int d; double t[24]; double vid; };', 'Rikiavimas: if (a.vid != b.vid) { return a.vid > b.vid; } return a.pav < b.pav;', 'Žemiausią temperatūrą ieškok skaitydamas arba atskiru ciklu – su griežtu <, kad liktų pirma.', 'Temperatūra išvedama fixed << setprecision(1).'],
   solve(inp) { const L = lines(inp); const n = +L[0]; const st = []; let mn = Infinity, mnS = '', neg = 0; for (let i = 1; i <= n; i++) { const t = L[i].split(/\s+/); const d = +t[1]; let s = 0, hasNeg = false; for (let j = 0; j < d; j++) { const v = Math.round(parseFloat(t[2 + j]) * 10); s += v; if (v < 0) hasNeg = true; if (v < mn) { mn = v; mnS = t[0]; } } if (hasNeg) neg++; st.push({p: t[0], s, d}); } st.sort((a, b) => { const x = a.s * b.d, y = b.s * a.d; if (x !== y) return y - x; return a.p < b.p ? -1 : 1; }); return 'Vidurkiai:\n' + st.map(o => `${o.p} ${fmt2(o.s, o.d * 10)}`).join('\n') + `\nSalciausia: ${mnS} ${fmt1t(mn)}\nNeigiamu stociu: ${neg}`; },
   gen(big) { const S = ['Vilnius', 'Kaunas', 'Klaipeda', 'Nida', 'Utena', 'Birzai', 'Varena', 'Silute', 'Raseiniai', 'Dotnuva', 'Lazdijai', 'Telsiai', 'Zarasai', 'Anyksciai', 'Kybartai', 'Ukmerge', 'Kedainiai', 'Moletai', 'Ignalina', 'Plunge']; return safeGen(() => { const n = big ? 20 : rnd(3, 6); const lo = big ? -300 : -80, hi = big ? 350 : 60; const rows = shuf(S).slice(0, n).map(p => { const d = rnd(1, big ? 24 : 5); const v = Array.from({length: d}, () => rnd(lo, hi)); return {p, d, v}; }); const av = new Set(); for (const r of rows) { const s = r.v.reduce((a, b) => a + b, 0), g = Math.abs(gcdI(s, r.d)) || 1, k = (s / g) + '/' + (r.d / g); if (av.has(k)) throw 'tie'; av.add(k); } return n + '\n' + rows.map(r => `${r.p} ${r.d} ${r.v.map(fmt1t).join(' ')}`).join('\n'); }, this.solve); }
 }
@@ -2829,7 +2885,7 @@ Likuciai:
 <p><b>Ribojimai.</b> 1 ≤ n ≤ 100; vardai skirtingi; laikai iki 09:59:59.</p>`,
   sample: `4\nJonas 01:02:15\nOna 00:58:40\nRuta 01:02:15\nTomas 01:10:05`,
   explain: 'Sekundėmis: Ona 3520, Jonas ir Ruta 3735, Tomas 4205. Jonas ir Ruta lygūs – pagal vardą Jonas pirmas. Atotrūkis 4205 − 3520 = 685 s = 00:11:25.',
-  hints: ['Laiką paversk sekundėmis: h * 3600 + m * 60 + s. Skaityti galima taip: fin >> h >> c >> m >> c >> s; (c – char).', 'Rikiuok pagal sekundes, lygių – pagal vardą.', 'Išvesdamas atgal, nepamiršk priekinių nulių: if (x < 10) fout << 0;'],
+  hints: ['Laiką paversk sekundėmis: h * 3600 + m * 60 + s. Skaityti galima taip: fin >> h >> c >> m >> c >> s; (c – char).', 'Rikiuok pagal sekundes, lygių – pagal vardą.', 'Išvesdamas atgal, nepamiršk priekinių nulių: if (x < 10) { fout << 0; }'],
   solve(inp) { const L = lines(inp); const n = +L[0]; const a = []; for (let i = 1; i <= n; i++) { const [v, t] = L[i].split(/\s+/); const [h, m, s] = t.split(':').map(Number); a.push([v, h * 3600 + m * 60 + s]); } a.sort((x, y) => x[1] - y[1] || (x[0] < y[0] ? -1 : 1)); return a.map(x => `${x[0]} ${hms(x[1])}`).join('\n') + '\nAtotrukis: ' + hms(a[a.length - 1][1] - a[0][1]); },
   gen(big) { const n = big ? 30 : rnd(4, 7); const base = rnd(2400, 5000); const ts = []; return n + '\n' + shuf(NAMES).slice(0, n).map(v => { const t = ts.length && Math.random() < .2 ? pick(ts) : base + rnd(0, big ? 5000 : 900); ts.push(t); return `${v} ${hms(t)}`; }).join('\n'); }
 },
@@ -2914,7 +2970,7 @@ TASKS.push(
 Vidutinis laikas: &lt;hh:mm:ss&gt;</pre>`,
   sample: `4\nOna 09:00:00 12:31:15\nJonas 09:02:30 12:10:00\nRuta 09:00:00 13:05:40\nTomas 09:05:00 12:12:30`,
   explain: 'Trukmės: Ona 3:31:15 (12 675 s), Jonas 3:07:30 (11 250 s), Ruta 4:05:40 (14 740 s), Tomas 3:07:30 (11 250 s). Jonas ir Tomas bėgo vienodai – pirmas abėcėlės tvarka Jonas. Vidurkis: (12 675 + 11 250 + 14 740 + 11 250) / 4 = 12 478 s = 03:27:58.',
-  hints: ['Laiką „09:05:00“ lengviausia išskaidyti: char dv; fd >> h >> dv >> m >> dv >> s;', 'Trukmė = finišas − startas (sekundėmis).', 'Formatuojant nepamiršk nulio priekyje: if (m < 10) fr << 0; arba setw(2) su setfill(\'0\').'],
+  hints: ['Laiką „09:05:00“ lengviausia išskaidyti: char dv; fd >> h >> dv >> m >> dv >> s;', 'Trukmė = finišas − startas (sekundėmis).', 'Formatuojant nepamiršk nulio priekyje: if (m < 10) { fr << 0; } arba setw(2) su setfill(\'0\').'],
   solve(inp) { const L = lines(inp), n = +L[0]; const R = []; for (let i = 1; i <= n; i++) { const [v, s, f] = L[i].split(/\s+/); R.push({ v, t: t3sec(f) - t3sec(s) }); } R.sort((a, b) => a.t - b.t || t3abc(a.v, b.v)); const avg = Math.floor(R.reduce((x, r) => x + r.t, 0) / n); return R.map(r => `${r.v} ${t3hms(r.t)}`).join('\n') + `\nVidutinis laikas: ${t3hms(avg)}`; },
   gen(big) { const n = big ? 60 : rnd(3, 7); const ns = shuf(NAMES).concat(shuf(NAMES).map(x => x + '2')).slice(0, n); const tm = () => { const st = 9 * 3600 + rnd(0, 20) * 30, d = rnd(7800, 18000); return `${t3hms(st)} ${t3hms(st + d)}`; };
     const rows = ns.map(v => `${v} ${tm()}`); if (n > 3) { const p = rows[1].split(' '); rows[2] = rows[2].split(' ')[0] + ' ' + p[1] + ' ' + p[2]; } return n + '\n' + rows.join('\n'); }
@@ -3095,6 +3151,565 @@ ${rubric([['Struktūra su masyvu ir skaitymo funkcija', 6], ['Augimo funkcija', 
 );
 for (const id of ['P22', 'P23']) { const t = TASKS.find(x => x.id === id); const g = t.gen.bind(t); t.gen = big => safeGen(() => g(big), s => t.solve(s)); }
 
+// ===== Praktinės užduotys 9–10 klasėms ir papildomos VBE užduotys (su pavyzdiniais sprendimais) =====
+const T5W = 'Emilija Kajus Domas Ugne Matas Austeja Nojus Gabija Benas Kamile Herkus Saule Joris Vakare Arnas Liepa'.split(' ');
+const T5WORDS = 'saule teka rytais ir leidziasi vakarais upe bega per miesta vaikai zaidzia kieme mokytoja aiskina nauja tema programa skaito duomenis is failo ir raso rezultatus kompiuteris skaiciuoja labai greitai'.split(' ');
+TASKS.push(
+{
+  id: 'P24', mod: 'g9b', title: 'Bilieto į muziejų kaina', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Muziejaus bilietas kainuoja 8 €. Vaikams iki 7 metų (7 neįskaitant) įėjimas nemokamas. Mokiniams nuo 7 iki 17 metų imtinai ir senjorams nuo 65 metų taikoma 50 % nuolaida. Trečiadieniais visiems, kurie moka už bilietą, kaina sumažinama dar 1 €.</p>
+<p>Faile <code>Duomenys.txt</code> – lankytojo amžius ir savaitės dienos numeris (1 – pirmadienis, …, 7 – sekmadienis). Į failą <code>Rezultatai.txt</code> įrašykite <code>Kaina: </code> ir bilieto kainą dviejų skaitmenų po kablelio tikslumu.</p>
+<p><b>Ribojimai.</b> 0 ≤ amžius ≤ 100; 1 ≤ diena ≤ 7.</p>
+<p><b>Patarimas.</b> Iš failo skaitoma taip pat kaip iš klaviatūros: vietoje <code>cin</code> rašoma <code>fin</code>.</p>`,
+  sample: `15 3`,
+  explain: '15 metų – mokinys, todėl kaina 8 · 50 % = 4 €. Diena 3 – trečiadienis, todėl dar 1 € mažiau: 3.00.',
+  hints: ['Pirmiausia apskaičiuok kainą pagal amžių (if – else if – else), tik paskui taikyk trečiadienio nuolaidą.', 'Trečiadienio nuolaida taikoma tik tada, kai kaina didesnė už 0: if (diena == 3 && kaina > 0) { kaina = kaina - 1; }', 'Išvesk su fixed << setprecision(2) (reikia #include <iomanip>).'],
+  solve(inp) { const [a, d] = inp.trim().split(/\s+/).map(Number); let c = a < 7 ? 0 : a <= 17 || a >= 65 ? 400 : 800; if (d === 3 && c > 0) c -= 100; return 'Kaina: ' + fmt2(c, 100); },
+  gen() { return rnd(0, 90) + ' ' + rnd(1, 7); },
+  sol: `#include <fstream>
+#include <iomanip>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");     // atidarome duomenų failą
+    ofstream fout("Rezultatai.txt");  // atidarome rezultatų failą
+    int amzius, diena;
+    fin >> amzius >> diena;           // skaitome kaip su cin
+
+    double kaina;
+    if (amzius < 7) {                 // vaikai iki 7 metų – nemokamai
+        kaina = 0;
+    } else if (amzius <= 17 || amzius >= 65) {
+        kaina = 8 * 0.5;              // mokiniai ir senjorai – pusė kainos
+    } else {
+        kaina = 8;                    // visi kiti moka pilną kainą
+    }
+
+    if (diena == 3 && kaina > 0) {    // trečiadienio nuolaida tik mokantiems
+        kaina = kaina - 1;
+    }
+
+    fout << "Kaina: " << fixed << setprecision(2) << kaina << endl;
+    return 0;
+}`
+},
+{
+  id: 'P25', mod: 'g9b', title: 'Trikampis', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Faile <code>Duomenys.txt</code> – trys sveikieji skaičiai a, b, c: atkarpų ilgiai centimetrais.</p>
+<p>Jei iš šių atkarpų trikampio sudaryti negalima (bent viena kraštinė ne mažesnė už kitų dviejų sumą), į failą <code>Rezultatai.txt</code> įrašykite vieną žodį <code>Negalimas</code>.</p>
+<p>Kitu atveju įrašykite tris eilutes:</p>
+<pre class="fmt">&lt;Lygiakrastis | Lygiasonis | Ivairiakrastis&gt;
+Perimetras: &lt;perimetras&gt;
+Statusis: &lt;taip | ne&gt;</pre>
+<p>Lygiakraštis trikampis neturi būti vadinamas lygiašoniu – pirmiausia tikrinkite, ar visos kraštinės lygios. Trikampis statusis, jei didžiausios kraštinės kvadratas lygus kitų dviejų kvadratų sumai.</p>
+<p><b>Ribojimai.</b> 1 ≤ a, b, c ≤ 100.</p>`,
+  sample: `5 3 4`,
+  explain: '3 + 4 > 5, todėl trikampis galimas. Visos kraštinės skirtingos – įvairiakraštis. Perimetras 12. 3² + 4² = 9 + 16 = 25 = 5² – statusis.',
+  hints: ['Trikampis galimas, kai a + b > c ir a + c > b ir b + c > a.', 'Tikrinimo tvarka: pirmiausia a == b && b == c, tada a == b || b == c || a == c.', 'Statusis: patikrink visus tris atvejus, nes nežinai, kuri kraštinė ilgiausia, pvz., a * a + b * b == c * c.'],
+  solve(inp) { const [a, b, c] = inp.trim().split(/\s+/).map(Number); if (!(a + b > c && a + c > b && b + c > a)) return 'Negalimas'; const t = a === b && b === c ? 'Lygiakrastis' : a === b || b === c || a === c ? 'Lygiasonis' : 'Ivairiakrastis'; const st = a * a + b * b === c * c || a * a + c * c === b * b || b * b + c * c === a * a; return `${t}\nPerimetras: ${a + b + c}\nStatusis: ${st ? 'taip' : 'ne'}`; },
+  gen() { const r = rnd(0, 5); if (r === 0) { const k = rnd(1, 12), p = pick([[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17]]); return shuf(p.map(x => Math.min(100, x * k))).join(' '); } if (r === 1) { const x = rnd(1, 50); return `${x} ${x} ${x}`; } if (r === 2) { const x = rnd(2, 40), y = rnd(1, 2 * x - 1); return shuf([x, x, y]).join(' '); } return [rnd(1, 30), rnd(1, 30), rnd(1, 30)].join(' '); },
+  sol: `#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int a, b, c;
+    fin >> a >> b >> c;
+
+    // trikampio nelygybė: kiekviena kraštinė mažesnė už kitų dviejų sumą
+    if (!(a + b > c && a + c > b && b + c > a)) {
+        fout << "Negalimas" << endl;
+        return 0;                       // toliau nieko nedarome
+    }
+
+    if (a == b && b == c) {             // pirmiausia – ar visos lygios
+        fout << "Lygiakrastis" << endl;
+    } else if (a == b || b == c || a == c) {
+        fout << "Lygiasonis" << endl;
+    } else {
+        fout << "Ivairiakrastis" << endl;
+    }
+
+    fout << "Perimetras: " << a + b + c << endl;
+
+    // nežinome, kuri kraštinė ilgiausia, todėl tikriname visus tris atvejus
+    bool statusis = a * a + b * b == c * c || a * a + c * c == b * b || b * b + c * c == a * a;
+    if (statusis) {
+        fout << "Statusis: taip" << endl;
+    } else {
+        fout << "Statusis: ne" << endl;
+    }
+    return 0;
+}`
+},
+{
+  id: 'P26', mod: 'g9b', title: 'Sekundės į valandas', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Sporto laikrodis rodo, kiek sekundžių truko treniruotė. Faile <code>Duomenys.txt</code> – vienas sveikasis skaičius s (sekundės).</p>
+<p>Į failą <code>Rezultatai.txt</code> įrašykite dvi eilutes: trukmę formatu <code>h:mm:ss</code> (minutės ir sekundės visada dviem skaitmenimis, valandos – be priekinio nulio) ir <code>Minuciu: </code> su visų pilnų minučių skaičiumi.</p>
+<p><b>Ribojimai.</b> 0 ≤ s ≤ 360000.</p>`,
+  sample: `3725`,
+  explain: '3725 / 3600 = 1 valanda, liekana 125 s. 125 / 60 = 2 minutės, liekana 5 s. Rašome 1:02:05. Pilnų minučių 3725 / 60 = 62.',
+  hints: ['Sveikųjų dalyba / ir liekana %: valandos = s / 3600, minutės = s % 3600 / 60, sekundės = s % 60.', 'Prieš vienaženklį skaičių rašyk nulį: if (m < 10) { fout << 0; }'],
+  solve(inp) { const s = +inp.trim(); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}\nMinuciu: ${Math.floor(s / 60)}`; },
+  gen(big) { return String(big ? rnd(0, 360000) : rnd(0, 9000)); },
+  sol: `#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int s;
+    fin >> s;
+
+    int h = s / 3600;          // pilnos valandos (sveikųjų dalyba)
+    int m = s % 3600 / 60;     // likusios sekundės paverčiamos minutėmis
+    int sek = s % 60;          // tai, kas lieka iki pilnos minutės
+
+    fout << h << ":";
+    if (m < 10) {              // minutės visada dviem skaitmenimis
+        fout << 0;
+    }
+    fout << m << ":";
+    if (sek < 10) {
+        fout << 0;
+    }
+    fout << sek << endl;
+
+    fout << "Minuciu: " << s / 60 << endl;
+    return 0;
+}`
+},
+{
+  id: 'P27', mod: 'g10a', title: 'Savaitės orai', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Faile <code>Duomenys.txt</code> pirmoje eilutėje – dienų skaičius n, antroje – n sveikųjų skaičių: kiekvienos dienos vidutinė temperatūra.</p>
+<p>Į failą <code>Rezultatai.txt</code> įrašykite:</p>
+<pre class="fmt">Vidurkis: &lt;temperatūrų vidurkis dviejų skaitmenų po kablelio tikslumu&gt;
+Silciausia: &lt;temperatūra&gt; (diena &lt;numeris&gt;)
+Saltu dienu: &lt;dienų, kai temperatūra žemesnė nei 0, skaičius&gt;</pre>
+<p>Jei šilčiausių dienų kelios – nurodykite pirmąją. Dienos numeruojamos nuo 1.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 100; −30 ≤ temperatūra ≤ 35.</p>`,
+  sample: `7\n-2 3 5 5 -1 0 4`,
+  explain: 'Suma −2 + 3 + 5 + 5 − 1 + 0 + 4 = 14, vidurkis 14 / 7 = 2.00. Didžiausia 5 – pirmą kartą 3-iąją dieną. Žemiau 0: −2 ir −1 – dvi dienos (0 nėra žemiau 0).',
+  hints: ['Vienu ciklu gali skaičiuoti ir sumą, ir maksimumą, ir šaltų dienų kiekį.', 'Pradinė maksimumo reikšmė – pirmoji temperatūra, o ne 0 (gali būti visos neigiamos).', 'Kad liktų pirmoji šilčiausia diena, lygink griežtai: t > maks.', 'Vidurkis: (double)suma / n.'],
+  solve(inp) { const t = inp.trim().split(/\s+/).map(Number); const n = t[0], a = t.slice(1, 1 + n); let s = 0, mx = 0, k = 0; a.forEach((x, i) => { s += x; if (x > a[mx]) mx = i; if (x < 0) k++; }); return `Vidurkis: ${fmt2(s, n)}\nSilciausia: ${a[mx]} (diena ${mx + 1})\nSaltu dienu: ${k}`; },
+  gen(big) { return safeGen(() => { const n = big ? 100 : rnd(3, 10), lo = rnd(-30, 10); return n + '\n' + Array.from({ length: n }, () => rnd(lo, Math.min(35, lo + 25))).join(' '); }, this.solve); },
+  sol: `#include <fstream>
+#include <iomanip>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+
+    int suma = 0, saltu = 0;
+    int maks = 0, maksDiena = 0;     // reikšmės bus nustatytos pirmą dieną
+    for (int i = 1; i <= n; i++) {
+        int t;
+        fin >> t;                    // skaitome po vieną temperatūrą
+        suma += t;
+        if (i == 1 || t > maks) {    // pirmoji diena arba nauja didžiausia
+            maks = t;                // griežtas > palieka pirmąją iš lygių
+            maksDiena = i;
+        }
+        if (t < 0) {
+            saltu++;
+        }
+    }
+
+    fout << fixed << setprecision(2);
+    fout << "Vidurkis: " << (double)suma / n << endl;   // (double) – kad dalyba nebūtų sveikoji
+    fout << "Silciausia: " << maks << " (diena " << maksDiena << ")" << endl;
+    fout << "Saltu dienu: " << saltu << endl;
+    return 0;
+}`
+},
+{
+  id: 'P28', mod: 'g10a', title: 'Skaitmenų sumos', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Faile <code>Duomenys.txt</code> pirmoje eilutėje – skaičių kiekis n, kiekvienoje tolesnėje eilutėje – po vieną natūralųjį skaičių.</p>
+<p>Parašykite funkciją <code>int SkaitmenuSuma(int x)</code>, kuri grąžina skaičiaus skaitmenų sumą. Į failą <code>Rezultatai.txt</code> kiekvienam skaičiui įrašykite eilutę su pačiu skaičiumi ir jo skaitmenų suma, atskirtais tarpu. Paskutinėje eilutėje įrašykite <code>Lyginiu sumu: </code> ir kiek skaitmenų sumų buvo lyginės.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 50; 1 ≤ skaičius ≤ 1 000 000 000.</p>`,
+  sample: `4\n123\n9\n4005\n77777`,
+  explain: '1 + 2 + 3 = 6 (lyginė), 9 (nelyginė), 4 + 0 + 0 + 5 = 9 (nelyginė), 7 · 5 = 35 (nelyginė). Lyginė tik viena suma.',
+  hints: ['Paskutinis skaitmuo – x % 10, o x / 10 jį „nubraukia“. Kartok, kol x > 0.', 'Funkcija turi grąžinti reikšmę: return suma;', 'Lyginė suma: suma % 2 == 0.'],
+  solve(inp) { const L = lines(inp); const n = +L[0]; const o = []; let k = 0; for (let i = 1; i <= n; i++) { const s = L[i].split('').reduce((a, c) => a + +c, 0); o.push(`${L[i]} ${s}`); if (s % 2 === 0) k++; } o.push('Lyginiu sumu: ' + k); return o.join('\n'); },
+  gen(big) { const n = big ? 50 : rnd(3, 8); return n + '\n' + Array.from({ length: n }, () => String(rnd(1, 10 ** rnd(1, 9)))).join('\n'); },
+  sol: `#include <fstream>
+using namespace std;
+
+// grąžina skaičiaus x skaitmenų sumą
+int SkaitmenuSuma(int x) {
+    int suma = 0;
+    while (x > 0) {
+        suma += x % 10;   // pridedame paskutinį skaitmenį
+        x /= 10;          // ir jį „nubraukiame“
+    }
+    return suma;
+}
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+
+    int lyginiu = 0;
+    for (int i = 0; i < n; i++) {
+        int x;
+        fin >> x;
+        int s = SkaitmenuSuma(x);    // funkcijos rezultatą išsaugome kintamajame
+        fout << x << " " << s << endl;
+        if (s % 2 == 0) {
+            lyginiu++;
+        }
+    }
+    fout << "Lyginiu sumu: " << lyginiu << endl;
+    return 0;
+}`
+},
+{
+  id: 'P29', mod: 'g10a', title: 'Trupmenų prastinimas', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Faile <code>Duomenys.txt</code> pirmoje eilutėje – trupmenų skaičius n, kiekvienoje tolesnėje eilutėje – trupmenos skaitiklis ir vardiklis.</p>
+<p>Parašykite funkciją <code>int Dbd(int a, int b)</code>, kuri Euklido algoritmu randa didžiausią bendrą daliklį. Į failą <code>Rezultatai.txt</code> kiekvieną trupmeną įrašykite suprastintą, formatu <code>a/b</code>. Jei suprastinus vardiklis lygus 1, įrašykite tik sveikąjį skaičių.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 50; 1 ≤ skaitiklis, vardiklis ≤ 10 000.</p>`,
+  sample: `4\n6 8\n10 5\n7 9\n100 75`,
+  explain: 'DBD(6, 8) = 2 → 3/4. DBD(10, 5) = 5 → 2/1, todėl rašome 2. 7 ir 9 neturi bendrų daliklių → 7/9. DBD(100, 75) = 25 → 4/3.',
+  hints: ['Euklido algoritmas: kol b ≠ 0, a ir b pakeičiami į b ir a % b. Atsakymas – a.', 'Skaitiklį ir vardiklį dalyk iš to paties DBD.'],
+  solve(inp) { const L = lines(inp); const n = +L[0]; const o = []; for (let i = 1; i <= n; i++) { const [a, b] = L[i].split(/\s+/).map(Number); const g = gcdI(a, b); o.push(b / g === 1 ? String(a / g) : `${a / g}/${b / g}`); } return o.join('\n'); },
+  gen(big) { const n = big ? 50 : rnd(3, 8); return n + '\n' + Array.from({ length: n }, () => { const k = rnd(1, 30); return `${Math.min(10000, k * rnd(1, 300))} ${Math.min(10000, k * rnd(1, 300))}`; }).join('\n'); },
+  sol: `#include <fstream>
+using namespace std;
+
+// didžiausias bendras daliklis (Euklido algoritmas)
+int Dbd(int a, int b) {
+    while (b != 0) {
+        int liek = a % b;
+        a = b;
+        b = liek;
+    }
+    return a;
+}
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        int a, b;
+        fin >> a >> b;
+        int d = Dbd(a, b);
+        a /= d;                    // abi dalis dalijame iš DBD
+        b /= d;
+        if (b == 1) {
+            fout << a << endl;      // sveikasis skaičius
+        } else {
+            fout << a << "/" << b << endl;
+        }
+    }
+    return 0;
+}`
+},
+{
+  id: 'P30', mod: 'g10b', title: 'Šuolio į tolį varžybos', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Faile <code>Duomenys.txt</code> pirmoje eilutėje – dalyvių skaičius n, kiekvienoje tolesnėje eilutėje – dalyvio vardas ir geriausias šuolis centimetrais.</p>
+<p>Surikiuokite dalyvius pagal rezultatą mažėjančiai, o vienodų rezultatų dalyvius – pagal vardą abėcėlės tvarka. Rikiavimą parašykite patys (išrinkimo arba burbulo metodu), nenaudodami <code>sort</code>. Į failą <code>Rezultatai.txt</code> įrašykite eilutes <code>vieta. vardas rezultatas</code>.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 30; vardai skirtingi, be tarpų; 100 ≤ rezultatas ≤ 700.</p>`,
+  sample: `5\nOna 412\nJonas 455\nRuta 412\nTomas 390\nIeva 455`,
+  explain: 'Didžiausias rezultatas 455 – Ieva ir Jonas (I prieš J abėcėlėje). Toliau 412 – Ona ir Ruta, paskutinis Tomas.',
+  hints: ['Struktūra: struct Dalyvis { string vardas; int cm; };', 'Funkcija bool Pries(Dalyvis a, Dalyvis b) – true, kai a turi būti prieš b: jei cm skiriasi, didesnis pirmiau; jei lygūs – mažesnis vardas pirmiau.', 'Išrinkimo rikiavimas: kiekvienai vietai i surask „geriausią“ iš likusių ir sukeisk su a[i].'],
+  solve(inp) { const L = lines(inp); const n = +L[0]; const a = L.slice(1, 1 + n).map(l => { const [v, c] = l.split(/\s+/); return { v, c: +c }; }); a.sort((x, y) => y.c - x.c || (x.v < y.v ? -1 : 1)); return a.map((x, i) => `${i + 1}. ${x.v} ${x.c}`).join('\n'); },
+  gen(big) { const n = big ? 30 : rnd(4, 8); const ns = shuf(NAMES).slice(0, n); const pool = Array.from({ length: big ? 10 : 4 }, () => rnd(300, 650)); return n + '\n' + ns.map(v => `${v} ${r(pool)}`).join('\n'); function r(p) { return Math.random() < .5 ? pick(p) : rnd(100, 700); } },
+  sol: `#include <fstream>
+#include <string>
+using namespace std;
+
+struct Dalyvis {
+    string vardas;
+    int cm;
+};
+
+// true, kai dalyvis a turi būti sąraše anksčiau už b
+bool Pries(const Dalyvis &a, const Dalyvis &b) {
+    if (a.cm != b.cm) {
+        return a.cm > b.cm;          // didesnis rezultatas – aukščiau
+    }
+    return a.vardas < b.vardas;      // lygūs – pagal abėcėlę
+}
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    Dalyvis d[30];
+    for (int i = 0; i < n; i++) {
+        fin >> d[i].vardas >> d[i].cm;
+    }
+
+    // išrinkimo rikiavimas
+    for (int i = 0; i < n - 1; i++) {
+        int geriausias = i;
+        for (int j = i + 1; j < n; j++) {
+            if (Pries(d[j], d[geriausias])) {
+                geriausias = j;      // radome, kas turi stovėti aukščiau
+            }
+        }
+        swap(d[i], d[geriausias]);   // į i-ąją vietą – geriausias iš likusių
+    }
+
+    for (int i = 0; i < n; i++) {
+        fout << i + 1 << ". " << d[i].vardas << " " << d[i].cm << endl;
+    }
+    return 0;
+}`
+},
+{
+  id: 'P31', mod: 'g10b', title: 'Dvejetainė paieška kataloge', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Bibliotekos katalogo knygų numeriai surikiuoti didėjimo tvarka. Faile <code>Duomenys.txt</code>: pirmoje eilutėje – numerių kiekis n, antroje – n skirtingų numerių didėjimo tvarka, trečioje – užklausų kiekis m, ketvirtoje – m ieškomų numerių.</p>
+<p>Kiekvieną numerį ieškokite dvejetaine paieška, tiksliai taip:</p>
+${C(`int kair = 0, des = n - 1, palyg = 0, vieta = -1;
+while (kair <= des) {
+    int vid = (kair + des) / 2;
+    palyg++;
+    if (a[vid] == x) {
+        vieta = vid;
+        break;
+    } else if (a[vid] < x) {
+        kair = vid + 1;
+    } else {
+        des = vid - 1;
+    }
+}`)}
+<p>Į failą <code>Rezultatai.txt</code> kiekvienai užklausai įrašykite <code>x: vieta p, palyginimu k</code> (vieta numeruojama nuo 1) arba <code>x: nerasta, palyginimu k</code>.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 1000; 1 ≤ m ≤ 50; numeriai 1–100 000.</p>`,
+  sample: `7\n3 8 15 21 34 50 77\n3\n21 50 4`,
+  explain: '21: vidurinis a[3] = 21 – rasta iš karto (1 palyginimas), vieta 4. 50: a[3] = 21 < 50 → dešinė pusė, a[5] = 50 – rasta po 2 palyginimų, vieta 6. 4: a[3] = 21, a[1] = 8, a[0] = 3 – 3 palyginimai, nerasta.',
+  hints: ['Dvejetainė paieška veikia tik surikiuotame masyve – kiekvieną kartą atmetama pusė.', 'Palyginimų skaitiklį nunulink prieš kiekvieną naują užklausą.', 'Masyvo indeksai prasideda nuo 0, todėl vietai išvesti pridėk 1.'],
+  solve(inp) { const t = inp.trim().split(/\s+/).map(Number); const n = t[0], a = t.slice(1, 1 + n), m = t[1 + n], q = t.slice(2 + n, 2 + n + m); return q.map(x => { let l = 0, r = n - 1, c = 0, p = -1; while (l <= r) { const v = Math.floor((l + r) / 2); c++; if (a[v] === x) { p = v; break; } else if (a[v] < x) l = v + 1; else r = v - 1; } return p >= 0 ? `${x}: vieta ${p + 1}, palyginimu ${c}` : `${x}: nerasta, palyginimu ${c}`; }).join('\n'); },
+  gen(big) { const n = big ? 1000 : rnd(5, 15); const s = new Set(); while (s.size < n) s.add(rnd(1, big ? 100000 : 200)); const a = [...s].sort((x, y) => x - y); const m = big ? 50 : rnd(3, 6); const q = Array.from({ length: m }, () => Math.random() < .6 ? pick(a) : rnd(1, big ? 100000 : 200)); return `${n}\n${a.join(' ')}\n${m}\n${q.join(' ')}`; },
+  sol: `#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    int a[1000];
+    for (int i = 0; i < n; i++) {
+        fin >> a[i];
+    }
+
+    int m;
+    fin >> m;
+    for (int u = 0; u < m; u++) {
+        int x;
+        fin >> x;
+        int kair = 0, des = n - 1, palyg = 0, vieta = -1;
+        while (kair <= des) {             // kol paieškos sritis netuščia
+            int vid = (kair + des) / 2;   // vidurinis elementas
+            palyg++;
+            if (a[vid] == x) {
+                vieta = vid;
+                break;                    // radome – baigiame
+            } else if (a[vid] < x) {
+                kair = vid + 1;           // ieškome dešinėje pusėje
+            } else {
+                des = vid - 1;            // ieškome kairėje pusėje
+            }
+        }
+        if (vieta >= 0) {
+            fout << x << ": vieta " << vieta + 1 << ", palyginimu " << palyg << endl;
+        } else {
+            fout << x << ": nerasta, palyginimu " << palyg << endl;
+        }
+    }
+    return 0;
+}`
+},
+{
+  id: 'P32', mod: 'ii3', title: 'Teksto statistika', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Faile <code>Duomenys.txt</code> yra tekstas – nežinomas eilučių skaičius. Žodžiai sudaryti tik iš lotyniškų raidžių ir atskirti vienu ar keliais tarpais; eilutėje gali būti ir tarpų pradžioje ar gale. Tuščių eilučių nėra.</p>
+<p>Į failą <code>Rezultatai.txt</code> įrašykite:</p>
+<pre class="fmt">Eiluciu: &lt;eilučių skaičius&gt;
+Zodziu: &lt;žodžių skaičius&gt;
+Ilgiausias: &lt;ilgiausias žodis&gt; &lt;jo ilgis&gt;
+Vidutinis ilgis: &lt;vidutinis žodžio ilgis dviejų skaitmenų po kablelio tikslumu&gt;</pre>
+<p>Jei ilgiausių žodžių keli – nurodykite pirmąjį tekste.</p>
+<p><b>Ribojimai.</b> Eilučių ne daugiau kaip 100, eilutės ilgis iki 200 simbolių.</p>`,
+  sample: `Saule teka   rytais\n  programa skaito duomenis\nir rasai`,
+  explain: '3 eilutės, 8 žodžiai. Ilgiausi „programa“ ir „duomenis“ (8 raidės) – pirmasis „programa“. Raidžių iš viso 5 + 4 + 6 + 8 + 6 + 8 + 2 + 5 = 44, vidurkis 44 / 8 = 5.50.',
+  hints: ['Skaityk eilutėmis: while (getline(fin, eil)). Kiekvieną eilutę skaidyk: stringstream ss(eil); while (ss >> zodis).', 'ss >> zodis pats praleidžia kelis tarpus iš eilės.', 'Ilgiausiam ieškoti lygink griežtai: zodis.length() > ilg.length().'],
+  solve(inp) { const L = inp.replace(/\r/g, '').split('\n').filter(l => l.trim()); const w = L.join(' ').split(/\s+/).filter(Boolean); let b = ''; let s = 0; w.forEach(x => { s += x.length; if (x.length > b.length) b = x; }); return `Eiluciu: ${L.length}\nZodziu: ${w.length}\nIlgiausias: ${b} ${b.length}\nVidutinis ilgis: ${fmt2(s, w.length)}`; },
+  gen(big) { return safeGen(() => { const n = big ? 100 : rnd(2, 6); return Array.from({ length: n }, () => { const k = rnd(1, big ? 15 : 6); return ' '.repeat(rnd(0, 1) * rnd(1, 3)) + Array.from({ length: k }, () => { const w = pick(T5WORDS); return Math.random() < .2 ? w[0].toUpperCase() + w.slice(1) : w; }).join(' '.repeat(rnd(1, 3))) + ' '.repeat(rnd(0, 2)); }).join('\n'); }, this.solve); },
+  sol: `#include <fstream>
+#include <sstream>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    string eil, ilgiausias = "";
+    int eiluciu = 0, zodziu = 0, raidziu = 0;
+
+    while (getline(fin, eil)) {          // eilučių skaičius nežinomas
+        if (!eil.empty() && eil.back() == '\\r') {
+            eil.pop_back();              // Windows eilutės pabaigos simbolis
+        }
+        eiluciu++;
+        stringstream ss(eil);
+        string z;
+        while (ss >> z) {                // >> praleidžia visus tarpus
+            zodziu++;
+            raidziu += z.length();
+            if (z.length() > ilgiausias.length()) {
+                ilgiausias = z;          // griežtas > – lieka pirmasis
+            }
+        }
+    }
+
+    fout << "Eiluciu: " << eiluciu << endl;
+    fout << "Zodziu: " << zodziu << endl;
+    fout << "Ilgiausias: " << ilgiausias << " " << ilgiausias.length() << endl;
+    fout << "Vidutinis ilgis: " << fixed << setprecision(2) << (double)raidziu / zodziu << endl;
+    return 0;
+}`
+},
+{
+  id: 'P33', mod: 'ii4', title: 'Sandėlio vertė', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Faile <code>Duomenys.txt</code> pirmoje eilutėje – prekių skaičius n, kiekvienoje tolesnėje eilutėje – prekės pavadinimas, kategorija, kiekis ir vieneto kaina (eurais, du skaitmenys po kablelio). Pavadinimai ir kategorijos – be tarpų.</p>
+<p>Duomenis laikykite struktūrų masyve. Parašykite funkciją <code>double Verte(const Preke &amp;p)</code>, grąžinančią prekės vertę (kiekis · kaina).</p>
+<p>Į failą <code>Rezultatai.txt</code> įrašykite kiekvienos kategorijos bendrą vertę – kategorijas abėcėlės tvarka, formatu <code>kategorija vertė</code>. Paskutinėje eilutėje – <code>Vertingiausia: </code>, prekės pavadinimas ir vertė (jei kelios – pirmoji). Visos vertės – dviejų skaitmenų po kablelio tikslumu.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 100; 1 ≤ kiekis ≤ 1000; 0.01 ≤ kaina ≤ 999.99.</p>`,
+  sample: `5\nPienas maistas 20 1.15\nSasiuvinis kanceliarija 50 0.89\nSuris maistas 8 4.99\nRasiklis kanceliarija 100 0.45\nKava maistas 6 7.49`,
+  explain: 'Pienas 23.00, Suris 39.92, Kava 44.94 – maistas 107.86. Sąsiuvinis 44.50, Rašiklis 45.00 – kanceliarija 89.50. Abėcėlės tvarka: kanceliarija, maistas. Vertingiausia – Rasiklis (45.00).',
+  hints: ['struct Preke { string pav, kat; int kiekis; double kaina; };', 'Kategorijų sąrašą kurk atskirame masyve: jei kategorijos dar nėra – pridėk, jei yra – pridėk vertę prie sumos.', 'Kategorijas surikiuok pagal pavadinimą (sort su lyginimo funkcija arba savo rikiavimu).'],
+  solve(inp) { const L = lines(inp); const n = +L[0]; const K = {}; let bv = -1, bn = ''; for (let i = 1; i <= n; i++) { const [p, k, q, c] = L[i].split(/\s+/); const v = +q * Math.round(+c * 100); K[k] = (K[k] || 0) + v; if (v > bv) { bv = v; bn = p; } } return Object.keys(K).sort().map(k => `${k} ${fmt2(K[k], 100)}`).concat(`Vertingiausia: ${bn} ${fmt2(bv, 100)}`).join('\n'); },
+  gen(big) { const P = ['Pienas', 'Suris', 'Kava', 'Arbata', 'Duona', 'Sasiuvinis', 'Rasiklis', 'Trintukas', 'Liniuote', 'Muilas', 'Sampunas', 'Dantupastas', 'Kamuolys', 'Sokdyne', 'Lempute', 'Baterija', 'Kabelis']; const Kt = ['maistas', 'kanceliarija', 'higiena', 'sportas', 'elektronika']; const n = big ? 100 : rnd(4, 9); return n + '\n' + Array.from({ length: n }, (_, i) => `${pick(P)}${big ? i : ''} ${pick(Kt)} ${rnd(1, big ? 1000 : 60)} ${(rnd(1, big ? 99999 : 2000) / 100).toFixed(2)}`).join('\n'); },
+  sol: `#include <fstream>
+#include <string>
+#include <iomanip>
+#include <algorithm>
+using namespace std;
+
+struct Preke {
+    string pav, kat;
+    int kiekis;
+    double kaina;
+};
+struct Kategorija {
+    string pav;
+    double suma;
+};
+
+double Verte(const Preke &p) {
+    return p.kiekis * p.kaina;
+}
+
+// grąžina kategorijos indeksą masyve arba -1, jei jos dar nėra
+int Rasti(const Kategorija k[], int m, const string &pav) {
+    for (int i = 0; i < m; i++) {
+        if (k[i].pav == pav) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    Preke p[100];
+    Kategorija k[100];
+    int m = 0;                                  // kiek skirtingų kategorijų
+    int geriausia = 0;
+    for (int i = 0; i < n; i++) {
+        fin >> p[i].pav >> p[i].kat >> p[i].kiekis >> p[i].kaina;
+        int j = Rasti(k, m, p[i].kat);
+        if (j == -1) {                          // nauja kategorija
+            k[m].pav = p[i].kat;
+            k[m].suma = 0;
+            j = m;
+            m++;
+        }
+        k[j].suma += Verte(p[i]);
+        // realiųjų skaičių sandauga gali turėti mažą paklaidą, todėl lyginame su atsarga
+        if (Verte(p[i]) > Verte(p[geriausia]) + 1e-9) {
+            geriausia = i;
+        }
+    }
+
+    sort(k, k + m, [](const Kategorija &a, const Kategorija &b) {
+        return a.pav < b.pav;                   // abėcėlės tvarka
+    });
+
+    fout << fixed << setprecision(2);
+    for (int i = 0; i < m; i++) {
+        fout << k[i].pav << " " << k[i].suma << endl;
+    }
+    fout << "Vertingiausia: " << p[geriausia].pav << " " << Verte(p[geriausia]) << endl;
+    return 0;
+}`
+},
+{
+  id: 'P34', mod: 'ii5', title: 'Geriausiųjų lentelė', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Žaidimo geriausiųjų lentelėje visada lieka n žaidėjų. Faile <code>Duomenys.txt</code> pirmoje eilutėje – n, kitose n eilučių – žaidėjo vardas ir taškai, jau surikiuoti taškų mažėjimo tvarka. Paskutinėje eilutėje – naujo žaidėjo vardas ir taškai.</p>
+<p>Įterpkite naują žaidėją į tinkamą vietą: <b>po</b> visų, kurių taškų ne mažiau. Tada pašalinkite paskutinį lentelės žaidėją, kad liktų n.</p>
+<p>Į failą <code>Rezultatai.txt</code> įrašykite lentelę eilutėmis <code>vieta. vardas taškai</code>, o paskutinėje eilutėje – <code>Isbrauktas: </code> ir pašalinto žaidėjo vardą (tai gali būti ir pats naujas žaidėjas).</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 50; 0 ≤ taškai ≤ 100 000; vardai skirtingi.</p>`,
+  sample: `4\nOna 950\nJonas 870\nRuta 870\nTomas 600\nIeva 870`,
+  explain: 'Ieva turi 870 – ji statoma po visų, turinčių ne mažiau (Ona 950, Jonas 870, Ruta 870), t. y. į 4-ąją vietą. Lentelėje atsiranda 5 žaidėjai, todėl paskutinis – Tomas – išbraukiamas.',
+  hints: ['Laikyk žaidėjus vector<Zaidejas>. Vietą rask: int k = 0; while (k < v.size() && v[k].taskai >= naujas.taskai) { k++; }', 'Įterpimas: v.insert(v.begin() + k, naujas);', 'Šalinimas: išsaugok v.back().vardas ir iškviesk v.pop_back();'],
+  solve(inp) { const L = lines(inp); const n = +L[0]; const v = L.slice(1, 1 + n).map(l => { const [a, b] = l.split(/\s+/); return { a, b: +b }; }); const [na, nb] = L[1 + n].split(/\s+/); let k = 0; while (k < v.length && v[k].b >= +nb) k++; v.splice(k, 0, { a: na, b: +nb }); const out = v.pop(); return v.map((x, i) => `${i + 1}. ${x.a} ${x.b}`).concat('Isbrauktas: ' + out.a).join('\n'); },
+  gen(big) { const n = big ? 50 : rnd(3, 7); const ns = shuf(Array.from({ length: n + 1 }, (_, i) => NAMES[i % NAMES.length] + (i >= NAMES.length ? i : ''))); const pool = Array.from({ length: n }, () => rnd(0, big ? 100000 : 1000)); const sc = pool.map(x => Math.random() < .3 ? pool[0] : x).sort((a, b) => b - a); const nb = Math.random() < .4 ? pick(sc) : rnd(0, big ? 100000 : 1000); return n + '\n' + ns.slice(0, n).map((v, i) => `${v} ${sc[i]}`).join('\n') + `\n${ns[n]} ${nb}`; },
+  sol: `#include <fstream>
+#include <string>
+#include <vector>
+using namespace std;
+
+struct Zaidejas {
+    string vardas;
+    int taskai;
+};
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    vector<Zaidejas> v(n);
+    for (int i = 0; i < n; i++) {
+        fin >> v[i].vardas >> v[i].taskai;
+    }
+    Zaidejas naujas;
+    fin >> naujas.vardas >> naujas.taskai;
+
+    // randame vietą: praleidžiame visus, kurių taškų ne mažiau
+    int k = 0;
+    while (k < (int)v.size() && v[k].taskai >= naujas.taskai) {
+        k++;
+    }
+    v.insert(v.begin() + k, naujas);   // tolesni pasislenka per vieną
+
+    string isbrauktas = v.back().vardas;
+    v.pop_back();                      // lentelėje vėl n žaidėjų
+
+    for (int i = 0; i < (int)v.size(); i++) {
+        fout << i + 1 << ". " << v[i].vardas << " " << v[i].taskai << endl;
+    }
+    fout << "Isbrauktas: " << isbrauktas << endl;
+    return 0;
+}`
+}
+);
+
 // ===== Teorijos papildymai =====
 const addTh = (id, html, sum) => { const m = MODS.find(x => x.id === id); m.theory += html; if (sum) m.sum.push(...sum); };
 
@@ -3155,14 +3770,19 @@ addTh('i2', `
 
 <h3>Ciklų rūšys</h3>
 ${C(`
-for (int i = 1; i <= n; i++) { ... }   // žinomas kartojimų skaičius
+for (int i = 1; i <= n; i++) {
+    ...
+} // žinomas kartojimų skaičius
 
-while (x > 0) { ... }                   // sąlyga tikrinama PRIEŠ veiksmus,
-                                        // ciklas gali neįvykti nė karto
+while (x > 0) {
+    ...
+} // sąlyga tikrinama PRIEŠ veiksmus,
+  // ciklas gali neįvykti nė karto
 
-do { ... } while (x > 0);               // sąlyga tikrinama PO veiksmų,
-                                        // ciklas įvykdomas bent kartą
-`)}
+do {
+    ...
+} while (x > 0); // sąlyga tikrinama PO veiksmų,
+                 // ciklas įvykdomas bent kartą`)}
 <p><code>break</code> nutraukia ciklą, <code>continue</code> pereina prie kito ciklo žingsnio.</p>
 
 <h3>Kintamųjų tipai ir tipų keitimas</h3>
@@ -3182,28 +3802,36 @@ do { ... } while (x > 0);               // sąlyga tikrinama PO veiksmų,
 <p><b>Tiesinė paieška</b> – peržiūrimi visi elementai iš eilės. Tinka bet kokiam masyvui, bet ilgam masyvui lėta.</p>
 ${C(`
 int kur = -1;
-for (int i = 0; i < n; i++)
-    if (a[i] == x) { kur = i; break; }   // radus - nutraukiame
-`)}
+for (int i = 0; i < n; i++) {
+    if (a[i] == x) {
+        kur = i;
+        break;
+    } // radus - nutraukiame
+}`)}
 <p><b>Dvejetainė paieška</b> – tik <b>surikiuotame</b> masyve: lyginame su viduriniu elementu ir atmetame pusę. 1000 elementų užtenka 10 žingsnių, nes 2<sup>10</sup> = 1024.</p>
 ${C(`
 int lo = 0, hi = n - 1, kur = -1;
 while (lo <= hi) {
     int mid = (lo + hi) / 2;
-    if (a[mid] == x) { kur = mid; break; }
-    else if (a[mid] < x) lo = mid + 1;   // ieškome dešinėje pusėje
-    else hi = mid - 1;                   // ieškome kairėje pusėje
-}
-`)}
+    if (a[mid] == x) {
+        kur = mid;
+        break;
+    } else if (a[mid] < x) {
+        lo = mid + 1; // ieškome dešinėje pusėje
+    } else {
+        hi = mid - 1; // ieškome kairėje pusėje
+    }
+}`)}
 
 <h3>Funkcijos kodo skaitymo užduotyse</h3>
 ${C(`
 int Didesnis(int a, int b) {
-    if (a > b) return a;
+    if (a > b) {
+        return a;
+    }
     return b;
 }
-// Didesnis(3, 8) grąžina 8; return iš karto baigia funkciją
-`)}
+// Didesnis(3, 8) grąžina 8; return iš karto baigia funkciją`)}
 <p>Sekant kodą su funkcija, užsirašyk, kokios reikšmės perduotos parametrams, ir sek funkcijos vidų kaip atskirą programą.</p>`,
   ['Blokinėje schemoje rombas – sąlyga, lygiagretainis – įvestis ar išvestis.', 'do…while ciklas įvykdomas bent vieną kartą.']);
 
@@ -3252,8 +3880,7 @@ addTh('i4', `
 ${C(`
 char c = 'A';
 cout << (int)c;        // 65
-cout << (char)(c + 2); // C
-`)}
+cout << (char)(c + 2); // C`)}
 
 <h3>Loginiai elementai</h3>
 <p>Procesoriuje visi skaičiavimai atliekami loginiais elementais, kurie dirba su 0 ir 1.</p>
@@ -3445,17 +4072,17 @@ stringstream ss(eil);
 string vardas, pavarde;
 int p, suma = 0;
 ss >> vardas >> pavarde;
-while (ss >> p) suma += p;   // skaito, kol eilutėje yra skaičių
-`)}
+while (ss >> p) {
+    suma += p; // skaito, kol eilutėje yra skaičių
+}`)}
 
 <h3>Fiksuoto pločio duomenys</h3>
 <p>Kai kuriose užduotyse vardas užima tiksliai, pvz., 20 simbolių ir gali turėti tarpų. Tada skaitoma po simbolius:</p>
 ${C(`
 char buf[21];
-fin.ignore();                 // praleidžiame eilutės pabaigą po skaičiaus
-fin.get(buf, 21);             // perskaitome 20 simbolių
-string vardas = buf;
-`)}
+fin.ignore();     // praleidžiame eilutės pabaigą po skaičiaus
+fin.get(buf, 21); // perskaitome 20 simbolių
+string vardas = buf;`)}
 
 <h3>Rezultatų lentelė su lygiuote</h3>
 ${C(`
@@ -3471,13 +4098,15 @@ fout << left << setw(15) << "Ona" << right << setw(8)
 <ul>
 <li>Failas atidarytas, bet nepatikrinta, ar pavyko: <code>if (!fin) { cout &lt;&lt; "Nėra failo"; return 0; }</code> – padeda greitai rasti klaidą.</li>
 <li>Skaitoma <code>while (!fin.eof())</code> – paskutinė eilutė gali būti apdorota du kartus. Saugiau <code>while (fin &gt;&gt; x)</code> arba <code>while (getline(fin, eil))</code>.</li>
-<li>CSV eilutės gale yra <code>'\\r'</code> – lyginant tekstus jį reikia pašalinti: <code>if (!eil.empty() &amp;&amp; eil.back() == '\\r') eil.pop_back();</code></li>
+<li>CSV eilutės gale yra <code>'\\r'</code> – lyginant tekstus jį reikia pašalinti: <code>if (!eil.empty() &amp;&amp; eil.back() == '\\r') { eil.pop_back(); }</code></li>
 </ul>`);
 
 addTh('ii4', `
 <h3>Funkcija, grąžinanti struktūrą</h3>
 ${C(`
-struct MinMax { int mn, mx; };
+struct MinMax {
+    int mn, mx;
+};
 
 MinMax Rasti(const vector<int> &a) {
     MinMax r = {a[0], a[0]};
@@ -3485,21 +4114,21 @@ MinMax Rasti(const vector<int> &a) {
         r.mn = min(r.mn, x);
         r.mx = max(r.mx, x);
     }
-    return r;               // grąžinamos dvi reikšmės vienu kartu
-}
-`)}
+    return r; // grąžinamos dvi reikšmės vienu kartu
+}`)}
 
 <h3>Struktūra struktūroje</h3>
 ${C(`
-struct Data { int metai, men, d; };
+struct Data {
+    int metai, men, d;
+};
 struct Isdavimas {
-    Data data;              // struktūra kito struktūros viduje
+    Data data; // struktūra kito struktūros viduje
     string skaitytojas;
     int dienos;
 };
 Isdavimas x;
-x.data.men = 9;
-`)}
+x.data.men = 9;`)}
 
 <h3>Struktūros metodai (papildomai)</h3>
 <p>Struktūroje galima aprašyti ir funkciją, kuri dirba su jos duomenimis:</p>
@@ -3508,14 +4137,15 @@ struct Mokinys {
     string vardas;
     int k;
     int p[10];
-    double Vidurkis() const {          // funkcija struktūros viduje
+    double Vidurkis() const { // funkcija struktūros viduje
         int s = 0;
-        for (int i = 0; i < k; i++) s += p[i];
+        for (int i = 0; i < k; i++) {
+            s += p[i];
+        }
         return (double)s / k;
     }
 };
-// naudojimas: m.Vidurkis()
-`)}
+// naudojimas: m.Vidurkis()`)}
 
 <h3>Kaip suplanuoti programą prieš rašant</h3>
 <ol>
@@ -3530,26 +4160,29 @@ addTh('ii5', `
 <h3>Sąlyginis atrinkimas į naują masyvą</h3>
 ${C(`
 vector<Mokinys> tinkami;
-for (auto &m : visi)
-    if (m.valandos >= 20)          // atidžiai: ">= 20" ar "> 20"?
+for (auto &m : visi) {
+    if (m.valandos >= 20) { // atidžiai: ">= 20" ar "> 20"?
         tinkami.push_back(m);
-`)}
+    }
+}`)}
 
 <h3>Dviejų lygių grupavimas</h3>
 <p>Užduotis „kiekvienam miestui – sporto šakos su sumomis“ turi du lygius. Vienas būdas – surikiuoti įrašus pagal (miestas, šaka) ir sumuoti iš eilės einančius vienodus:</p>
 ${C(`
 sort(v.begin(), v.end(), [](const Irasas &a, const Irasas &b) {
-    if (a.miestas != b.miestas) return a.miestas < b.miestas;
+    if (a.miestas != b.miestas) {
+        return a.miestas < b.miestas;
+    }
     return a.saka < b.saka;
 });
-for (int i = 0; i < v.size(); ) {
+for (int i = 0; i < v.size();) {
     int j = i, suma = 0;
-    while (j < v.size() && v[j].miestas == v[i].miestas && v[j].saka == v[i].saka)
+    while (j < v.size() && v[j].miestas == v[i].miestas && v[j].saka == v[i].saka) {
         suma += v[j++].dalyviai;
+    }
     // v[i].miestas, v[i].saka, suma
     i = j;
-}
-`)}
+}`)}
 <p>Kitas būdas – struktūra miestui su vidiniu grupių vektoriumi: <code>struct Miestas { string pav; vector&lt;Grupe&gt; sakos; };</code></p>
 
 <h3>Rikiavimas be sort</h3>
@@ -3557,11 +4190,13 @@ for (int i = 0; i < v.size(); ) {
 ${C(`
 for (int i = 0; i < n - 1; i++) {
     int m = i;
-    for (int j = i + 1; j < n; j++)
-        if (Tvarka(a[j], a[m])) m = j;   // ar a[j] turi būti prieš a[m]?
+    for (int j = i + 1; j < n; j++) {
+        if (Tvarka(a[j], a[m])) {
+            m = j; // ar a[j] turi būti prieš a[m]?
+        }
+    }
     swap(a[i], a[m]);
-}
-`)}
+}`)}
 
 <h3>Skaičių apvalinimas</h3>
 <ul>
@@ -3602,8 +4237,12 @@ void Skaityti(const string &failas, vector<Irasas> &v) {
     ifstream fin(failas);
     string eil;
     while (getline(fin, eil)) {
-        if (!eil.empty() && eil.back() == '\\r') eil.pop_back();
-        if (eil.empty()) continue;
+        if (!eil.empty() && eil.back() == '\\r') {
+            eil.pop_back();
+        }
+        if (eil.empty()) {
+            continue;
+        }
         stringstream ss(eil);
         Irasas x;
         string k;
@@ -3617,8 +4256,11 @@ void Skaityti(const string &failas, vector<Irasas> &v) {
 
 // Grąžina grupės indeksą arba -1
 int Rasti(const vector<Grupe> &g, const string &pav) {
-    for (int i = 0; i < g.size(); i++)
-        if (g[i].pav == pav) return i;
+    for (int i = 0; i < g.size(); i++) {
+        if (g[i].pav == pav) {
+            return i;
+        }
+    }
     return -1;
 }
 
@@ -3627,22 +4269,29 @@ vector<Grupe> Grupuoti(const vector<Irasas> &v) {
     vector<Grupe> g;
     for (auto &x : v) {
         int k = Rasti(g, x.saka);
-        if (k == -1) g.push_back({x.saka, x.kiekis});
-        else g[k].suma += x.kiekis;
+        if (k == -1) {
+            g.push_back({x.saka, x.kiekis});
+        } else {
+            g[k].suma += x.kiekis;
+        }
     }
     return g;
 }
 
 // Rikiavimo taisyklė: suma mažėjančiai, lygių - pagal pavadinimą
 bool Tvarka(const Grupe &a, const Grupe &b) {
-    if (a.suma != b.suma) return a.suma > b.suma;
+    if (a.suma != b.suma) {
+        return a.suma > b.suma;
+    }
     return a.pav < b.pav;
 }
 
 // Įrašo rezultatus
 void Rasyti(const string &failas, const vector<Grupe> &g) {
     ofstream fout(failas);
-    for (auto &x : g) fout << x.pav << " " << x.suma << endl;
+    for (auto &x : g) {
+        fout << x.pav << " " << x.suma << endl;
+    }
 }
 
 int main() {
@@ -3652,8 +4301,7 @@ int main() {
     sort(g.begin(), g.end(), Tvarka);
     Rasyti("Rezultatai.txt", g);
     return 0;
-}
-`)}
+}`)}
 <p>Tai pavyzdinis karkasas – struktūras, laukus ir skaičiavimus kiekvienoje užduotyje reikia pritaikyti pagal sąlygą.</p>
 
 <h3>Kaip ieškoti klaidų</h3>
@@ -3756,14 +4404,14 @@ addQ('i1', [
   { t: 'ord', q: 'Surikiuok skaitmeninio turinio kūrimo etapus.', items: ['Tikslo ir auditorijos nustatymas', 'Informacijos rinkimas ir atranka', 'Maketavimas ir kūrimas', 'Peržiūra ir taisymas', 'Publikavimas ir įsivertinimas'], e: 'Pirmiausia tikslas, tada turinys, kūrimas, peržiūra ir pateikimas.' }
 ]);
 addQ('i2', [
-  { t: 'in', q: 'Ką išves programa? Skaičius atskirk kabliataškiu (be tarpų).', code: `for (int i = 1; i <= 30; i++)\n    if (i % 6 == 0) cout << i << ";";`, ans: ['6;12;18;24;30;'], e: 'Išvedami 6 kartotiniai, po kiekvieno – kabliataškis (ir po paskutinio).' },
-  { t: 'mc', ctx: '<p>Programa turi surikiuoti masyvą didėjimo tvarka burbulo metodu:</p>' + C(`for (int i = 0; i < n - 1; i++)\n    for (int j = 0; j < ___A___; j++)\n        if (a[j] ___B___ a[j + 1]) swap(a[j], a[j + 1]);`), q: 'Kuo užpildyti tuščias vietas A ir B?', a: ['A: n - 1 - i, B: >', 'A: n, B: <', 'A: i, B: >', 'A: n - 1 - i, B: =='], c: 0, e: 'Po kiekvieno perėjimo didžiausias elementas atsiduria gale, todėl vidinis ciklas trumpėja (n − 1 − i). Didėjimo tvarkai keičiama, kai a[j] > a[j + 1].' },
-  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {1, 2, 3, 4, 5, 6, 7, 8, 9};\nfor (int i = 0; i < 9; i++)\n    if (a[i] % 2 == 0) cout << a[i] << " ";\nfor (int i = 0; i < 9; i++)\n    if (a[i] % 2 == 1) cout << a[i] << " ";`, ans: ['2 4 6 8 1 3 5 7 9'], e: 'Pirmiausia išvedami lyginiai, tada nelyginiai.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 10; i > 0; i -= 2)\n    s += i;\ncout << s;`, ans: ['30'], e: '10 + 8 + 6 + 4 + 2 = 30.' },
-  { t: 'in', q: 'Ką išves programa?', code: `string s = "programa";\nint k = 0;\nfor (int i = 0; i < s.length(); i++)\n    if (s[i] == 'a' || s[i] == 'o') k++;\ncout << k;`, ans: ['3'], e: 'Raidės o, a, a – trys.' },
+  { t: 'in', q: 'Ką išves programa? Skaičius atskirk kabliataškiu (be tarpų).', code: `for (int i = 1; i <= 30; i++) {\n    if (i % 6 == 0) {\n        cout << i << ";";\n    }\n}`, ans: ['6;12;18;24;30;'], e: 'Išvedami 6 kartotiniai, po kiekvieno – kabliataškis (ir po paskutinio).' },
+  { t: 'mc', ctx: '<p>Programa turi surikiuoti masyvą didėjimo tvarka burbulo metodu:</p>' + C(`for (int i = 0; i < n - 1; i++) {\n    for (int j = 0; j < ___A___; j++) {\n        if (a[j] ___B___ a[j + 1]) {\n            swap(a[j], a[j + 1]);\n        }\n    }\n}`), q: 'Kuo užpildyti tuščias vietas A ir B?', a: ['A: n - 1 - i, B: >', 'A: n, B: <', 'A: i, B: >', 'A: n - 1 - i, B: =='], c: 0, e: 'Po kiekvieno perėjimo didžiausias elementas atsiduria gale, todėl vidinis ciklas trumpėja (n − 1 − i). Didėjimo tvarkai keičiama, kai a[j] > a[j + 1].' },
+  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[] = {1, 2, 3, 4, 5, 6, 7, 8, 9};\nfor (int i = 0; i < 9; i++) {\n    if (a[i] % 2 == 0) {\n        cout << a[i] << " ";\n    }\n}\nfor (int i = 0; i < 9; i++) {\n    if (a[i] % 2 == 1) {\n        cout << a[i] << " ";\n    }\n}`, ans: ['2 4 6 8 1 3 5 7 9'], e: 'Pirmiausia išvedami lyginiai, tada nelyginiai.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 10; i > 0; i -= 2) {\n    s += i;\n}\ncout << s;`, ans: ['30'], e: '10 + 8 + 6 + 4 + 2 = 30.' },
+  { t: 'in', q: 'Ką išves programa?', code: `string s = "programa";\nint k = 0;\nfor (int i = 0; i < s.length(); i++) {\n    if (s[i] == 'a' || s[i] == 'o') {\n        k++;\n    }\n}\ncout << k;`, ans: ['3'], e: 'Raidės o, a, a – trys.' },
   { t: 'in', q: 'Ką išves programa?', code: `int x = 3;\nint y = x++ + 2;\ncout << x << y;`, ans: ['45'], e: 'x++ grąžina seną reikšmę (3), tada x tampa 4: y = 3 + 2 = 5. Išvedama 4 ir 5 be tarpo: 45.' },
   { t: 'mc', q: 'Kas yra baigtinumas kaip algoritmo savybė?', a: ['Algoritmas tinka visiems panašiems uždaviniams', 'Algoritmas baigiasi po baigtinio žingsnių skaičiaus', 'Kiekvienas žingsnis aiškus', 'Gaunamas rezultatas'], c: 1, e: 'Baigtinumas – algoritmas negali suktis be galo.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int a[5] = {4, 1, 7, 3, 9};\nint k = 0;\nfor (int i = 0; i < 5; i++)\n    if (a[i] > a[0]) k++;\ncout << k;`, ans: ['2'], e: 'Didesni už a[0] = 4 yra 7 ir 9.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int a[5] = {4, 1, 7, 3, 9};\nint k = 0;\nfor (int i = 0; i < 5; i++) {\n    if (a[i] > a[0]) {\n        k++;\n    }\n}\ncout << k;`, ans: ['2'], e: 'Didesni už a[0] = 4 yra 7 ir 9.' },
   { t: 'ord', q: 'Sudėliok blokinės schemos elementus pagal vykdymo tvarką programai, kuri randa didžiausią iš dviejų skaičių.', items: ['Pradžia', 'Įvesti a ir b', 'Sąlyga: a > b?', 'Išvesti didesnį', 'Pabaiga'], e: 'Pradžia, įvestis, sąlyga (rombas), išvestis, pabaiga.' }
 ]);
 addQ('i3', [
@@ -3872,23 +4520,23 @@ addTh('ii6', `
 <ul><li>Eilutės ir masyvai, įskaitant <b>struktūrų masyvą</b> ir <b>masyvą struktūroje</b>.</li><li>Skaitymas iš <b>.txt ir .csv</b>, rašymas į failą.</li><li>Funkcijos, grąžinančios vieną reikšmę, ir procedūros su parametrais-nuorodomis.</li><li>Suma, sandauga, kiekis, vidurkis, min/max, tiesinė paieška.</li><li>Rikiavimas, paieška surikiuotame ir nesurikiuotame masyve, <b>elementų šalinimas ir įterpimas</b>.</li><li>Eilučių ilgis, priskyrimas, palyginimas, sujungimas.</li><li>Programos išbaigtumas.</li></ul>`);
 addQ('ii3', [
   { t: 'in', q: 'Ką išves programa? (laukus atskirk brūkšniu, kaip išvesta)', code: `string e = "Vilniaus m. sav.;;Vilnius;Rasos g.;Iguana;22";\nstringstream ss(e);\nstring a, b, c;\ngetline(ss, a, ';');\ngetline(ss, b, ';');\ngetline(ss, c, ';');\ncout << a << "|" << b << "|" << c;`, ans: ['Vilniaus m. sav.||Vilnius'], e: 'Tuščias laukas tarp dviejų kabliataškių nuskaitomas kaip tuščia eilutė – kiti laukai nepasislenka.' },
-  { t: 'in', q: 'Ką išves programa?', code: `string e = "a;b;;d;";\nint k = 0;\nstringstream ss(e);\nstring x;\nwhile (getline(ss, x, ';')) k++;\ncout << k;`, ans: ['4'], e: 'Nuskaitomi laukai „a“, „b“, „“, „d“. Po paskutinio kabliataškio tuščio lauko getline nebegrąžina.' },
+  { t: 'in', q: 'Ką išves programa?', code: `string e = "a;b;;d;";\nint k = 0;\nstringstream ss(e);\nstring x;\nwhile (getline(ss, x, ';')) {\n    k++;\n}\ncout << k;`, ans: ['4'], e: 'Nuskaitomi laukai „a“, „b“, „“, „d“. Po paskutinio kabliataškio tuščio lauko getline nebegrąžina.' },
   { t: 'in', q: 'Ką išves programa?', code: `string s = "Kauno m. sav.";\ncout << s.size() << " " << s.find(' ');`, ans: ['13 5'], e: '13 simbolių; pirmas tarpas – indeksu 5.' },
   { t: 'mc', q: 'Kaip į jau užpildytą rezultatų failą pridėti eilučių, neištrinant ankstesnių (jei failas atidaromas iš naujo)?', a: ['ofstream fr("Rezultatai.txt");', 'ofstream fr("Rezultatai.txt", ios::app);', 'ifstream fr("Rezultatai.txt");', 'fr.clear();'], c: 1, e: 'Režimas ios::app rašo failo gale. Paprasčiausia – rašyti visas dalis tuo pačiu atidarytu failu.' },
   { t: 'in', q: 'Ką išves programa?', code: `string a = "Iguana", b = "Katinas";\ncout << (a < b ? a : b) << (a + b).length();`, ans: ['Iguana13'], e: '„Iguana“ < „Katinas“ (I < K), sujungtos eilutės ilgis 6 + 7 = 13.' }
 ]);
 addQ('ii4', [
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <vector>\nusing namespace std;\nstruct Rusis { string pav; int kiek; };\nvoid Prideti(vector<Rusis> &v, string p, int k) {\n    for (auto &r : v) if (r.pav == p) { r.kiek += k; return; }\n    v.push_back({p, k});\n}\nint main() {\n    vector<Rusis> v;\n    Prideti(v, "Katinas", 3); Prideti(v, "Suo", 2); Prideti(v, "Katinas", 4);\n    cout << v.size() << " " << v[0].kiek;\n}`, ans: ['2 7'], e: 'Katinas pridedamas du kartus, bet įrašas vienas (3 + 4 = 7); Šuo – antras įrašas.' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nstruct Sav { string pav; int n; int k[5]; };\nint main() {\n    Sav s = {"Kaunas", 3, {2, 7, 4}};\n    int suma = 0;\n    for (int i = 0; i < s.n; i++) suma += s.k[i];\n    cout << suma;\n}`, ans: ['13'], e: 'Masyvas struktūroje: 2 + 7 + 4 = 13.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <vector>\nusing namespace std;\nstruct Rusis {\n    string pav;\n    int kiek;\n};\nvoid Prideti(vector<Rusis> &v, string p, int k) {\n    for (auto &r : v) {\n        if (r.pav == p) {\n            r.kiek += k;\n            return;\n        }\n    }\n    v.push_back({p, k});\n}\nint main() {\n    vector<Rusis> v;\n    Prideti(v, "Katinas", 3);\n    Prideti(v, "Suo", 2);\n    Prideti(v, "Katinas", 4);\n    cout << v.size() << " " << v[0].kiek;\n}`, ans: ['2 7'], e: 'Katinas pridedamas du kartus, bet įrašas vienas (3 + 4 = 7); Šuo – antras įrašas.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\nusing namespace std;\nstruct Sav {\n    string pav;\n    int n;\n    int k[5];\n};\nint main() {\n    Sav s = {"Kaunas", 3, {2, 7, 4}};\n    int suma = 0;\n    for (int i = 0; i < s.n; i++) {\n        suma += s.k[i];\n    }\n    cout << suma;\n}`, ans: ['13'], e: 'Masyvas struktūroje: 2 + 7 + 4 = 13.' },
   { t: 'mc', q: 'Kuri funkcijos antraštė tinka funkcijai, kuri suskaičiuoja ir per parametrą grąžina gyvūnų sumą bei rūšių skaičių?', a: ['int F(vector<Irasas> v)', 'void F(const vector<Irasas> &v, int &suma, int &rusys)', 'void F(vector<Irasas> v, int suma, int rusys)', 'double F()'], c: 1, e: 'Kelios reikšmės grąžinamos per parametrus-nuorodas; duomenys perduodami const nuoroda be kopijavimo.' },
-  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct R { string p; int k; };\nint main() {\n    vector<R> v = {{"Suo", 5}, {"Iguana", 27}, {"Katinas", 5}};\n    sort(v.begin(), v.end(), [](const R &a, const R &b) {\n        if (a.k != b.k) return a.k > b.k;\n        return a.p < b.p;\n    });\n    for (auto &r : v) cout << r.p << " ";\n}`, ans: ['Iguana Katinas Suo'], e: 'Pirmiausia pagal kiekį mažėjančiai (27), tada lygių kiekių – abėcėlės tvarka.' },
+  { t: 'in', q: 'Ką išves programa?', full: true, code: `#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct R {\n    string p;\n    int k;\n};\nint main() {\n    vector<R> v = {{"Suo", 5}, {"Iguana", 27}, {"Katinas", 5}};\n    sort(v.begin(), v.end(), [](const R &a, const R &b) {\n        if (a.k != b.k) {\n            return a.k > b.k;\n        }\n        return a.p < b.p;\n    });\n    for (auto &r : v) {\n        cout << r.p << " ";\n    }\n}`, ans: ['Iguana Katinas Suo'], e: 'Pirmiausia pagal kiekį mažėjančiai (27), tada lygių kiekių – abėcėlės tvarka.' },
   { t: 'mc', q: 'Kodėl vertintojai skiria tašką už „kodo stilių“?', a: ['Už kuo ilgesnę programą', 'Už vieningą stilių, prasmingus kintamųjų vardus ir komentarus pagrindinėse vietose', 'Už spalvotą kodą', 'Už anglišką kalbą'], c: 1, e: 'Gairėse kodo stilius vertinamas atskiru tašku.' }
 ]);
 addQ('ii5', [
-  { t: 'in', q: 'Ką išves programa? Masyvas surikiuotas, naudojama dvejetainė paieška.', code: `int a[] = {2, 5, 8, 12, 16, 23, 38};\nint x = 23, l = 0, r = 6, z = 0;\nwhile (l <= r) {\n    int m = (l + r) / 2; z++;\n    if (a[m] == x) break;\n    if (a[m] < x) l = m + 1; else r = m - 1;\n}\ncout << z;`, ans: ['2'], e: 'm = 3 (12 < 23) → l = 4; m = 5 (23) – rasta per 2 žingsnius.' },
-  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `vector<int> v = {3, 0, 5, 0, 7};\nfor (int i = v.size() - 1; i >= 0; i--)\n    if (v[i] == 0) v.erase(v.begin() + i);\nfor (int x : v) cout << x << " ";`, ans: ['3 5 7'], e: 'Šalinant nuo galo indeksai nepasislenka – pašalinami visi nuliai.' },
-  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `vector<int> v = {1, 3, 7, 9};\nint x = 5, i = 0;\nwhile (i < v.size() && v[i] < x) i++;\nv.insert(v.begin() + i, x);\nfor (int y : v) cout << y << " ";`, ans: ['1 3 5 7 9'], e: 'Randama vieta, kad masyvas liktų surikiuotas, ir ten įterpiamas 5.' },
-  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {3, 4, 2, 5};\nlong long p = 1;\nfor (int x : a) p *= x;\ncout << p;`, ans: ['120'], e: 'Sandauga: 3 · 4 · 2 · 5 = 120.' },
+  { t: 'in', q: 'Ką išves programa? Masyvas surikiuotas, naudojama dvejetainė paieška.', code: `int a[] = {2, 5, 8, 12, 16, 23, 38};\nint x = 23, l = 0, r = 6, z = 0;\nwhile (l <= r) {\n    int m = (l + r) / 2;\n    z++;\n    if (a[m] == x) {\n        break;\n    }\n    if (a[m] < x) {\n        l = m + 1;\n    } else {\n        r = m - 1;\n    }\n}\ncout << z;`, ans: ['2'], e: 'm = 3 (12 < 23) → l = 4; m = 5 (23) – rasta per 2 žingsnius.' },
+  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `vector<int> v = {3, 0, 5, 0, 7};\nfor (int i = v.size() - 1; i >= 0; i--) {\n    if (v[i] == 0) {\n        v.erase(v.begin() + i);\n    }\n}\nfor (int x : v) {\n    cout << x << " ";\n}`, ans: ['3 5 7'], e: 'Šalinant nuo galo indeksai nepasislenka – pašalinami visi nuliai.' },
+  { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `vector<int> v = {1, 3, 7, 9};\nint x = 5, i = 0;\nwhile (i < v.size() && v[i] < x) {\n    i++;\n}\nv.insert(v.begin() + i, x);\nfor (int y : v) {\n    cout << y << " ";\n}`, ans: ['1 3 5 7 9'], e: 'Randama vieta, kad masyvas liktų surikiuotas, ir ten įterpiamas 5.' },
+  { t: 'in', q: 'Ką išves programa?', code: `int a[] = {3, 4, 2, 5};\nlong long p = 1;\nfor (int x : a) {\n    p *= x;\n}\ncout << p;`, ans: ['120'], e: 'Sandauga: 3 · 4 · 2 · 5 = 120.' },
   { t: 'mc', q: 'Kodėl šalinant elementus iš vektoriaus cikle patogu eiti nuo galo?', a: ['Taip greičiau kompiuteris', 'Pašalinus elementą, tolesni pasislenka; einant nuo galo dar netikrinti elementai nepasislenka ir nė vienas nepraleidžiamas', 'Nes erase veikia tik gale', 'Nes taip reikalauja egzaminas'], c: 1, e: 'Einant nuo pradžios, po šalinimo gretimas elementas atsiduria tame pačiame indekse ir gali būti praleistas.' }
 ]);
 
@@ -3899,6 +4547,407 @@ document.addEventListener('click', e => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   a.download = { valgykla: 'Duomenu_tyryba_Valgykla.xlsx', orai: 'Duomenu_tyryba_Oro_stotys.xlsx' }[b.dataset.xl]; document.body.appendChild(a); a.click(); a.remove();
 });
+
+// ===== Išplėsta C++ teorija: paaiškinimai, išspręsti pavyzdžiai, dažnos klaidos =====
+const thAdd = (id, html) => { const m = MODS.find(x => x.id === id); m.theory += html; };
+
+// ---------- 9 klasė: C++ pradmenys ----------
+thAdd('g9b', `
+<h3>Kaip kompiuteris vykdo programą</h3>
+<p>Programa vykdoma <b>iš viršaus į apačią</b>, po vieną sakinį. Kiekvienas sakinys baigiamas kabliataškiu <code>;</code>. Riestiniai skliaustai <code>{ }</code> sujungia kelis sakinius į vieną <b>bloką</b> – pvz., veiksmus, kurie atliekami, kai sąlyga teisinga.</p>
+${C(`#include <iostream>      // bibliotekos prijungimas
+using namespace std;
+
+int main() {             // programa prasideda čia
+    int a = 5;           // 1) sukuriamas kintamasis a
+    a = a + 2;           // 2) a tampa 7
+    cout << a << endl;   // 3) išvedama 7
+    return 0;            // 4) programa baigiama
+}`)}
+<p><b>Patarimas.</b> Visada rašyk riestinius skliaustus po <code>if</code>, <code>else</code>, <code>for</code> ir <code>while</code>, net jei viduje tik vienas sakinys. Taip nesuklysi, kai vėliau pridėsi antrą veiksmą, o kodą lengviau skaityti.</p>
+
+<h3>Priskyrimas nėra lygybė</h3>
+<p>Ženklas <code>=</code> reiškia „įrašyk į kairėje esantį kintamąjį dešinės pusės reikšmę“. Todėl <code>x = x + 1;</code> yra prasmingas: paimama sena <code>x</code> reikšmė, pridedamas 1 ir rezultatas įrašomas atgal. Lygybė tikrinama dviem ženklais: <code>==</code>.</p>
+<table><thead><tr><th>Užrašas</th><th>Reiškia</th><th>Tas pats kaip</th></tr></thead><tbody>
+<tr><td><code>x += 3;</code></td><td>padidinti 3</td><td><code>x = x + 3;</code></td></tr>
+<tr><td><code>x -= 3;</code></td><td>sumažinti 3</td><td><code>x = x - 3;</code></td></tr>
+<tr><td><code>x *= 2;</code></td><td>padauginti iš 2</td><td><code>x = x * 2;</code></td></tr>
+<tr><td><code>x++;</code></td><td>padidinti 1</td><td><code>x = x + 1;</code></td></tr>
+<tr><td><code>x--;</code></td><td>sumažinti 1</td><td><code>x = x - 1;</code></td></tr></tbody></table>
+
+<h3>Sveikųjų dalyba ir liekana</h3>
+<p>Kai abu skaičiai sveikieji, <code>/</code> atmeta trupmeninę dalį, o <code>%</code> grąžina liekaną:</p>
+<table><thead><tr><th>Reiškinys</th><th>Rezultatas</th><th>Kodėl</th></tr></thead><tbody>
+<tr><td><code>17 / 5</code></td><td>3</td><td>5 telpa 3 kartus</td></tr>
+<tr><td><code>17 % 5</code></td><td>2</td><td>17 − 3 · 5 = 2</td></tr>
+<tr><td><code>17.0 / 5</code></td><td>3.4</td><td>vienas skaičius realusis – dalyba tikra</td></tr>
+<tr><td><code>(double)17 / 5</code></td><td>3.4</td><td>tipas pakeičiamas prieš dalijant</td></tr>
+<tr><td><code>4 % 2</code></td><td>0</td><td>4 lyginis</td></tr>
+<tr><td><code>1234 % 10</code></td><td>4</td><td>paskutinis skaitmuo</td></tr>
+<tr><td><code>1234 / 10</code></td><td>123</td><td>paskutinis skaitmuo nubraukiamas</td></tr></tbody></table>
+<p>Dažniausiai % naudojamas tikrinti dalumą: <code>x % 2 == 0</code> – lyginis, <code>x % 3 == 0</code> – dalijasi iš 3.</p>
+
+<h3>Loginiai operatoriai</h3>
+<table><thead><tr><th>Operatorius</th><th>Reikšmė</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td><code>&amp;&amp;</code></td><td>ir – abi sąlygos teisingos</td><td><code>amzius &gt;= 7 &amp;&amp; amzius &lt;= 17</code></td></tr>
+<tr><td><code>||</code></td><td>arba – bent viena teisinga</td><td><code>diena == 6 || diena == 7</code></td></tr>
+<tr><td><code>!</code></td><td>ne – priešinga reikšmė</td><td><code>!(x &gt; 0)</code></td></tr></tbody></table>
+<p><b>Dažna klaida:</b> matematikoje rašome 7 ≤ a ≤ 17, o C++ reikia dviejų palyginimų: <code>a &gt;= 7 &amp;&amp; a &lt;= 17</code>. Užrašas <code>7 &lt;= a &lt;= 17</code> kompiliuojasi, bet veikia neteisingai.</p>
+
+<h3>Sąlygų grandinė: if – else if – else</h3>
+<p>Kai galimi keli atvejai, tikrinama iš eilės, ir įvykdoma <b>tik pirmoji</b> teisinga šaka. Todėl tvarka svarbi: siauresnę sąlygą rašyk pirmiau.</p>
+${C(`int balai;
+cin >> balai;
+if (balai >= 90) {
+    cout << "Puikiai";
+} else if (balai >= 70) {      // čia patenkama tik tada, kai balai < 90
+    cout << "Gerai";
+} else if (balai >= 50) {
+    cout << "Patenkinamai";
+} else {
+    cout << "Nepatenkinamai";
+}`)}
+<p>Jei <code>balai = 95</code>, išvedama tik „Puikiai“, nors teisinga ir <code>balai &gt;= 70</code> – po pirmos teisingos šakos kitos nebetikrinamos.</p>
+
+<h3>Išspręstas pavyzdys: keliamieji metai</h3>
+<p><b>Uždavinys.</b> Metai keliamieji, jei dalijasi iš 4, bet nesidalija iš 100, arba dalijasi iš 400. Nuskaityk metus ir parašyk „taip“ arba „ne“.</p>
+${C(`int m;
+cin >> m;
+if ((m % 4 == 0 && m % 100 != 0) || m % 400 == 0) {
+    cout << "taip";
+} else {
+    cout << "ne";
+}`)}
+<table><thead><tr><th>Metai</th><th>m % 4 == 0</th><th>m % 100 != 0</th><th>m % 400 == 0</th><th>Atsakymas</th></tr></thead><tbody>
+<tr><td>2024</td><td>taip</td><td>taip</td><td>ne</td><td>taip</td></tr>
+<tr><td>1900</td><td>taip</td><td>ne</td><td>ne</td><td>ne</td></tr>
+<tr><td>2000</td><td>taip</td><td>ne</td><td>taip</td><td>taip</td></tr>
+<tr><td>2023</td><td>ne</td><td>taip</td><td>ne</td><td>ne</td></tr></tbody></table>
+<p>Skliaustai aplink pirmąją dalį parodo, kad <code>&amp;&amp;</code> tikrinamas kartu, o tik tada – <code>||</code>.</p>
+
+<h3>Duomenys iš failo</h3>
+<p>Egzamine ir šios svetainės užduotyse duomenys skaitomi iš failo. Tai beveik tas pats kaip <code>cin</code>:</p>
+${C(`#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");     // failas skaitymui
+    ofstream fout("Rezultatai.txt");  // failas rašymui
+    int a, b;
+    fin >> a >> b;                    // kaip cin >> a >> b;
+    fout << a + b << endl;            // kaip cout << a + b;
+    return 0;
+}`)}
+<p>Failas <code>Duomenys.txt</code> turi būti tame pačiame aplanke kaip programa (CodeBlocks – projekto aplanke).</p>
+
+<h3>Dažnos klaidos</h3>
+<ul><li><code>if (x = 5)</code> vietoje <code>if (x == 5)</code> – priskyrimas vietoje palyginimo, sąlyga visada teisinga.</li><li>Kabliataškis po sąlygos: <code>if (x &gt; 0); { … }</code> – blokas įvykdomas visada.</li><li><code>double v = a / b;</code>, kai <code>a</code> ir <code>b</code> sveikieji – dalyba sveikoji. Rašyk <code>(double)a / b</code>.</li><li>Kintamasis naudojamas nepriskyrus jam reikšmės – jame gali būti bet kas.</li></ul>`);
+
+// ---------- 10 klasė: ciklai, funkcijos, failai ----------
+thAdd('g10a', `
+<h3>Kuris ciklas kada</h3>
+<table><thead><tr><th>Ciklas</th><th>Kada naudoti</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td><code>for</code></td><td>kartojimų skaičius žinomas</td><td>n skaičių nuskaitymas</td></tr>
+<tr><td><code>while</code></td><td>kartojama, kol tenkinama sąlyga</td><td>skaitmenų atskyrimas, skaitymas iki failo pabaigos</td></tr>
+<tr><td><code>do … while</code></td><td>kūnas turi įvykti bent kartą</td><td>meniu, įvesties tikrinimas</td></tr></tbody></table>
+
+<h3>Kaupimas cikle: suma, kiekis, maksimumas</h3>
+<p>Beveik visos užduotys remiasi trimis šablonais. Svarbiausia – <b>pradinė reikšmė prieš ciklą</b>.</p>
+${C(`int n;
+fin >> n;
+int suma = 0;              // suma pradedama nuo 0
+int kiek = 0;              // skaitiklis pradedamas nuo 0
+int maks;                  // maksimumas – nuo pirmojo elemento
+for (int i = 0; i < n; i++) {
+    int x;
+    fin >> x;
+    suma += x;
+    if (x % 2 == 0) {
+        kiek++;            // skaičiuojame lyginius
+    }
+    if (i == 0 || x > maks) {
+        maks = x;          // pirmasis arba didesnis už buvusį
+    }
+}`)}
+<p><b>Kodėl maksimumas neprasideda nuo 0?</b> Jei visi skaičiai neigiami (pvz., žiemos temperatūros), 0 liktų „didžiausias“, nors tokio skaičiaus duomenyse nėra.</p>
+<p><b>Sandauga</b> pradedama nuo 1, ne nuo 0 – kitaip visa sandauga bus 0.</p>
+
+<h3>Ciklo sekimas lentele</h3>
+<p>Kai klausiama „ką išves programa“, susidaryk lentelę: stulpeliai – kintamieji, eilutės – ciklo kartai. Pavyzdžiui:</p>
+${C(`int s = 0;
+for (int i = 1; i <= 7; i += 2) {
+    s += i * i;
+}
+cout << s;`)}
+<table><thead><tr><th>Kartas</th><th>i</th><th>i · i</th><th>s po kūno</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td></tr><tr><td>2</td><td>3</td><td>9</td><td>10</td></tr><tr><td>3</td><td>5</td><td>25</td><td>35</td></tr><tr><td>4</td><td>7</td><td>49</td><td>84</td></tr></tbody></table>
+<p>Tada i tampa 9, sąlyga <code>9 &lt;= 7</code> netenkinama – ciklas baigiasi. Išvedama 84. Atsakius į kodo klausimą svetainėje, tokia lentelė parodoma automatiškai.</p>
+
+<h3>Ciklas cikle</h3>
+<p>Vidinis ciklas kiekvieną kartą įvykdomas visas iš naujo. Jei išorinis kartojamas 3 kartus, o vidinis – 4, vidinio kūnas įvykdomas 3 · 4 = 12 kartų.</p>
+${C(`for (int eil = 1; eil <= 3; eil++) {
+    for (int st = 1; st <= eil; st++) {
+        cout << "*";
+    }
+    cout << endl;              // po kiekvienos eilutės – nauja eilutė
+}`)}
+<p>Išvedama „laiptelis“: <code>*</code>, <code>**</code>, <code>***</code> – vidinis ciklas kartojamas tiek kartų, kokia eilutės reikšmė.</p>
+
+<h3>Funkcijos: kodėl ir kaip</h3>
+<p>Funkcija – pavadinta programos dalis, kurią galima iškviesti daug kartų. Ji gauna <b>parametrus</b> ir gali <b>grąžinti</b> reikšmę.</p>
+${C(`// grąžina didesnį iš dviejų skaičių
+int Didesnis(int a, int b) {
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+
+int main() {
+    cout << Didesnis(3, 8);               // 8
+    cout << Didesnis(Didesnis(3, 8), 5);  // 8 – funkciją galima naudoti reiškinyje
+}`)}
+<ul><li><code>return</code> iš karto baigia funkciją – tolesnės eilutės nebevykdomos.</li><li>Funkcija be grąžinamos reikšmės aprašoma su <code>void</code> (procedūra).</li><li>Funkcija turi būti aprašyta <b>prieš</b> <code>main</code> (arba prieš main parašytas jos prototipas).</li></ul>
+
+<h3>Parametras reikšme ir nuoroda</h3>
+<p>Įprastai funkcija gauna <b>kopiją</b> – pakeitus parametrą, originalas nepasikeičia. Su <code>&amp;</code> funkcija dirba su <b>tuo pačiu</b> kintamuoju.</p>
+${C(`void Pridek1(int x) {      // kopija
+    x++;
+}
+void Pridek2(int &x) {     // nuoroda
+    x++;
+}
+int main() {
+    int a = 5;
+    Pridek1(a);            // a lieka 5
+    Pridek2(a);            // a tampa 6
+    cout << a;             // 6
+}`)}
+<p>Nuoroda naudojama, kai funkcija turi grąžinti kelias reikšmes (pvz., sumą ir kiekį) arba užpildyti masyvą.</p>
+
+<h3>Išspręstas pavyzdys: skaičių analizė faile</h3>
+<p><b>Uždavinys.</b> Faile pirmoje eilutėje n, antroje – n sveikųjų skaičių. Išvesk teigiamų skaičių vidurkį dviejų skaitmenų po kablelio tikslumu, o jei teigiamų nėra – „Nera“.</p>
+${C(`#include <fstream>
+#include <iomanip>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    int suma = 0, kiek = 0;
+    for (int i = 0; i < n; i++) {
+        int x;
+        fin >> x;
+        if (x > 0) {            // imame tik teigiamus
+            suma += x;
+            kiek++;
+        }
+    }
+    if (kiek == 0) {            // apsauga nuo dalybos iš 0
+        fout << "Nera" << endl;
+    } else {
+        fout << fixed << setprecision(2) << (double)suma / kiek << endl;
+    }
+    return 0;
+}`)}
+<p><b>Kas čia svarbu:</b> (1) vidurkis skaičiuojamas iš tų, kurie atrinkti, todėl reikia atskiro skaitiklio <code>kiek</code>; (2) prieš dalijant patikrinama, ar <code>kiek</code> nėra 0; (3) <code>(double)</code> – kad dalyba būtų tikra.</p>
+
+<h3>Skaitymas, kai kiekis nežinomas</h3>
+${C(`int x, suma = 0;
+while (fin >> x) {     // sąlyga netenkinama, kai failas baigiasi
+    suma += x;
+}`)}
+<p>Nenaudok <code>while (!fin.eof())</code> – paskutinis skaičius gali būti apdorotas du kartus.</p>`);
+
+// ---------- 10 klasė: rikiavimas ir paieška ----------
+thAdd('g10b', `
+<h3>Išrinkimo rikiavimas žingsnis po žingsnio</h3>
+<p>Idėja: į 1-ą vietą perkeliamas mažiausias elementas, į 2-ą – mažiausias iš likusių ir t. t.</p>
+${C(`for (int i = 0; i < n - 1; i++) {
+    int m = i;                     // mažiausiojo indeksas
+    for (int j = i + 1; j < n; j++) {
+        if (a[j] < a[m]) {
+            m = j;
+        }
+    }
+    swap(a[i], a[m]);              // mažiausią keliame į vietą i
+}`)}
+<table><thead><tr><th>Po žingsnio</th><th>Masyvas</th><th>Kas įvyko</th></tr></thead><tbody>
+<tr><td>pradžia</td><td>5 3 8 1 4</td><td></td></tr>
+<tr><td>i = 0</td><td><b>1</b> 3 8 5 4</td><td>mažiausias 1 sukeistas su 5</td></tr>
+<tr><td>i = 1</td><td>1 <b>3</b> 8 5 4</td><td>3 jau savo vietoje</td></tr>
+<tr><td>i = 2</td><td>1 3 <b>4</b> 5 8</td><td>4 sukeistas su 8</td></tr>
+<tr><td>i = 3</td><td>1 3 4 <b>5</b> 8</td><td>5 savo vietoje – baigta</td></tr></tbody></table>
+<p>Mažėjimo tvarkai užtenka pakeisti <code>&lt;</code> į <code>&gt;</code>. Rikiuojant pagal kelis kriterijus, sąlygą perkelk į funkciją <code>bool Pries(a, b)</code>.</p>
+
+<h3>Burbulo rikiavimas</h3>
+<p>Lyginami gretimi elementai ir sukeičiami, jei stovi netinkama tvarka. Po pirmo perėjimo didžiausias elementas „išplaukia“ į galą.</p>
+${C(`for (int i = 0; i < n - 1; i++) {
+    for (int j = 0; j < n - 1 - i; j++) {   // galas jau sutvarkytas
+        if (a[j] > a[j + 1]) {
+            swap(a[j], a[j + 1]);
+        }
+    }
+}`)}
+<table><thead><tr><th>Po perėjimo</th><th>Masyvas</th></tr></thead><tbody>
+<tr><td>pradžia</td><td>5 3 8 1 4</td></tr><tr><td>1</td><td>3 5 1 4 <b>8</b></td></tr><tr><td>2</td><td>3 1 4 <b>5 8</b></td></tr><tr><td>3</td><td>1 3 <b>4 5 8</b></td></tr><tr><td>4</td><td>1 <b>3 4 5 8</b></td></tr></tbody></table>
+
+<h3>Dvejetainė paieška žingsnis po žingsnio</h3>
+<p>Masyvas <b>turi būti surikiuotas</b>. Ieškome 34 masyve 3, 8, 15, 21, 34, 50, 77:</p>
+<table><thead><tr><th>Žingsnis</th><th>kair</th><th>des</th><th>vid</th><th>a[vid]</th><th>Sprendimas</th></tr></thead><tbody>
+<tr><td>1</td><td>0</td><td>6</td><td>3</td><td>21</td><td>21 &lt; 34 → ieškome dešinėje</td></tr>
+<tr><td>2</td><td>4</td><td>6</td><td>5</td><td>50</td><td>50 &gt; 34 → ieškome kairėje</td></tr>
+<tr><td>3</td><td>4</td><td>4</td><td>4</td><td>34</td><td>rasta, indeksas 4</td></tr></tbody></table>
+<p>Kiekvienu žingsniu atmetama pusė, todėl 1000 elementų užtenka 10 žingsnių, 1 000 000 – 20. Tiesinei paieškai blogiausiu atveju reikėtų 1000 ar 1 000 000 palyginimų.</p>
+
+<h3>Rikiavimas su sort</h3>
+${C(`#include <algorithm>
+struct Mokinys {
+    string vardas;
+    int balai;
+};
+bool Pries(const Mokinys &a, const Mokinys &b) {
+    if (a.balai != b.balai) {
+        return a.balai > b.balai;   // pirmiausia – daugiau balų
+    }
+    return a.vardas < b.vardas;     // lygūs – abėcėlės tvarka
+}
+// …
+sort(m, m + n, Pries);              // masyvui
+sort(v.begin(), v.end(), Pries);    // vektoriui`)}
+<p>Lyginimo funkcija grąžina <code>true</code>, kai <code>a</code> turi stovėti <b>prieš</b> <code>b</code>. Niekada negrąžink <code>true</code> lygiems elementams (pvz., <code>&gt;=</code>) – rikiavimas gali veikti neteisingai.</p>
+
+<h3>Kaip palyginti algoritmus</h3>
+<table><thead><tr><th>Algoritmas</th><th>Palyginimų (n elementų)</th><th>Pastaba</th></tr></thead><tbody>
+<tr><td>Tiesinė paieška</td><td>iki n</td><td>tinka nesurikiuotam masyvui</td></tr>
+<tr><td>Dvejetainė paieška</td><td>apie log₂ n</td><td>tik surikiuotam</td></tr>
+<tr><td>Išrinkimo / burbulo rikiavimas</td><td>apie n² / 2</td><td>paprasta parašyti</td></tr>
+<tr><td><code>sort</code></td><td>apie n · log₂ n</td><td>greitas, naudok VBE</td></tr></tbody></table>`);
+
+// ---------- VBE: išspręsti pavyzdžiai ----------
+thAdd('i2', `
+<h3>Išspręstas pavyzdys: kaip sekti sudėtingesnį kodą</h3>
+${C(`int a[] = {4, 7, 2, 7, 5};
+int m = 0, k = 0;
+for (int i = 1; i < 5; i++) {
+    if (a[i] > a[m]) {
+        m = i;
+        k = 1;
+    } else if (a[i] == a[m]) {
+        k++;
+    }
+}
+cout << m << " " << k;`)}
+<table><thead><tr><th>i</th><th>a[i]</th><th>a[m] prieš</th><th>Kuri šaka</th><th>m</th><th>k</th></tr></thead><tbody>
+<tr><td>–</td><td>–</td><td>–</td><td>pradžia</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>7</td><td>4</td><td>7 &gt; 4</td><td>1</td><td>1</td></tr>
+<tr><td>2</td><td>2</td><td>7</td><td>nė viena</td><td>1</td><td>1</td></tr>
+<tr><td>3</td><td>7</td><td>7</td><td>lygu</td><td>1</td><td>2</td></tr>
+<tr><td>4</td><td>5</td><td>7</td><td>nė viena</td><td>1</td><td>2</td></tr></tbody></table>
+<p>Išvedama <code>1 2</code>: didžiausio pirmasis indeksas 1, o didžiausias pasikartoja 2 kartus. Atkreipk dėmesį: pradinis <code>k = 0</code>, todėl pirmasis elementas (jei jis būtų didžiausias) nebūtų suskaičiuotas – tokias „gudrybes“ egzaminas mėgsta.</p>`);
+
+thAdd('ii3', `
+<h3>Išspręstas pavyzdys: CSV failo apdorojimas</h3>
+<p><b>Uždavinys.</b> Faile <code>Duomenys.csv</code> eilutės: <code>Vardas;Klasė;Taškai</code> (eilučių skaičius nežinomas, klasės laukas gali būti tuščias). Išvesk eilučių skaičių ir taškų sumą tų, kurių klasė nurodyta.</p>
+${C(`#include <fstream>
+#include <sstream>
+#include <string>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.csv");
+    ofstream fout("Rezultatai.txt");
+    string eil;
+    int eiluciu = 0, suma = 0;
+    while (getline(fin, eil)) {                // 1) skaitome visą eilutę
+        if (!eil.empty() && eil.back() == '\\r') {
+            eil.pop_back();                    // 2) pašaliname Windows '\\r'
+        }
+        if (eil.empty()) {
+            continue;                          // 3) praleidžiame tuščias eilutes
+        }
+        stringstream ss(eil);
+        string vardas, klase, taskaiT;
+        getline(ss, vardas, ';');              // 4) laukai iki kabliataškio
+        getline(ss, klase, ';');               //    tuščias laukas – tuščia eilutė
+        getline(ss, taskaiT, ';');
+        eiluciu++;
+        if (klase != "") {
+            suma += stoi(taskaiT);             // 5) tekstas → skaičius
+        }
+    }
+    fout << eiluciu << " " << suma << endl;
+    return 0;
+}`)}
+<p><b>Kodėl taip?</b> <code>fin &gt;&gt;</code> čia netinka, nes laukus skiria kabliataškiai ir laukas gali būti tuščias. <code>getline</code> su skirtuku <code>';'</code> tuščią lauką grąžina kaip tuščią eilutę, todėl kiti laukai „nepasislenka“. <code>stoi</code> paverčia tekstą sveikuoju skaičiumi (<code>stod</code> – realiuoju).</p>`);
+
+thAdd('ii4', `
+<h3>Išspręstas pavyzdys: grupavimas su struktūromis</h3>
+<p><b>Uždavinys.</b> Faile n eilučių: <code>miestas suma</code>. Išvesk kiekvieno miesto sumų bendrą sumą miestų abėcėlės tvarka.</p>
+${C(`struct Miestas {
+    string pav;
+    int suma;
+};
+
+// grąžina miesto indeksą arba -1
+int Rasti(const vector<Miestas> &v, const string &pav) {
+    for (int i = 0; i < (int)v.size(); i++) {
+        if (v[i].pav == pav) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void Prideti(vector<Miestas> &v, const string &pav, int suma) {
+    int i = Rasti(v, pav);
+    if (i == -1) {
+        v.push_back({pav, suma});     // naujas miestas
+    } else {
+        v[i].suma += suma;            // jau yra – pridedame
+    }
+}`)}
+<p>Pagrindinėje programoje kiekvienai nuskaitytai eilutei kviečiama <code>Prideti(v, miestas, suma);</code>, o pabaigoje vektorius surikiuojamas pagal <code>pav</code>.</p>
+<p><b>Kodėl funkcijos?</b> Vertintojai skiria taškų už funkcijas su parametrais. Be to, <code>Rasti</code> panaudojama ir dviejų lygių grupavimui: pirmiausia randamas miestas, tada jo viduje – kategorija.</p>
+<p><b>Kodėl <code>const &amp;</code>?</b> Vektorius neperkopijuojamas (greičiau), o <code>const</code> garantuoja, kad funkcija <code>Rasti</code> jo nepakeis. <code>Prideti</code> keičia vektorių, todėl ten <code>const</code> nėra.</p>`);
+
+thAdd('ii5', `
+<h3>Išspręstas pavyzdys: atrinkti, surikiuoti, išvesti</h3>
+<p><b>Uždavinys.</b> Turime mokinių vardus ir balus. Išvesk tik tuos, kurių balai didesni už vidurkį, balų mažėjimo tvarka (lygių – pagal vardą).</p>
+${C(`struct M {
+    string v;
+    int b;
+};
+
+int main() {
+    // … nuskaityta į vector<M> visi
+    double vid = 0;
+    for (const M &x : visi) {
+        vid += x.b;
+    }
+    vid /= visi.size();                       // 1) vidurkis iš visų
+
+    vector<M> atr;
+    for (const M &x : visi) {
+        if (x.b > vid) {
+            atr.push_back(x);                 // 2) atrenkame į naują vektorių
+        }
+    }
+
+    sort(atr.begin(), atr.end(), [](const M &a, const M &c) {
+        if (a.b != c.b) {
+            return a.b > c.b;
+        }
+        return a.v < c.v;                     // 3) du rikiavimo kriterijai
+    });
+
+    for (const M &x : atr) {
+        fout << x.v << " " << x.b << endl;    // 4) išvedimas
+    }
+}`)}
+<p><b>Dažnos klaidos:</b> vidurkis skaičiuojamas iš jau atrinktų (turi būti iš visų); <code>vid</code> paliekamas <code>int</code> tipo; rikiuojant palyginimas <code>&gt;=</code> vietoje <code>&gt;</code>; neapdorojamas atvejis, kai atrinktų nėra (egzamine tada dažnai reikia išvesti nurodytą pranešimą).</p>`);
 
 // ===== Tinklų topologijos =====
 {
@@ -4123,6 +5172,115 @@ const S = {
 };
 MODS.forEach(m => m.qs.forEach((q, i) => { const k = m.id + ':' + i; if (W[k]) q.w = W[k]; if (S[k]) Object.assign(q, S[k]); }));
 
+// ===== C++ kodo paaiškinimas eilutė po eilutės ir vykdymo lentelė =====
+const cxHash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const CX_LIB = { iostream: 'įvestis ir išvestis (cin, cout)', fstream: 'darbas su failais', vector: 'vektoriai (dinaminiai masyvai)', algorithm: 'algoritmai, pvz., sort', string: 'eilutės (string)', iomanip: 'išvedimo formatavimas (setprecision, setw)', sstream: 'eilutės skaidymas (stringstream)', cmath: 'matematinės funkcijos (sqrt, pow)', 'bits/stdc++.h': 'visos standartinės bibliotekos iš karto' };
+function cxCond(c) {
+  c = c.trim();
+  let m;
+  if ((m = c.match(/^(.+?)\s*%\s*2\s*==\s*0$/))) return `<code>${esc(m[1])}</code> lyginis`;
+  if ((m = c.match(/^(.+?)\s*%\s*2\s*(==\s*1|!=\s*0)$/))) return `<code>${esc(m[1])}</code> nelyginis`;
+  if ((m = c.match(/^(.+?)\s*%\s*(\w+)\s*==\s*0$/))) return `<code>${esc(m[1])}</code> dalijasi iš <code>${esc(m[2])}</code> be liekanos`;
+  if ((m = c.match(/^(\w+)\s*%\s*(\w+)\s*!=\s*0$/))) return `<code>${esc(m[1])}</code> nesidalija iš <code>${esc(m[2])}</code>`;
+  return `<code>${esc(c)}</code>`;
+}
+function cxCut(s, open) { let d = 0; for (let i = s.indexOf(open); i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')') { d--; if (!d) return s.slice(s.indexOf(open) + 1, i); } } return s; }
+function cxRange(init, cond, step) {
+  const a = init.match(/^(?:int|long long|auto)?\s*(\w+)\s*=\s*(-?\d+)$/), b = cond.match(/^(\w+)\s*(<=|<|>=|>)\s*(-?\d+)$/);
+  let st = null; if (/^(\w+)\+\+$|^\+\+(\w+)$/.test(step)) st = 1; else if (/^(\w+)--$|^--(\w+)$/.test(step)) st = -1; else { const k = step.match(/^\w+\s*([+-])=\s*(\d+)$/); if (k) st = (k[1] === '+' ? 1 : -1) * +k[2]; }
+  if (!a || !b || st === null || a[1] !== b[1]) return '';
+  const v = []; let x = +a[2], lim = +b[3]; const ok = x => b[2] === '<=' ? x <= lim : b[2] === '<' ? x < lim : b[2] === '>=' ? x >= lim : x > lim;
+  while (ok(x) && v.length < 60) { v.push(x); x += st; }
+  if (!v.length) return ` – ciklas neįvyks nė karto`;
+  return v.length <= 8 ? ` – ${a[1]} įgyja reikšmes ${v.join(', ')} (${v.length} ${plur(v.length, 'kartas', 'kartai', 'kartų')})` : ` – ${a[1]} = ${v[0]}, ${v[1]}, …, ${v[v.length - 1]} (${v.length} ${plur(v.length, 'kartas', 'kartai', 'kartų')})`;
+}
+function cxParts(s) { const out = []; let cur = '', q = false, d = 0; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (ch === '"' && s[i - 1] !== '\\') q = !q; if (!q && (ch === '(' || ch === '[')) d++; if (!q && (ch === ')' || ch === ']')) d--; if (!q && !d && s.startsWith('<<', i)) { out.push(cur.trim()); cur = ''; i++; continue; } cur += ch; } out.push(cur.trim()); return out.filter(Boolean); }
+function cxOut(parts) {
+  return parts.map(p => p === 'endl' || p === '"\\n"' || p === "'\\n'" ? 'perėjimas į naują eilutę' : p === '" "' || p === "' '" ? 'tarpas' : /^fixed$|^setprecision/.test(p) ? null : /^"/.test(p) ? `tekstas ${esc(p)}` : `<code>${esc(p)}</code> reikšmė`).filter(Boolean).join(', ');
+}
+function cxLine(raw, ctx) {
+  let l = raw.trim(); const cm = l.match(/\s\/\/\s*(.*)$/); if (cm) return '';
+  l = l.replace(/^}\s*/, ''); if (!l || l === '{' || l === '};' || l === ');' || l === '});') return '';
+  let m;
+  if ((m = l.match(/^#include\s*<(.+)>/))) return `prijungiama biblioteka: ${CX_LIB[m[1]] || m[1]}`;
+  if (l === 'using namespace std;') return 'kad nereikėtų rašyti <code>std::</code> prieš <code>cout</code>, <code>string</code> ir kt.';
+  if (/^int main\s*\(\s*\)/.test(l)) return 'pagrindinė funkcija – programa pradedama vykdyti nuo čia';
+  if ((m = l.match(/^struct\s+(\w+)/))) return `aprašomas naujas duomenų tipas <code>${m[1]}</code> – struktūra, jungianti kelis laukus`;
+  if ((m = l.match(/^(?:const\s+)?(void|int|double|bool|string|long long|char|[A-Z]\w*)\s+([A-Za-z_]\w*)\s*\((.*)\)\s*\{$/)) && !/^(if|for|while)$/.test(m[2])) {
+    const refs = [...m[3].matchAll(/(const\s+)?[\w<>:]+\s*&\s*(\w+)/g)];
+    const arr = /\w+\s*\[\s*\]/.test(m[3]) ? ' Masyvas perduodamas ne kopija – funkcija gali keisti jo elementus.' : '';
+    const r = /\[\s*\]/.test(m[3]) && !refs.length ? arr : refs.length ? ` Parametr${refs.length > 1 ? 'ai' : 'as'} ${refs.map(x => `<code>${x[2]}</code>`).join(', ')} perduodam${refs.length > 1 ? 'i' : 'as'} nuoroda (&amp;)${refs.every(x => x[1]) ? ' – be kopijavimo, keisti negalima (const)' : ' – pakeitimai matomi ir už funkcijos ribų'}.` : m[3].trim() ? ' Parametrai perduodami reikšme – funkcija gauna kopijas.' : '';
+    return (m[1] === 'void' ? `procedūra <code>${m[2]}</code> (nieko negrąžina).` : m[1] === 'bool' && /,/.test(m[3]) ? `lyginimo funkcija <code>${m[2]}</code>: grąžina true, kai pirmasis turi būti prieš antrąjį.` : `funkcija <code>${m[2]}</code>, grąžinanti <code>${m[1]}</code> reikšmę.`) + r;
+  }
+  if (/\[\]\s*\(.*\)\s*\{$/.test(l)) return 'lyginimo funkcija (lambda): grąžina true, kai <code>a</code> turi būti prieš <code>b</code>';
+  if ((m = l.match(/^for\s*\((.*)\)\s*\{$/))) {
+    const f = cxCut(l, '(');
+    const rg = f.match(/^(?:const\s+)?(?:auto|int|[A-Za-z_][\w<>]*)\s*(&?)\s*(\w+)\s*:\s*(.+)$/);
+    if (rg) return `ciklas per visus <code>${esc(rg[3])}</code> elementus: kiekvieną kartą <code>${rg[2]}</code> – kitas elementas${rg[1] ? ' (nuoroda – elementą galima keisti)' : ''}`;
+    const [ini, cond, step] = f.split(';').map(x => x.trim());
+    return `ciklas: pradžioje <code>${esc(ini.replace(/^(int|long long|size_t)\s+/, ''))}</code>, kartojama, kol ${cxCond(cond)}, po kiekvieno karto <code>${esc(step)}</code>${cxRange(ini, cond, step)}`;
+  }
+  if ((m = l.match(/^while\s*\((.*)\)\s*\{$/))) { const c = cxCut(l, '('); if ((m = c.match(/^getline\((\w+),\s*(\w+)(?:,\s*'(.)')?\)$/))) return `skaitoma po vieną eilutę${m[3] ? ` (lauką iki „${m[3]}“)` : ''} į <code>${m[2]}</code>, kol jų yra`; if ((m = c.match(/^(\w+)\s*>>\s*(.+)$/))) return `skaitoma iš <code>${m[1]}</code> į <code>${esc(m[2])}</code>, kol duomenų yra`; return `ciklas: kartojama, kol ${cxCond(c)}`; }
+  if (l === 'do {') return 'ciklas su sąlyga gale: kūnas įvykdomas bent vieną kartą';
+  if ((m = l.match(/^while\s*\((.*)\);$/))) return `kartojama dar kartą, jei ${cxCond(cxCut(l, '('))}`;
+  if ((m = l.match(/^if\s*\(/))) return `jei ${cxCond(cxCut(l, '('))} – vykdomi veiksmai skliaustuose { }`;
+  if ((m = l.match(/^else if\s*\(/))) return `kitu atveju, jei ${cxCond(cxCut(l, '('))}`;
+  if (/^else\s*\{$/.test(l)) return 'kitu atveju (kai ankstesnės sąlygos netenkinamos)';
+  if (l === 'break;') return 'ciklas nutraukiamas – pereinama už jo';
+  if (l === 'continue;') return 'praleidžiama likusi kūno dalis, pereinama prie kito ciklo žingsnio';
+  if ((m = l.match(/^return\s+(.+);$/))) return ctx.inMain ? 'programa baigiama' : `funkcija baigiama ir grąžina <code>${esc(m[1])}</code>`;
+  if ((m = l.match(/^(?:const\s+)?(int|double|long long|bool|char|string)\s+(\w+)\[(\w*)\]\s*(?:=\s*\{(.*)\})?;$/))) { const v = m[4] ? m[4].split(',').map(x => x.trim()) : []; return `masyvas <code>${m[2]}</code> iš ${m[3] || v.length} elementų${v.length ? `: ${m[2]}[0] = ${esc(v[0])}${v.length > 1 ? `, …, ${m[2]}[${v.length - 1}] = ${esc(v[v.length - 1])}` : ''}` : ''} (indeksai nuo 0)`; }
+  if ((m = l.match(/^vector<(.+?)>\s+(\w+)(?:\s*=\s*\{(.*)\})?;$/))) { const v = m[3] ? m[3].split(/,(?![^{]*\})/).length : 0; return `vektorius <code>${m[2]}</code> (dinaminis masyvas)${v ? ` su ${v} elementais` : ', kol kas tuščias'}`; }
+  if ((m = l.match(/^(ifstream|ofstream)\s+(\w+)\("(.+)"(?:,\s*ios::app)?\);$/))) return `atidaromas failas „${m[3]}“ ${m[1] === 'ifstream' ? 'skaitymui' : /app/.test(l) ? 'papildymui (rašoma gale)' : 'rašymui (senas turinys ištrinamas)'}`;
+  if ((m = l.match(/^stringstream\s+(\w+)\((.+)\);$/))) return `eilutė <code>${esc(m[2])}</code> paruošiama skaidyti į dalis (žodžius ar laukus)`;
+  if ((m = l.match(/^map<(.+)>\s+(\w+);$/))) return `asociatyvusis masyvas <code>${m[2]}</code>: kiekvienam raktui saugoma reikšmė (iš pradžių 0)`;
+  if (l === 'return;') return 'procedūra baigiama anksčiau';
+  if ((m = l.match(/^(\w+)\.insert\(\w+\.begin\(\),\s*(.+)\);$/))) return `į <code>${m[1]}</code> pradžią įterpiama <code>${esc(m[2])}</code> – visi kiti pasislenka į dešinę`;
+  if ((m = l.match(/^(\w+)\s*>>\s*(.+);$/)) && /^s{1,2}$|^ss\d?$/.test(m[1])) return `iš eilutės paeiliui paimami žodžiai (skirtukas – tarpai) į ${m[2].split('>>').map(x => `<code>${esc(x.trim())}</code>`).join(', ')}`;
+  if ((m = l.match(/^(?:const\s+)?(int|double|long long|bool|char|string|auto|[A-Z]\w*)\s+(.+);$/)) && !/\(/.test(m[2].split('=')[0])) {
+    const decl = m[2].split(/,(?![^{(]*[})])/).map(x => x.trim());
+    const ds = decl.map(d => { const [n, ...v] = d.split('='); const val = v.join('=').trim(); return val ? `<code>${esc(n.trim())}</code> = <code>${esc(val)}</code>` : `<code>${esc(n.trim())}</code>`; });
+    let note = ''; const val = m[2].split('=').slice(1).join('=');
+    if (/^(int|long long)$/.test(m[1]) && /\b\d+\s*\/\s*\d+\b/.test(val) || m[1] === 'double' && /^\s*\d+\s*\/\s*\d+\s*$/.test(val)) note = ' Dėmesio: abu skaičiai sveikieji, todėl dalyba sveikoji – trupmeninė dalis atmetama.';
+    if (/\b\w+\+\+/.test(val)) note += ' <code>x++</code> pirmiausia grąžina seną reikšmę, tik paskui padidina.';
+    const tn = { int: 'sveikasis', double: 'realusis', 'long long': 'didelis sveikasis', bool: 'loginis', char: 'simbolis', string: 'eilutė', auto: 'tipas nustatomas automatiškai' }[m[1]] || `tipas ${m[1]}`;
+    return `sukuriam${decl.length > 1 ? 'i kintamieji' : 'as kintamasis'} (${tn}): ${ds.join(', ')}.${note}`;
+  }
+  if ((m = l.match(/^(cout|fout|fr|cerr|\w+)\s*<<\s*(.+);$/)) && /^(cout|fout|fr|f|out|rez|cerr)$/.test(m[1])) { const o = cxOut(cxParts(m[2])); return (m[1] === 'cout' ? 'į ekraną išvedama ' : 'į failą įrašoma ') + o; }
+  if ((m = l.match(/^(cin|fin|fd|f|in|\w+)\s*>>\s*(.+);$/)) && /^(cin|fin|fd|in|f|df)$/.test(m[1])) return `${m[1] === 'cin' ? 'iš klaviatūros' : 'iš failo'} nuskaitoma į ${m[2].split('>>').map(x => `<code>${esc(x.trim())}</code>`).join(', ')}`;
+  if ((m = l.match(/^getline\((\w+),\s*(\w+)(?:,\s*'(.)')?\);$/))) return `į <code>${m[2]}</code> nuskaitoma ${m[3] ? `dalis iki simbolio „${m[3]}“` : 'visa eilutė'}`;
+  if ((m = l.match(/^swap\((.+),\s*(.+)\);$/))) return `sukeičiamos <code>${esc(m[1])}</code> ir <code>${esc(m[2])}</code> reikšmės`;
+  if ((m = l.match(/^sort\((\w+)\.begin\(\),\s*\w+\.end\(\)(,.*)?\)?;?$/))) return `vektorius <code>${m[1]}</code> surikiuojamas${m[2] ? ' pagal lyginimo funkciją' : ' didėjimo tvarka'}`;
+  if ((m = l.match(/^sort\((\w+),\s*\w+\s*\+\s*(\w+)(,.*)?\);$/))) return `masyvo <code>${m[1]}</code> pirmi ${m[2]} elementai surikiuojami${m[3] ? ' pagal lyginimo funkciją' : ' didėjimo tvarka'}`;
+  if ((m = l.match(/^(\w+)\.push_back\((.+)\);$/))) return `į <code>${m[1]}</code> galą pridedamas elementas`;
+  if ((m = l.match(/^(\w+)\.erase\(\w+\.begin\(\)\s*\+\s*(\w+)\);$/))) return `iš <code>${m[1]}</code> pašalinamas elementas indeksu <code>${m[2]}</code> – tolesni pasislenka per vieną į kairę`;
+  if ((m = l.match(/^(\w+)\.insert\(\w+\.begin\(\)\s*\+\s*(\w+),\s*(.+)\);$/))) return `į <code>${m[1]}</code> vietą <code>${m[2]}</code> įterpiama <code>${esc(m[3])}</code> – tolesni pasislenka į dešinę`;
+  if ((m = l.match(/^(\w+)\.pop_back\(\);$/))) return `pašalinamas paskutinis <code>${m[1]}</code> elementas`;
+  if ((m = l.match(/^(\w+(?:\[[^\]]+\])?(?:\.\w+)?)\s*\+\+;$|^\+\+(\w+);$/))) return `<code>${m[1] || m[2]}</code> padidinama 1`;
+  if ((m = l.match(/^(\w+(?:\[[^\]]+\])?(?:\.\w+)?)\s*--;$|^--(\w+);$/))) return `<code>${m[1] || m[2]}</code> sumažinama 1`;
+  if ((m = l.match(/^([\w.\[\]"+ -]+?)\s*([+\-*/%])=\s*(.+);$/))) return { '+': `prie <code>${esc(m[1])}</code> pridedama <code>${esc(m[3])}</code>`, '-': `iš <code>${esc(m[1])}</code> atimama <code>${esc(m[3])}</code>`, '*': `<code>${esc(m[1])}</code> padauginama iš <code>${esc(m[3])}</code>`, '/': `<code>${esc(m[1])}</code> padalijama iš <code>${esc(m[3])}</code> (sveikųjų dalyba, jei abu sveikieji)`, '%': `<code>${esc(m[1])}</code> pakeičiama dalybos iš <code>${esc(m[3])}</code> liekana` }[m[2]];
+  if ((m = l.match(/^([\w.\[\]+ -]+?)\s*=\s*(.+);$/))) return `<code>${esc(m[1])}</code> priskiriama <code>${esc(m[2])}</code>${/\b\w+\s*%\s*10\b/.test(m[2]) ? ' (paskutinis skaitmuo)' : /\/\s*10\b/.test(m[2]) ? ' (nubraukiamas paskutinis skaitmuo)' : ''}`;
+  if ((m = l.match(/^(\w+)\((.*)\);$/))) return `kviečiama procedūra <code>${m[1]}</code>`;
+  return '';
+}
+function codeExplainHTML(code) {
+  const L = code.replace(/^\n/, '').split('\n'); const ctx = { inMain: false }; let any = 0;
+  const rows = L.map(l => { if (/int main\s*\(/.test(l)) ctx.inMain = true; else if (/^\S.*\)\s*\{$/.test(l)) ctx.inMain = false; const c = cxLine(l, ctx); if (c) any++; return `<div class="cxr"><code>${esc(l) || ' '}</code><span>${c}</span></div>`; });
+  return any ? `<div class="cx">${rows.join('')}</div>` : '';
+}
+function traceHTML(code) {
+  const T = typeof TRACES !== 'undefined' && TRACES[cxHash(code)]; if (!T || !T.length) return '';
+  return T.map((t, k) => `<div class="trc"><p class="trh">${T.length > 1 ? `${k + 1}-asis ciklas` : 'Ciklas'} (<code>${esc(t.loop)}</code>): reikšmės po kiekvieno karto</p><div class="tblw"><table><thead><tr><th></th>${t.h.map(h => `<th><code>${esc(h)}</code></th>`).join('')}</tr></thead><tbody>${t.r.map((r, i) => `<tr><th>${i === 0 ? 'prieš ciklą' : `${i}-as kartas`}</th>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}${t.more ? `<tr><th>…</th><td colspan="${t.h.length}">dar ${t.more} ${plur(t.more, 'kartas', 'kartai', 'kartų')}</td></tr>` : ''}</tbody></table></div></div>`).join('');
+}
+function codeHelpHTML(q, open) {
+  if (!q.code) return '';
+  const tr = traceHTML(q.code), cx = codeExplainHTML(q.code); if (!tr && !cx) return '';
+  return `<details class="codehelp"${open ? ' open' : ''}><summary>Kaip veikia šis kodas</summary>${tr}${cx ? `<h4>Kodas eilutė po eilutės</h4>${cx}` : ''}</details>`;
+}
+
+// Sugeneruota automatiškai (vbechk/gentr.js): C++ kodo vykdymo lentelės
+const TRACES = {"187a742":[{"loop":"for (int i = 1; i <= 5; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","5"],["3","14"],["4","30"],["5","55"]]}],"1j40xox":[{"loop":"for (int i = 10; i > 0; i -= 3)","h":["i","k"],"r":[["-","0"],["10","1"],["7","2"],["4","3"],["1","4"]]}],"1e1bg":[{"loop":"for (int i = 1; i < 5; i++)","h":["i","m"],"r":[["-","0"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"11rn11p":[{"loop":"while (n > 0)","h":["n","s"],"r":[["1234","0"],["123","4"],["12","7"],["1","9"],["0","10"]]}],"1e7g4vp":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","0"],["3","0"],["4","0"],["5","1"],["6","1"],["7","2"]]}],"5l1vbt":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","s"],"r":[["-","0"],["2","2"],["6","8"],["10","18"]]}],"8lrn0w":[{"loop":"for (int i = k; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 7, 1}"],["1","{5, 7, 7, 1}"],["2","{5, 7, 1, 1}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","5 "],["1","7 "],["2","1 "]]}],"1gmi6eb":[{"loop":"for (int i = 1; i <= 3; i++)","h":["i","k"],"r":[["-","0"],["1","3"],["2","5"],["3","6"]]}],"1vxrgs9":[{"loop":"for (int i = 0; i < 4; i++)","h":["i","b"],"r":[["-","0"],["0","0"],["1","8"],["2","8"],["3","14"]]}],"vkkhdp":[{"loop":"for (int j = 0; j < n - 1; j++)","h":["j","a"],"r":[["-","{7, 3, 9, 4}"],["0","{3, 7, 9, 4}"],["1","{3, 7, 9, 4}"],["2","{3, 7, 4, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","3 "],["1","7 "],["2","4 "],["3","9 "]]}],"hqncwk":[{"loop":"while (x > 1)","h":["x"],"r":[["10"],["3"],["1"]]}],"5ups7p":[{"loop":"for (int i = 0; i < 10; i += 3)","h":["i","išvesta"],"r":[["-",""],["0","0 "],["3","3 "],["6","6 "],["9","9 "]]}],"2g3g4y":[{"loop":"for (int i = 1; i <= 10; i++)","h":["i","s"],"r":[["-","0"],["1","0"],["2","0"],["3","3"],["4","3"],["5","3"],["6","9"],["7","9"],["8","9"],["9","18"],["10","18"]]}],"80onuw":[{"loop":"for (int i = n; i > 2; i--)","h":["i","a"],"r":[["-","{1, 3, 5, 7, 9, 0}"],["5","{1, 3, 5, 7, 9, 9}"],["4","{1, 3, 5, 7, 7, 9}"],["3","{1, 3, 5, 5, 7, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","3 "],["2","4 "],["3","5 "],["4","7 "],["5","9 "]]}],"gdx0qa":[{"loop":"for (int i = 1; i < n - 1; i++)","h":["i","a"],"r":[["-","{2, 4, 6, 8, 10}"],["1","{2, 6, 6, 8, 10}"],["2","{2, 6, 8, 8, 10}"],["3","{2, 6, 8, 10, 10}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","2 "],["1","6 "],["2","8 "],["3","10 "]]}],"osca3t":[{"loop":"for (int i = 1; i <= 30; i++)","h":["i","išvesta"],"r":[["-",""],["1",""],["2",""],["3",""],["4",""],["5",""],["6","6;"],["7",""],["8",""],["9",""],["10",""],["11",""],["12","12;"]],"more":18}],"ippf8t":[{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0",""],["1","2 "],["2",""],["3","4 "],["4",""],["5","6 "],["6",""],["7","8 "],["8",""]]},{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1",""],["2","3 "],["3",""],["4","5 "],["5",""],["6","7 "],["7",""],["8","9 "]]}],"110eqbz":[{"loop":"for (int i = 10; i > 0; i -= 2)","h":["i","s"],"r":[["-","0"],["10","10"],["8","18"],["6","24"],["4","28"],["2","30"]]}],"1fjuvf2":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","1"],["5","2"],["6","2"],["7","3"]]}],"wq33mk":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","2"]]}],"5u4kw9":[{"loop":"for (int i = s.length() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["2","\"c\""],["1","\"cb\""],["0","\"cba\""]]}],"trvfva":[{"loop":"while (ss >> z)","h":["k"],"r":[["0"],["1"],["2"],["3"]]}],"13rtpnr":[{"loop":"for (char c : s)","h":["c","k"],"r":[["-","0"],["'a'","0"],["','","1"],["'b'","1"],["','","2"],["','","3"],["'c'","3"]]}],"octvrn":[{"loop":"for (int i = s.size() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["4","\"s\""],["3","\"sa\""],["2","\"sab\""],["1","\"saba\""],["0","\"sabaL\""]]}],"f7t5lb":[{"loop":"while (getline(ss, x, ';'))","h":["k"],"r":[["0"],["1"],["2"],["3"],["4"]]}],"ncxffw":[{"loop":"while (x != 1)","h":["x","k"],"r":[["6","0"],["3","1"],["10","2"],["5","3"],["16","4"],["8","5"],["4","6"],["2","7"],["1","8"]]}],"74tson":[{"loop":"for (int i = 0; i < 3; i++)","h":["i","s"],"r":[["-","0"],["0","9"],["1","16"],["2","26"]]}],"1lnh1iu":[{"loop":"for (int i = 0; i < s.n; i++)","h":["i","suma"],"r":[["-","0"],["0","2"],["1","9"],["2","13"]]}],"192wixu":[{"loop":"for (auto &r : v)","h":["išvesta"],"r":[[""],["Iguana "],["Katinas "],["Suo "]]}],"7anjvf":[{"loop":"for (auto x : g)","h":["išvesta"],"r":[[""],["Ida "],["Ada "],["Eva "],["Ona "]]}],"8d6oqc":[{"loop":"for (auto x : m)","h":["išvesta"],"r":[[""],["ku2 "],["sp5 "]]}],"wn8a0o":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["9","9 "],["1","1 "],["3","3 "],["4","4 "]]}],"sem1wk":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["4","4"],["3","3"],["1","1"]]}],"nwr40m":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mn"],"r":[["-","0"],["1","1"],["2","1"],["3","3"]]}],"sv9fd0":[{"loop":"for (int i = 0; i < 2; i++)","h":["i","a","k"],"r":[["-","{3, 1, 2}","0"],["0","{1, 2, 3}","2"],["1","{1, 2, 3}","2"]]}],"i4ilbd":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"]]}],"1bltt9p":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"1if68ax":[{"loop":"while (n > 0)","h":["n","k"],"r":[["40521","0"],["4052","1"],["405","2"],["40","3"],["4","4"],["0","5"]]}],"1km2ryx":[{"loop":"while (n > 0)","h":["n","s"],"r":[["40521","0"],["4052","1"],["405","3"],["40","8"],["4","8"],["0","12"]]}],"1ic0tne":[{"loop":"while (b != 0)","h":["a","b"],"r":[["48","18"],["18","12"],["12","6"],["6","0"]]}],"qsyops":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mx"],"r":[["-","0"],["1","1"],["2","2"],["3","2"]]}],"1iun8jx":[{"loop":"while (l <= r)","h":["l","r","z"],"r":[["0","6","0"],["4","6","1"]]}],"14xxjne":[{"loop":"for (int i = v.size() - 1; i >= 0; i--)","h":["i","v"],"r":[["-","{3, 0, 5, 0, 7}"],["4","{3, 0, 5, 0, 7}"],["3","{3, 0, 5, 7}"],["2","{3, 0, 5, 7}"],["1","{3, 5, 7}"],["0","{3, 5, 7}"]]},{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["3","3 "],["5","5 "],["7","7 "]]}],"wncsfb":[{"loop":"while (i < v.size() && v[i] < x)","h":["i"],"r":[["0"],["1"],["2"]]},{"loop":"for (int y : v)","h":["y","išvesta"],"r":[["-",""],["1","1 "],["3","3 "],["5","5 "],["7","7 "],["9","9 "]]}],"pyrbii":[{"loop":"for (int x : a)","h":["x","p"],"r":[["-","1"],["3","3"],["4","12"],["2","24"],["5","120"]]}],"aucyqp":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","išvesta"],"r":[["-",""],["2","2 "],["6","6 "],["10","10 "]]}],"s5esby":[{"loop":"while (n > 1)","h":["n","k"],"r":[["100","0"],["50","1"],["25","2"],["12","3"],["6","4"],["3","5"],["1","6"]]}],"4a25iq":[{"loop":"for (int i = 1; i <= 4; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","3"],["3","6"],["4","10"]]}],"138yzla":[{"loop":"while (i < 5)","h":["išvesta"],"r":[[""],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"]],"more":203273}],"1ec91bx":[{"loop":"for (int i = 2; i <= 10; i += 2)","h":["i","s"],"r":[["-","0"],["2","4"],["4","20"],["6","56"],["8","120"],["10","220"]]}],"1e6gq17":[{"loop":"while (n > 0)","h":["n","k"],"r":[["2026","0"],["202","0"],["20","1"],["2","1"],["0","2"]]}],"1svrrqt":[{"loop":"for (int i = 1; i <= 20; i++)","h":["i","k"],"r":[["-","0"],["1","1"],["2","2"],["3","2"],["4","3"],["5","4"],["6","4"],["7","4"],["8","4"],["9","4"],["10","5"],["11","5"],["12","5"]],"more":8}],"1sz3830":[{"loop":"for (int j = 0; j < 3; j++)","h":["j","a"],"r":[["-","{5, 1, 4, 2}"],["0","{1, 5, 4, 2}"],["1","{1, 4, 5, 2}"],["2","{1, 4, 2, 5}"]]},{"loop":"for (int i = 0; i < 4; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","4 "],["2","2 "],["3","5 "]]}],"1qbt3le":[{"loop":"for (int i = 0; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 9, 1}"],["0","{1, 2, 9, 5}"],["1","{1, 2, 9, 5}"],["2","{1, 2, 5, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","2 "],["2","5 "],["3","9 "]]}],"1ja8lv3":[{"loop":"for (int i = 0; i < 6; i++)","h":["i","k","p"],"r":[["-","0","-1"],["0","0","-1"],["1","1","1"],["2","2","1"],["3","2","1"],["4","3","1"],["5","3","1"]]}]};
+
 // ===== Programa =====
 {
 let KEY = 'vbe-informatika-v1';
@@ -4208,7 +5366,7 @@ function renderQ(box, q, num, opt) {
     box.classList.toggle('good', ok); box.classList.toggle('badq', !ok);
     if (q.t === 'mc') box.querySelectorAll('.opts button').forEach(b => { const j = +b.dataset.o; b.classList.toggle('right', j === q.c); b.classList.toggle('wrong', j === st && j !== q.c); });
     if (q.t === 'match') box.querySelectorAll('select').forEach(x => x.classList.toggle('wrongsel', +x.value !== +x.dataset.i || x.value === ''));
-    if (ok) { fb.innerHTML = `<div class="fbx good"><p class="fh">✓ Teisingai!</p>${q.e ? `<p>${esc(q.e)}</p>` : ''}</div>`; return; }
+    if (ok) { fb.innerHTML = `<div class="fbx good"><p class="fh">✓ Teisingai!</p>${q.e ? `<p>${esc(q.e)}</p>` : ''}${codeHelpHTML(q, false)}</div>`; return; }
     const mine = st == null || st === '' ? '(neatsakyta)' : q.t === 'mc' ? q.a[st] : q.t === 'in' ? String(st) : q.t === 'multi' ? (st.length ? st.map(i => q.a[i]).join('; ') : '(nieko nepažymėta)') : '';
     let why = '';
     if (q.t === 'mc' && q.w && st != null && q.w[st]) why = q.w[st];
@@ -4224,6 +5382,7 @@ function renderQ(box, q, num, opt) {
       ${why ? `<p class="whyp"><b>Kodėl tavo atsakymas netinka?</b> ${esc(why)}</p>` : ''}
       ${q.st ? `<div class="stp"><b>Kaip išspręsti žingsnis po žingsnio</b><ol>${q.st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
       ${q.e ? `<p><b>Svarbiausia:</b> ${esc(q.e)}</p>` : ''}
+      ${codeHelpHTML(q, true)}
       ${opt.onRetry || opt.onTheory ? `<div class="row">${opt.onRetry ? '<button type="button" class="retry">Bandyti dar kartą</button>' : ''}${opt.onTheory ? '<button type="button" class="toth">Pakartoti teoriją</button>' : ''}</div>` : ''}</div>`;
     const rb = fb.querySelector('.retry'); if (rb) rb.onclick = opt.onRetry;
     const tb = fb.querySelector('.toth'); if (tb) tb.onclick = opt.onTheory;
@@ -4376,7 +5535,13 @@ function taskHTML(t) {
   <div class="io"><div><h4>${t.inFile} (pavyzdys)</h4>${C(t.sample)}</div><div><h4>${t.outFile}</h4>${C(t.solve(t.sample))}</div></div>
   <div class="why"><h4>Kaip gaunamas rezultatas</h4><p>${esc(t.explain)}</p></div>
   <div class="hints">${t.hints.map((h, i) => `<details${i ? ' hidden' : ''}><summary>${i + 1} užuomina</summary><p>${esc(h)}</p></details>`).join('')}</div>
-  ${checkerHTML(t)}<div class="row"><button type="button" data-rv>Pateikti visą programą vertinti →</button><span class="muted">Įvertins kodą pagal egzamino kriterijus ir parašys komentarus.</span></div></article>`;
+  ${checkerHTML(t)}${t.sol ? `<div class="solbox">${solHTML(t)}</div>` : ''}<div class="row"><button type="button" data-rv>Pateikti visą programą vertinti →</button><span class="muted">Įvertins kodą pagal egzamino kriterijus ir parašys komentarus.</span></div></article>`;
+}
+const SOL_TRIES = 3;
+function solHTML(t) {
+  const n = (P.ta && P.ta[t.id]) || 0;
+  if (!P.tk[t.id] && n < SOL_TRIES) return `<p class="muted">🔒 Pavyzdinis sprendimas su paaiškinimais atsivers, kai užduotį išspręsi arba po ${SOL_TRIES} nesėkmingų patikrinimų (liko ${SOL_TRIES - n}).</p>`;
+  return `<details class="codehelp"><summary>Pavyzdinis sprendimas su paaiškinimais</summary><p class="muted">Palygink su savo programa: ne tik ar rezultatas sutampa, bet ir kaip suskirstytas kodas, kokie kintamųjų vardai. Žemiau – kiekviena eilutė paaiškinta.</p>${C(t.sol)}<h4>Kodas eilutė po eilutės</h4>${codeExplainHTML(t.sol)}</details>`;
 }
 function checkerHTML(t, examMode) {
   return `<div class="check"><h4>${examMode ? 'Egzamino testas' : 'Patikrink savo programą'}</h4>
@@ -4405,6 +5570,8 @@ function bindTask(t, m) {
     const got = el.querySelector('textarea').value, v = el.querySelector('.verdict');
     if (!got.trim()) { v.innerHTML = '<p class="badt">Įklijuok rezultatų failo turinį.</p>'; return; }
     const r = compareOut(exp, got);
+    if (!r.ok) { P.ta = P.ta || {}; P.ta[t.id] = (P.ta[t.id] || 0) + 1; save(); }
+    setTimeout(() => { const sb = el.querySelector('.solbox'); if (sb && t.sol) sb.innerHTML = solHTML(t); }, 0);
     if (r.ok) { v.innerHTML = '<p class="okt"><b>Teisingai!</b> Rezultatų failas sutampa.</p>'; if (!P.tk[t.id]) { P.tk[t.id] = true; save(); renderNav(m.id); const h = el.querySelector('header'); if (!h.querySelector('.solved')) h.insertAdjacentHTML('beforeend', '<span class="solved">Išspręsta</span>'); const sm = main.querySelector('[data-k=tk] small'); if (sm) sm.textContent = `${tOk(m)}/${mTasks(m).length}`; } }
     else v.innerHTML = `<p class="badt"><b>Yra skirtumų.</b> Sutampa ${r.same} iš ${r.total} eilučių. ${r.first + 1}-oje eilutėje laukta <b>${esc(r.a[r.first] ?? '(nieko)')}</b>, gauta <b>${esc(r.b[r.first] ?? '(nieko)')}</b>.</p><details><summary>Rodyti laukiamą rezultatą</summary><pre class="tall">${esc(exp)}</pre></details>`;
   };
@@ -5436,11 +6603,11 @@ const QGEN = [
   { id: 'colors', title: 'Spalvų skaičius pagal bitus', mods: ['i1', 'g6c', 'g9a'], make(r) { const b = ri(r, 2, 12); return { t: 'in', q: `Kiek skirtingų spalvų galima užkoduoti, kai vienam taškui skiriami ${b} bitai?`, ans: [String(2 ** b)], e: `2^${b} = ${2 ** b}.` }; } },
   { id: 'sendtime', title: 'Failo siuntimo trukmė', mods: ['i4', 'g6d', 'g9c'], make(r) { const s = rpick(r, [2, 4, 5, 8, 10]), t = ri(r, 3, 30), mb = s * t; return { t: 'in', q: `${mb} MB dydžio failas siunčiamas ${s} MB/s greičiu. Kiek sekundžių truks siuntimas?`, ans: [String(t)], e: `${mb} / ${s} = ${t} s.` }; } },
   { id: 'caesar', title: 'Cezario šifras', mods: ['g6c', 'g8c', 'g10c'], make(r) { const W = ['KATE', 'NAMAS', 'MOKYKLA', 'SAULE', 'MEDIS', 'LAPAS', 'KODAS', 'ROBOTAS', 'PELE', 'DUOMENYS']; const w = rpick(r, W), k = ri(r, 1, 5); const enc = w.split('').map(c => String.fromCharCode((c.charCodeAt(0) - 65 + k) % 26 + 65)).join(''); return { t: 'in', q: `Žodį ${w} užšifruokite Cezario šifru, kiekvieną raidę pastumdami per ${k} anglų abėcėlėje (A B C … Z, po Z eina A).`, ans: [enc], e: `Kiekviena raidė pastumiama per ${k}: ${w} → ${enc}.` }; } },
-  { id: 'loopsum', title: 'C++: ciklo suma', mods: ['i2', 'g9b', 'g10a'], make(r) { const a = ri(r, 1, 5), st = ri(r, 1, 3), cnt = ri(r, 3, 6), b = a + st * (cnt - 1); let s = 0; for (let i = a; i <= b; i += st) s += i; return { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = ${a}; i <= ${b}; i += ${st})\n    s += i;\ncout << s;`, ans: [String(s)], e: `i įgyja reikšmes ${Array.from({ length: cnt }, (_, k) => a + k * st).join(', ')}; suma ${s}.` }; } },
+  { id: 'loopsum', title: 'C++: ciklo suma', mods: ['i2', 'g9b', 'g10a'], make(r) { const a = ri(r, 1, 5), st = ri(r, 1, 3), cnt = ri(r, 3, 6), b = a + st * (cnt - 1); let s = 0; for (let i = a; i <= b; i += st) s += i; return { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = ${a}; i <= ${b}; i += ${st}) {\n    s += i;\n}\ncout << s;`, ans: [String(s)], e: `i įgyja reikšmes ${Array.from({ length: cnt }, (_, k) => a + k * st).join(', ')}; suma ${s}.` }; } },
   { id: 'whilediv', title: 'C++: dalijimas cikle', mods: ['i2', 'g10a', 'ii5'], make(r) { const d = ri(r, 2, 4), x = ri(r, 20, 400); let y = x, k = 0; while (y > 0) { y = Math.floor(y / d); k++; } return { t: 'in', q: 'Ką išves programa?', code: `int x = ${x}, k = 0;\nwhile (x > 0) {\n    x = x / ${d};\n    k++;\n}\ncout << k;`, ans: [String(k)], e: `Sveikųjų skaičių dalyba iš ${d} kartojama, kol x tampa 0 – ciklas įvykdomas ${k} kartus.` }; } },
-  { id: 'ifelse', title: 'C++: sąlyga', mods: ['i2', 'g9b'], make(r) { const a = ri(r, 1, 30), b = ri(r, 1, 30); const out = a > b && a % 2 === 0 ? 'A' : a > b || b % 3 === 0 ? 'B' : 'C'; return { t: 'in', q: 'Ką išves programa?', code: `int a = ${a}, b = ${b};\nif (a > b && a % 2 == 0) cout << "A";\nelse if (a > b || b % 3 == 0) cout << "B";\nelse cout << "C";`, ans: [out], e: `a > b – ${a > b ? 'tiesa' : 'netiesa'}, a lyginis – ${a % 2 === 0 ? 'taip' : 'ne'}, b dalijasi iš 3 – ${b % 3 === 0 ? 'taip' : 'ne'}. Išvedama ${out}.` }; } },
+  { id: 'ifelse', title: 'C++: sąlyga', mods: ['i2', 'g9b'], make(r) { const a = ri(r, 1, 30), b = ri(r, 1, 30); const out = a > b && a % 2 === 0 ? 'A' : a > b || b % 3 === 0 ? 'B' : 'C'; return { t: 'in', q: 'Ką išves programa?', code: `int a = ${a}, b = ${b};\nif (a > b && a % 2 == 0) {\n    cout << "A";\n} else if (a > b || b % 3 == 0) {\n    cout << "B";\n} else {\n    cout << "C";\n}`, ans: [out], e: `a > b – ${a > b ? 'tiesa' : 'netiesa'}, a lyginis – ${a % 2 === 0 ? 'taip' : 'ne'}, b dalijasi iš 3 – ${b % 3 === 0 ? 'taip' : 'ne'}. Išvedama ${out}.` }; } },
   { id: 'divmod', title: 'C++: dalyba ir liekana', mods: ['g9b', 'ii5', 'i2'], make(r) { const b = ri(r, 3, 9), a = ri(r, b + 1, 99); return { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpu)', code: `int a = ${a}, b = ${b};\ncout << a / b << " " << a % b;`, ans: [`${Math.floor(a / b)} ${a % b}`], e: `${a} = ${Math.floor(a / b)} · ${b} + ${a % b}.` }; } },
-  { id: 'arrmax', title: 'C++: didžiausio elemento indeksas', mods: ['ii5', 'g10b'], make(r) { const n = ri(r, 5, 7); const v = Array.from({ length: n }, () => ri(r, 1, 50)); let mx = 0; v.forEach((x, i) => { if (x > v[mx]) mx = i; }); return { t: 'in', q: 'Ką išves programa?', code: `int a[] = {${v.join(', ')}};\nint mx = 0;\nfor (int i = 1; i < ${n}; i++)\n    if (a[i] > a[mx]) mx = i;\ncout << mx;`, ans: [String(mx)], e: `Didžiausias elementas ${v[mx]} pirmą kartą yra indeksu ${mx} (indeksai nuo 0).` }; } },
+  { id: 'arrmax', title: 'C++: didžiausio elemento indeksas', mods: ['ii5', 'g10b'], make(r) { const n = ri(r, 5, 7); const v = Array.from({ length: n }, () => ri(r, 1, 50)); let mx = 0; v.forEach((x, i) => { if (x > v[mx]) mx = i; }); return { t: 'in', q: 'Ką išves programa?', code: `int a[] = {${v.join(', ')}};\nint mx = 0;\nfor (int i = 1; i < ${n}; i++) {\n    if (a[i] > a[mx]) {\n        mx = i;\n    }\n}\ncout << mx;`, ans: [String(mx)], e: `Didžiausias elementas ${v[mx]} pirmą kartą yra indeksu ${mx} (indeksai nuo 0).` }; } },
   { id: 'digits', title: 'C++: skaitmenų suma', mods: ['ii5', 'g10a'], make(r) { const n = ri(r, 1000, 99999); const s = String(n).split('').reduce((a, d) => a + +d, 0); return { t: 'in', q: 'Ką išves programa?', code: `int n = ${n}, s = 0;\nwhile (n > 0) {\n    s += n % 10;\n    n /= 10;\n}\ncout << s;`, ans: [String(s)], e: `Skaitmenų suma: ${String(n).split('').join(' + ')} = ${s}.` }; } },
   { id: 'scrsteps', title: 'Blokai: kartojimas', mods: ['g5b', 'g6b', 'g7b'], make(r) { const n = ri(r, 3, 9), s = rpick(r, [5, 10, 15, 20, 25]); return { t: 'in', q: 'Kiek iš viso žingsnių nueis veikėjas?', blocks: `kai paspaudžiama žalia vėliavėlė\nkartoti ${n}\n  eiti ${s} žingsnių\n  laukti 0.5 sek.`, ans: [String(n * s)], e: `${n} kartus po ${s} žingsnių: ${n} · ${s} = ${n * s}.` }; } },
   { id: 'scrvar', title: 'Blokai: kintamasis', mods: ['g7b', 'g8b'], make(r) { const a = ri(r, 0, 10), n = ri(r, 2, 6), b = ri(r, 2, 9); return { t: 'in', q: 'Kokią kintamojo taškai reikšmę pasakys veikėjas?', blocks: `kai paspaudžiama žalia vėliavėlė\nnustatyti taškai į ${a}\nkartoti ${n}\n  pakeisti taškai per ${b}\nsakyti (taškai)`, ans: [String(a + n * b)], e: `Pradžioje ${a}, ${n} kartus pridedama po ${b}: ${a} + ${n} · ${b} = ${a + n * b}.` }; } },
@@ -5561,7 +6728,7 @@ QGEN.push(
   { id: 'minmax', title: 'Min–max normalizavimas', mods: ['ii1', 'i3'], make(r) { const a = ri(r, 1, 6) * 10, d = rpick(r, [20, 40, 50, 80, 100]), b = a + d, k = rpick(r, [1, 2, 3]), q4 = rpick(r, [4, 5, 10]); const x = a + d * k / q4, v = k / q4; return { t: 'in', q: `Duomenys: ${a}, ${x}, ${b}. Kokia bus reikšmės ${x} normalizuota reikšmė pagal formulę (x − min) / (max − min)? Atsakymą užrašykite dešimtaine trupmena.`, ans: [String(v), String(v).replace('.', ',')], e: `(${x} − ${a}) / (${b} − ${a}) = ${x - a} / ${d} = ${String(v).replace('.', ',')}.` }; } },
   { id: 'rle', title: 'RLE glaudinimas', mods: ['g8c', 'g6c', 'i1'], make(r) { let s = '', e = ''; const L = ['A', 'B', 'C', 'D']; let prev = ''; const n = ri(r, 3, 4); for (let i = 0; i < n; i++) { let c; do c = rpick(r, L); while (c === prev); prev = c; const k = ri(r, 2, 6); s += c.repeat(k); e += k + c; } return { t: 'in', q: `Eilutę ${s} užglaudinkite RLE metodu (kartojimų skaičius ir raidė, pvz., 3A).`, ans: [e], e: `Grupės iš eilės: ${e}.` }; } },
   { id: 'percent', title: 'Dalis procentais', mods: ['g6e', 'g8e', 'i3'], make(r) { const n = rpick(r, [20, 25, 40, 50]), p = rpick(r, [10, 20, 30, 40, 60, 70, 80]), k = n * p / 100; return { t: 'in', q: `Apklausoje dalyvavo ${n} mokinių, iš jų ${k} atsakė „taip“. Kiek procentų mokinių atsakė „taip“?`, ans: [String(p), p + '%', p + ' %'], e: `${k} / ${n} = ${p / 100} = ${p} %.` }; } },
-  { id: 'loopsep', title: 'C++: ciklo išvestis su skirtuku', mods: ['i2', 'ii3', 'g10a'], make(r) { const st = ri(r, 1, 4), en = ri(r, 12, 25), d = ri(r, 3, 5); const v = []; for (let i = st; i <= en; i++) if (i % d === 0) v.push(i); return { t: 'in', q: 'Ką išves programa? (išvesk tiksliai, be tarpų)', code: `for (int i = ${st}; i <= ${en}; i++)\n    if (i % ${d} == 0) cout << i << ";";`, ans: [v.join(';') + ';'], e: `Išvedami ${d} kartotiniai nuo ${st} iki ${en}, po kiekvieno – kabliataškis.` }; } },
+  { id: 'loopsep', title: 'C++: ciklo išvestis su skirtuku', mods: ['i2', 'ii3', 'g10a'], make(r) { const st = ri(r, 1, 4), en = ri(r, 12, 25), d = ri(r, 3, 5); const v = []; for (let i = st; i <= en; i++) if (i % d === 0) v.push(i); return { t: 'in', q: 'Ką išves programa? (išvesk tiksliai, be tarpų)', code: `for (int i = ${st}; i <= ${en}; i++) {\n    if (i % ${d} == 0) {\n        cout << i << ";";\n    }\n}`, ans: [v.join(';') + ';'], e: `Išvedami ${d} kartotiniai nuo ${st} iki ${en}, po kiekvieno – kabliataškis.` }; } },
   { id: 'avg', title: 'Vidurkis ir mediana', mods: ['g6e', 'i3', 'g8e'], make(r) { const n = 5; let a; do { a = Array.from({ length: n }, () => ri(r, 2, 10)); } while (a.reduce((s, x) => s + x, 0) % n); const s = a.reduce((x, y) => x + y, 0), med = a.slice().sort((x, y) => x - y)[2]; const w = r() < .5; return w ? { t: 'in', q: `Pažymiai: ${a.join(', ')}. Koks jų vidurkis?`, ans: [String(s / n)], e: `${a.join(' + ')} = ${s}; ${s} / ${n} = ${s / n}.` } : { t: 'in', q: `Pažymiai: ${a.join(', ')}. Kokia jų mediana?`, ans: [String(med)], e: `Surikiuota: ${a.slice().sort((x, y) => x - y).join(', ')}; vidurinė reikšmė – ${med}.` }; } }
 );
 QGEN.forEach(g => QGEN_BY[g.id] = g);
