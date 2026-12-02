@@ -133,6 +133,12 @@ pre.fmt{background:var(--plane);border-radius:8px;padding:10px 14px;overflow-x:a
 .qh p{margin:0;flex:1;font-weight:600;overflow-wrap:anywhere}
 .qn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
 .qp{flex:none;font-size:13.5px;color:var(--mut);white-space:nowrap}
+.ioswitch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.ioswitch>span{font-weight:600;margin-right:4px}
+.ioswitch button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.ioswitch button.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,var(--bg));color:var(--pri);font-weight:700}
+.ionote{background:color-mix(in srgb,var(--pri) 7%,var(--bg));border-left:4px solid var(--pri);padding:10px 14px;border-radius:8px;margin:0 0 14px;font-size:15px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:13px;background:var(--plane)}
+@media print{.ioswitch{display:none}}
 .solbox{margin:14px 0}.solbox .codehelp{margin-top:0}
 .codehelp{margin-top:12px;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}
 .codehelp summary{cursor:pointer;font-weight:700;color:var(--pri)}
@@ -3710,6 +3716,381 @@ int main() {
 }
 );
 
+// ===== Užduotys pradedantiesiems: pagal nutylėjimą be failų (cin / cout) =====
+const isPrime6 = x => { if (x < 2) return false; for (let d = 2; d * d <= x; d++) if (x % d === 0) return false; return true; };
+TASKS.push(
+{
+  id: 'P35', mod: 'g9b', io: 'con', title: 'Trys skaičiai', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedami trys sveikieji skaičiai. Išveskite dvi eilutes: <code>Didziausias: </code> ir didžiausią skaičių, <code>Vidurkis: </code> ir trijų skaičių vidurkį dviejų skaitmenų po kablelio tikslumu.</p>
+<p><b>Ribojimai.</b> −1000 ≤ skaičiai ≤ 1000.</p>`,
+  sample: `7 -2 12`,
+  explain: 'Didžiausias 12. Vidurkis (7 − 2 + 12) / 3 = 17 / 3 = 5.666…, suapvalinus – 5.67.',
+  hints: ['Didžiausią rask palaipsniui: int d = a; if (b > d) { d = b; } if (c > d) { d = c; }', 'Vidurkiui: (a + b + c) / 3.0 – su 3.0 dalyba bus realioji.', 'Išvedimas: cout << fixed << setprecision(2) << vid; (reikia #include <iomanip>)'],
+  solve(inp) { const [a, b, c] = inp.trim().split(/\s+/).map(Number); return `Didziausias: ${Math.max(a, b, c)}\nVidurkis: ${fmt2(a + b + c, 3)}`; },
+  gen() { return safeGen(() => [rnd(-1000, 1000), rnd(-100, 100), rnd(-50, 500)].join(' '), this.solve); },
+  sol: `#include <fstream>
+#include <iomanip>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int a, b, c;
+    fin >> a >> b >> c;
+
+    int d = a;            // tariame, kad didžiausias – pirmasis
+    if (b > d) {
+        d = b;
+    }
+    if (c > d) {
+        d = c;
+    }
+
+    double vid = (a + b + c) / 3.0;   // 3.0 – kad dalyba būtų realioji
+    fout << "Didziausias: " << d << endl;
+    fout << "Vidurkis: " << fixed << setprecision(2) << vid << endl;
+    return 0;
+}`
+},
+{
+  id: 'P36', mod: 'g9b', io: 'con', title: 'Graža monetomis', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Kasos aparatas grąžą atiduoda kuo mažesniu monetų skaičiumi. Monetos: 200, 100, 50, 20, 10, 5, 2 ir 1 centas. Įvedama grąžos suma centais.</p>
+<p>Išveskite po eilutę kiekvienai panaudotai monetai (nuo didžiausios), formatu <code>moneta ct: kiekis</code>, o paskutinėje eilutėje – <code>Is viso monetu: </code> ir bendrą monetų skaičių. Nepanaudotų monetų nerašykite. Jei suma 0, išveskite tik paskutinę eilutę.</p>
+<p><b>Ribojimai.</b> 0 ≤ suma ≤ 100 000.</p>`,
+  sample: `387`,
+  explain: '387 = 1 · 200 + 1 · 100 + 1 · 50 + 1 · 20 + 1 · 10 + 1 · 5 + 1 · 2: 200 + 100 + 50 + 20 + 10 + 5 + 2 = 387. Iš viso 7 monetos.',
+  hints: ['Kiek monetų: k = suma / moneta; likutis: suma = suma % moneta.', 'Monetas laikyk masyve: int m[] = {200, 100, 50, 20, 10, 5, 2, 1}; ir eik per jį ciklu.', 'Išvesk tik tada, kai k > 0.'],
+  solve(inp) { let s = +inp.trim(); const o = []; let t = 0; for (const m of [200, 100, 50, 20, 10, 5, 2, 1]) { const k = Math.floor(s / m); s %= m; if (k > 0) { o.push(`${m} ct: ${k}`); t += k; } } o.push('Is viso monetu: ' + t); return o.join('\n'); },
+  gen(big) { return String(big ? rnd(0, 100000) : rnd(0, 999)); },
+  sol: `#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int suma;
+    fin >> suma;
+
+    int m[] = {200, 100, 50, 20, 10, 5, 2, 1};   // monetos nuo didžiausios
+    int viso = 0;
+    for (int i = 0; i < 8; i++) {
+        int k = suma / m[i];       // kiek tokių monetų telpa
+        suma = suma % m[i];        // kas lieka grąžinti
+        if (k > 0) {
+            fout << m[i] << " ct: " << k << endl;
+            viso += k;
+        }
+    }
+    fout << "Is viso monetu: " << viso << endl;
+    return 0;
+}`
+},
+{
+  id: 'P37', mod: 'g9b', io: 'con', title: 'Taksi kelionės kaina', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Taksi kelionės kaina: įlaipinimas 2.50 €, kiekvienas kilometras 0.80 €, kiekviena minutė 0.20 €. Naktį (įvedama 1) visa kaina didinama 20 %, dieną (įvedama 0) – nekeičiama. Jei apskaičiuota kaina mažesnė nei 5 €, mokama 5 €.</p>
+<p>Įvedami trys sveikieji skaičiai: kilometrai, minutės ir 0 arba 1. Išveskite <code>Kaina: </code> ir kainą dviejų skaitmenų po kablelio tikslumu.</p>
+<p><b>Ribojimai.</b> 0 ≤ km ≤ 500; 0 ≤ min ≤ 600.</p>`,
+  sample: `12 18 1`,
+  explain: '2.50 + 12 · 0.80 + 18 · 0.20 = 2.50 + 9.60 + 3.60 = 15.70. Naktis: 15.70 · 1.2 = 18.84.',
+  hints: ['Pirmiausia apskaičiuok kainą, tada (jei naktis) padaugink iš 1.2, ir tik pabaigoje taikyk minimalią 5 € kainą.', 'Tvarka svarbi: minimali kaina tikrinama po nakties priedo.'],
+  solve(inp) { const [k, m, n] = inp.trim().split(/\s+/).map(Number); let c = (250 + 80 * k + 20 * m) * (n ? 12 : 10); if (c < 5000) c = 5000; return 'Kaina: ' + fmt2(c, 1000); },
+  gen() { return safeGen(() => `${rnd(0, 60)} ${rnd(0, 120)} ${rnd(0, 1)}`, this.solve); },
+  sol: `#include <fstream>
+#include <iomanip>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int km, min, naktis;
+    fin >> km >> min >> naktis;
+
+    double kaina = 2.50 + km * 0.80 + min * 0.20;
+    if (naktis == 1) {
+        kaina = kaina * 1.2;      // nakties priedas 20 %
+    }
+    if (kaina < 5) {
+        kaina = 5;                // minimali kaina
+    }
+    fout << "Kaina: " << fixed << setprecision(2) << kaina << endl;
+    return 0;
+}`
+},
+{
+  id: 'P44', mod: 'g9b', io: 'con', title: 'Kiek truko kelionė', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedamas išvykimo laikas (valandos ir minutės) ir atvykimo laikas (valandos ir minutės). Jei atvykimo laikas ankstesnis už išvykimo, vadinasi, atvykta kitą parą. Kelionė trunka trumpiau nei parą.</p>
+<p>Išveskite dvi eilutes: <code>Minuciu: </code> ir kelionės trukmę minutėmis, <code>Trukme: </code> ir trukmę formatu <code>h:mm</code>.</p>
+<p><b>Ribojimai.</b> 0 ≤ valandos ≤ 23; 0 ≤ minutės ≤ 59.</p>`,
+  sample: `22 45 1 10`,
+  explain: 'Išvykta 22:45 = 1365-ą paros minutę, atvykta 1:10 = 70-ą minutę. 70 < 1365, todėl pridedama para: 70 + 1440 − 1365 = 145 min = 2:25.',
+  hints: ['Paversk abu laikus minutėmis nuo paros pradžios: h * 60 + m.', 'Jei skirtumas neigiamas, pridėk 24 · 60 = 1440.', 'Formatui: valandos = t / 60, minutės = t % 60; prieš vienaženkles minutes rašyk 0.'],
+  solve(inp) { const [a, b, c, d] = inp.trim().split(/\s+/).map(Number); let t = c * 60 + d - (a * 60 + b); if (t < 0) t += 1440; return `Minuciu: ${t}\nTrukme: ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; },
+  gen() { return `${rnd(0, 23)} ${rnd(0, 59)} ${rnd(0, 23)} ${rnd(0, 59)}`; },
+  sol: `#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int h1, m1, h2, m2;
+    fin >> h1 >> m1 >> h2 >> m2;
+
+    int t = (h2 * 60 + m2) - (h1 * 60 + m1);   // skirtumas minutėmis
+    if (t < 0) {
+        t += 24 * 60;                          // atvykta kitą parą
+    }
+    fout << "Minuciu: " << t << endl;
+    fout << "Trukme: " << t / 60 << ":";
+    if (t % 60 < 10) {
+        fout << 0;
+    }
+    fout << t % 60 << endl;
+    return 0;
+}`
+},
+{
+  id: 'P38', mod: 'g9f', io: 'con', title: 'Daugybos lentelė', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedamas skaičius n. Išveskite n eilučių daugybos lentelę: i-ojoje eilutėje – skaičiai i · 1, i · 2, …, i · n, atskirti tarpais. Paskutinėje eilutėje išveskite <code>Lyginiu: </code> ir kiek lentelėje lyginių skaičių.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 20.</p>`,
+  sample: `4`,
+  explain: 'Eilutės: 1 2 3 4; 2 4 6 8; 3 6 9 12; 4 8 12 16. Lyginių: 2 + 4 + 2 + 4 = 12.',
+  hints: ['Du ciklai: išorinis eina per eilutes (i), vidinis – per stulpelius (j).', 'Po vidinio ciklo išvesk endl – pereisi į naują eilutę.', 'Lyginių skaitiklį didink vidiniame cikle, kai (i * j) % 2 == 0.'],
+  solve(inp) { const n = +inp.trim(); const o = []; let k = 0; for (let i = 1; i <= n; i++) { const r = []; for (let j = 1; j <= n; j++) { r.push(i * j); if (i * j % 2 === 0) k++; } o.push(r.join(' ')); } o.push('Lyginiu: ' + k); return o.join('\n'); },
+  gen(big) { return String(big ? 20 : rnd(1, 9)); },
+  sol: `#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    int lyginiu = 0;
+    for (int i = 1; i <= n; i++) {          // eilutės
+        for (int j = 1; j <= n; j++) {      // stulpeliai
+            fout << i * j << " ";
+            if ((i * j) % 2 == 0) {
+                lyginiu++;
+            }
+        }
+        fout << endl;                       // eilutės pabaiga
+    }
+    fout << "Lyginiu: " << lyginiu << endl;
+    return 0;
+}`
+},
+{
+  id: 'P43', mod: 'g9f', io: 'con', title: 'Kolaco seka', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Imamas natūralusis skaičius n. Jei jis lyginis, padalijamas iš 2, jei nelyginis – padauginamas iš 3 ir pridedamas 1. Veiksmas kartojamas, kol gaunamas 1. Manoma, kad seka visada pasiekia 1, bet tai iki šiol neįrodyta!</p>
+<p>Įvedamas n. Išveskite visą seką vienoje eilutėje (nuo n iki 1, skaičius atskirkite tarpais), antroje eilutėje – <code>Zingsniu: </code> ir kiek kartų buvo atliktas veiksmas, trečioje – <code>Didziausias: </code> ir didžiausią sekos narį.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 10 000.</p>`,
+  sample: `6`,
+  explain: '6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1. Veiksmų 8, didžiausias narys 16.',
+  hints: ['Kartojimų skaičius nežinomas, todėl naudok while (n != 1).', 'Didžiausią narį tikrink po kiekvieno pakeitimo. Pradinė reikšmė – pats n.'],
+  solve(inp) { let n = +inp.trim(); const s = [n]; let mx = n; while (n !== 1) { n = n % 2 === 0 ? n / 2 : 3 * n + 1; s.push(n); if (n > mx) mx = n; } return `${s.join(' ')}\nZingsniu: ${s.length - 1}\nDidziausias: ${mx}`; },
+  gen(big) { return String(big ? rnd(1000, 10000) : rnd(1, 60)); },
+  sol: `#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    long long n;                 // nariai gali tapti dideli
+    fin >> n;
+    int zingsniu = 0;
+    long long didz = n;
+    fout << n;
+    while (n != 1) {             // kartojama, kol pasiekiame 1
+        if (n % 2 == 0) {
+            n = n / 2;
+        } else {
+            n = 3 * n + 1;
+        }
+        zingsniu++;
+        if (n > didz) {
+            didz = n;
+        }
+        fout << " " << n;
+    }
+    fout << endl;
+    fout << "Zingsniu: " << zingsniu << endl;
+    fout << "Didziausias: " << didz << endl;
+    return 0;
+}`
+},
+{
+  id: 'P39', mod: 'g10a', io: 'con', title: 'Pirminiai skaičiai', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Pirminis skaičius – natūralusis skaičius, didesnis už 1, kuris dalijasi tik iš 1 ir savęs (2, 3, 5, 7, 11, …).</p>
+<p>Įvedami du skaičiai a ir b. Parašykite funkciją <code>bool Pirminis(int x)</code>. Išveskite visus pirminius skaičius iš intervalo [a; b] vienoje eilutėje (atskirtus tarpais), o antroje – <code>Kiekis: </code> ir jų skaičių. Jei pirminių nėra, pirmoje eilutėje išveskite <code>Nera</code>.</p>
+<p><b>Ribojimai.</b> 1 ≤ a ≤ b ≤ 100 000; b − a ≤ 1000.</p>`,
+  sample: `10 30`,
+  explain: 'Tarp 10 ir 30 pirminiai: 11, 13, 17, 19, 23, 29 – šeši.',
+  hints: ['Pirminis(x): jei x < 2 – false; tikrink daliklius d nuo 2, kol d * d <= x; radus daliklį – return false.', 'Užtenka tikrinti iki √x: jei x = d · e ir d > √x, tai e < √x jau patikrintas.'],
+  solve(inp) { const [a, b] = inp.trim().split(/\s+/).map(Number); const p = []; for (let x = a; x <= b; x++) if (isPrime6(x)) p.push(x); return `${p.length ? p.join(' ') : 'Nera'}\nKiekis: ${p.length}`; },
+  gen(big) { const a = big ? rnd(1, 99000) : rnd(1, 80); return `${a} ${a + (big ? 1000 : rnd(0, 40))}`; },
+  sol: `#include <fstream>
+using namespace std;
+
+// ar x pirminis skaičius
+bool Pirminis(int x) {
+    if (x < 2) {
+        return false;            // 0 ir 1 nėra pirminiai
+    }
+    for (int d = 2; d * d <= x; d++) {
+        if (x % d == 0) {
+            return false;        // radome daliklį
+        }
+    }
+    return true;
+}
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int a, b;
+    fin >> a >> b;
+    int kiek = 0;
+    for (int x = a; x <= b; x++) {
+        if (Pirminis(x)) {
+            if (kiek > 0) {
+                fout << " ";         // tarpas prieš visus, išskyrus pirmąjį
+            }
+            fout << x;
+            kiek++;
+        }
+    }
+    if (kiek == 0) {
+        fout << "Nera";
+    }
+    fout << endl << "Kiekis: " << kiek << endl;
+    return 0;
+}`
+},
+{
+  id: 'P40', mod: 'g10a', io: 'con', title: 'Skaičiai atvirkščiai', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedamas skaičių kiekis n ir n natūraliųjų skaičių. Parašykite funkciją <code>int Atvirkscias(int x)</code>, kuri grąžina skaičių, užrašytą atvirkščia skaitmenų tvarka (pvz., 1230 → 321).</p>
+<p>Kiekvienam skaičiui išveskite eilutę: skaičių, atvirkščią skaičių ir žodį <code>taip</code>, jei skaičius yra palindromas (skaitomas vienodai iš abiejų pusių), arba <code>ne</code>. Paskutinėje eilutėje – <code>Palindromu: </code> ir jų kiekį.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 50; 1 ≤ skaičius ≤ 100 000 000.</p>`,
+  sample: `4\n12321 450 7 1221`,
+  explain: '12321 atvirkščiai 12321 – palindromas. 450 → 54 – ne. 7 → 7 – taip. 1221 → 1221 – taip. Palindromų 3.',
+  hints: ['Atvirkščias skaičius kaupiamas taip: r = r * 10 + x % 10; x /= 10; kol x > 0.', 'Palindromas – kai Atvirkscias(x) == x.'],
+  solve(inp) { const t = inp.trim().split(/\s+/).map(Number); const n = t[0]; const o = []; let k = 0; for (let i = 1; i <= n; i++) { const x = t[i]; const r = +String(x).split('').reverse().join(''); const p = r === x; if (p) k++; o.push(`${x} ${r} ${p ? 'taip' : 'ne'}`); } o.push('Palindromu: ' + k); return o.join('\n'); },
+  gen(big) { const n = big ? 50 : rnd(3, 7); return n + '\n' + Array.from({ length: n }, () => { if (Math.random() < .35) { const h = String(rnd(1, 9999)); const s = h + h.split('').reverse().join('').slice(rnd(0, 1)); return +s.slice(0, 9); } return rnd(1, big ? 100000000 : 99999); }).join(' '); },
+  sol: `#include <fstream>
+using namespace std;
+
+// grąžina skaičių atvirkščia skaitmenų tvarka
+int Atvirkscias(int x) {
+    int r = 0;
+    while (x > 0) {
+        r = r * 10 + x % 10;    // paskutinį skaitmenį perkeliame į r galą
+        x /= 10;
+    }
+    return r;
+}
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    int palindromu = 0;
+    for (int i = 0; i < n; i++) {
+        int x;
+        fin >> x;
+        int r = Atvirkscias(x);
+        fout << x << " " << r << " ";
+        if (r == x) {
+            fout << "taip" << endl;
+            palindromu++;
+        } else {
+            fout << "ne" << endl;
+        }
+    }
+    fout << "Palindromu: " << palindromu << endl;
+    return 0;
+}`
+},
+{
+  id: 'P41', mod: 'g10f', io: 'con', title: 'Masyvo apvertimas ir poslinkis', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedamas skaičių kiekis n, n sveikųjų skaičių ir poslinkis k.</p>
+<p>Išveskite dvi eilutes: pirmoje – masyvą atvirkščia tvarka, antroje – pradinį masyvą, paslinktą ciklu per k pozicijų į dešinę (paskutiniai elementai pereina į pradžią). Skaičius atskirkite tarpais.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 100; 0 ≤ k ≤ 1000; −1000 ≤ skaičiai ≤ 1000.</p>`,
+  sample: `5\n1 2 3 4 5\n2`,
+  explain: 'Atvirkščiai: 5 4 3 2 1. Paslinkus per 2 į dešinę, paskutiniai du (4, 5) atsiduria pradžioje: 4 5 1 2 3.',
+  hints: ['Atvirkščiai: ciklas nuo n − 1 iki 0.', 'Poslinkis: elementas a[i] atsiduria vietoje (i + k) % n. Patogu užpildyti naują masyvą b[(i + k) % n] = a[i].', 'Jei k didesnis už n, k % n poslinkis duoda tą patį rezultatą.'],
+  solve(inp) { const t = inp.trim().split(/\s+/).map(Number); const n = t[0], a = t.slice(1, 1 + n), k = t[1 + n]; const b = new Array(n); a.forEach((x, i) => b[(i + k) % n] = x); return a.slice().reverse().join(' ') + '\n' + b.join(' '); },
+  gen(big) { const n = big ? 100 : rnd(2, 8); return `${n}\n${Array.from({ length: n }, () => rnd(-50, 99)).join(' ')}\n${rnd(0, big ? 1000 : 10)}`; },
+  sol: `#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    int a[100], b[100];
+    for (int i = 0; i < n; i++) {
+        fin >> a[i];
+    }
+    int k;
+    fin >> k;
+
+    for (int i = n - 1; i >= 0; i--) {     // nuo galo į pradžią
+        fout << a[i] << " ";
+    }
+    fout << endl;
+
+    for (int i = 0; i < n; i++) {
+        b[(i + k) % n] = a[i];             // nauja elemento vieta
+    }
+    for (int i = 0; i < n; i++) {
+        fout << b[i] << " ";
+    }
+    fout << endl;
+    return 0;
+}`
+},
+{
+  id: 'P42', mod: 'g10f', io: 'con', title: 'Dažniausias pažymys', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedamas pažymių kiekis n ir n pažymių (nuo 1 iki 10).</p>
+<p>Išveskite kiekvieno pažymio, kuris pasitaikė bent kartą, dažnį – eilutėmis <code>pažymys: kiekis</code> nuo 10 iki 1. Paskutinėje eilutėje – <code>Dazniausias: </code> ir dažniausią pažymį (jei keli – didžiausią iš jų).</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 1000.</p>`,
+  sample: `8\n9 7 10 9 7 6 9 7`,
+  explain: '10 – 1 kartą, 9 – 3 kartus, 7 – 3 kartus, 6 – 1 kartą. Dažniausi 9 ir 7 (po 3), imamas didesnis – 9.',
+  hints: ['Dažnių masyvas: int d[11] = {0}; nuskaitęs pažymį p, didink d[p]++.', 'Eidamas nuo 10 iki 1 ir lygindamas griežtai (d[p] > d[best]), gausi didžiausią iš lygių.'],
+  solve(inp) { const t = inp.trim().split(/\s+/).map(Number); const n = t[0]; const d = new Array(11).fill(0); t.slice(1, 1 + n).forEach(p => d[p]++); const o = []; let b = 10; for (let p = 10; p >= 1; p--) { if (d[p]) o.push(`${p}: ${d[p]}`); if (d[p] > d[b]) b = p; } o.push('Dazniausias: ' + b); return o.join('\n'); },
+  gen(big) { const n = big ? 1000 : rnd(4, 15); const c = rnd(4, 9); return `${n}\n${Array.from({ length: n }, () => Math.max(1, Math.min(10, c + rnd(-3, 3)))).join(' ')}`; },
+  sol: `#include <fstream>
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+    int n;
+    fin >> n;
+    int d[11] = {0};             // d[p] – kiek kartų pasitaikė pažymys p
+    for (int i = 0; i < n; i++) {
+        int p;
+        fin >> p;
+        d[p]++;
+    }
+
+    int dazn = 10;
+    for (int p = 10; p >= 1; p--) {
+        if (d[p] > 0) {
+            fout << p << ": " << d[p] << endl;
+        }
+        if (d[p] > d[dazn]) {    // griežtas > – lieka didesnis pažymys
+            dazn = p;
+        }
+    }
+    fout << "Dazniausias: " << dazn << endl;
+    return 0;
+}`
+}
+);
+
 // ===== Teorijos papildymai =====
 const addTh = (id, html, sum) => { const m = MODS.find(x => x.id === id); m.theory += html; if (sum) m.sum.push(...sum); };
 
@@ -4949,6 +5330,1111 @@ int main() {
 }`)}
 <p><b>Dažnos klaidos:</b> vidurkis skaičiuojamas iš jau atrinktų (turi būti iš visų); <code>vid</code> paliekamas <code>int</code> tipo; rikiuojant palyginimas <code>&gt;=</code> vietoje <code>&gt;</code>; neapdorojamas atvejis, kai atrinktų nėra (egzamine tada dažnai reikia išvesti nurodytą pranešimą).</p>`);
 
+// ===== 5 klasė: išplėsta teorija ir naujos temos =====
+thAdd('g5a', `
+<h3>Failų tipai ir plėtiniai</h3>
+<p>Failo vardo pabaiga po taško vadinama <b>plėtiniu</b>. Pagal jį kompiuteris žino, kokia programa failą atidaryti.</p>
+<table><thead><tr><th>Plėtinys</th><th>Kas tai</th><th>Kuo atidaryti</th></tr></thead><tbody>
+<tr><td>.docx, .odt</td><td>tekstinis dokumentas</td><td>teksto rengyklė</td></tr>
+<tr><td>.pdf</td><td>dokumentas, kuris visur atrodo vienodai</td><td>naršyklė, PDF skaitytuvas</td></tr>
+<tr><td>.jpg, .png</td><td>paveikslėlis, nuotrauka</td><td>paveikslų peržiūra</td></tr>
+<tr><td>.mp3</td><td>garso įrašas</td><td>grotuvas</td></tr>
+<tr><td>.mp4</td><td>vaizdo įrašas</td><td>vaizdo grotuvas</td></tr>
+<tr><td>.pptx</td><td>pateiktis (skaidrės)</td><td>pateikčių programa</td></tr>
+<tr><td>.zip</td><td>archyvas – keli failai viename</td><td>išskleisti (Extract)</td></tr>
+<tr><td>.exe</td><td>programa (Windows)</td><td>paleidžiama – <b>atsargiai!</b></td></tr></tbody></table>
+<p>Nežinomo .exe failo iš interneto ar el. laiško neatidaryk – jame gali būti kenkėjiška programa.</p>
+
+<h3>Kaip ieškoti greičiau ir tiksliau</h3>
+<ul><li><b>Raktažodžiai</b> vietoj sakinio: ne „kiek metų gyvena vėžliai ir ką jie ėda“, o <code>vėžlio gyvenimo trukmė</code>.</li>
+<li><b>Kabutės</b> – tiksli frazė: <code>"Kuršių nerija"</code>.</li>
+<li><b>Minusas</b> – atmesti žodį: <code>jaguaras -automobilis</code> (rasi gyvūną, ne mašiną).</li>
+<li><b>site:</b> – ieškoti tik vienoje svetainėje: <code>planetos site:lt.wikipedia.org</code>.</li>
+<li>Skirtukai <b>Vaizdai</b>, <b>Žemėlapiai</b>, <b>Naujienos</b> padeda rasti tam tikros rūšies rezultatus.</li></ul>
+<p>Pirmi rezultatai su žyma „Reklama“ arba „Remiama“ yra apmokėti – jie nebūtinai geriausi.</p>
+
+<h3>Veiksmai su failais</h3>
+<table><thead><tr><th>Veiksmas</th><th>Kas įvyksta</th><th>Klavišai</th></tr></thead><tbody>
+<tr><td>Kopijuoti ir įklijuoti</td><td>atsiranda antra kopija, originalas lieka</td><td>Ctrl + C, Ctrl + V</td></tr>
+<tr><td>Iškirpti ir įklijuoti</td><td>failas perkeliamas į kitą vietą</td><td>Ctrl + X, Ctrl + V</td></tr>
+<tr><td>Pervadinti</td><td>pakeičiamas vardas</td><td>F2</td></tr>
+<tr><td>Ištrinti</td><td>failas nukeliauja į šiukšlinę</td><td>Delete</td></tr>
+<tr><td>Atkurti</td><td>failas grąžinamas iš šiukšlinės</td><td>šiukšlinėje – „Atkurti“</td></tr></tbody></table>
+<p>Ištuštinus šiukšlinę failų atkurti paprastai nebegalima. Svarbius failus laikyk ir debesyje ar kitame įrenginyje.</p>
+
+<h3>Ekrano kopija</h3>
+<p>Ekrano kopija – ekrano vaizdo nuotrauka. Windows kompiuteryje: <b>Win + Shift + S</b> – pažymi sritį, ji nukopijuojama ir ją galima įklijuoti į dokumentą. Telefone dažniausiai vienu metu spaudžiami maitinimo ir garso mažinimo mygtukai. Prieš dalindamasis ekrano kopija pažiūrėk, ar joje nėra asmeninės informacijos (vardų, pokalbių, slaptažodžių).</p>`);
+
+thAdd('g5b', `
+<h3>Algoritmo savybės</h3>
+<table><thead><tr><th>Savybė</th><th>Ką reiškia</th><th>Blogas pavyzdys</th></tr></thead><tbody>
+<tr><td>Aiškumas</td><td>kiekvienas žingsnis suprantamas vienodai</td><td>„įdėk šiek tiek cukraus“</td></tr>
+<tr><td>Baigtinumas</td><td>algoritmas kada nors baigiasi</td><td>„kartok, kol nusibos“</td></tr>
+<tr><td>Rezultatyvumas</td><td>gaunamas laukiamas rezultatas</td><td>receptas, po kurio nieko neiškepa</td></tr>
+<tr><td>Universalumas</td><td>tinka panašiems uždaviniams</td><td>tinka tik vienai konkrečiai dienai</td></tr></tbody></table>
+
+<h3>Kaip galima užrašyti algoritmą</h3>
+<ul><li><b>Žodžiais</b> – sunumeruotais žingsniais, kaip receptas.</li>
+<li><b>Blokine schema</b> – figūromis: ovalas (pradžia, pabaiga), stačiakampis (veiksmas), rombas (sąlyga, klausimas), lygiagretainis (įvestis, išvestis). Figūras jungia rodyklės.</li>
+<li><b>Blokais</b> (Scratch) – spalvotos komandos, kurias kompiuteris gali vykdyti.</li>
+<li><b>Programavimo kalba</b> – tekstu, pvz., C++ ar Python.</li></ul>
+
+<h3>Trys pagrindinės konstrukcijos</h3>
+<p>Bet kurį algoritmą galima sudaryti iš trijų dalių:</p>
+<ol><li><b>Seka</b> – veiksmai vienas po kito: „atsikelk, nusiprausk, apsirenk“.</li>
+<li><b>Šakojimas (sąlyga)</b> – „jei lyja, pasiimk skėtį, kitu atveju – kepurę“.</li>
+<li><b>Kartojimas (ciklas)</b> – „kartok 10 kartų: pritūpk“.</li></ol>
+<p>Kartojimas sutaupo daug darbo: vietoje keturių vienodų porų „eik 50, pasisuk 90°“ rašoma „kartok 4: eik 50, pasisuk 90°“.</p>
+
+<h3>Išspręstas pavyzdys: daugiakampiai</h3>
+<p>Veikėjas su pieštuku piešia taisyklingus daugiakampius. Kiek pasukti po kiekvienos kraštinės? Apėjęs visą figūrą, veikėjas pasisuka 360°, todėl posūkis = 360 / kraštinių skaičius.</p>
+<table><thead><tr><th>Figūra</th><th>Kraštinių</th><th>Posūkis</th></tr></thead><tbody>
+<tr><td>Trikampis</td><td>3</td><td>120°</td></tr><tr><td>Kvadratas</td><td>4</td><td>90°</td></tr><tr><td>Penkiakampis</td><td>5</td><td>72°</td></tr><tr><td>Šešiakampis</td><td>6</td><td>60°</td></tr><tr><td>Aštuonkampis</td><td>8</td><td>45°</td></tr></tbody></table>
+<p>Dažna klaida – trikampiui sukti 60°: tai vidinis kampas, o veikėjas turi pasisukti išoriniu kampu, 120°.</p>`);
+
+thAdd('g5c', `
+<h3>Kompiuterio sandara</h3>
+<table><thead><tr><th>Dalis</th><th>Ką daro</th><th>Palyginimas</th></tr></thead><tbody>
+<tr><td>Procesorius</td><td>vykdo komandas, skaičiuoja</td><td>smegenys</td></tr>
+<tr><td>Operatyvioji atmintis (RAM)</td><td>laiko tai, su kuo dirbama dabar; išjungus ištrinama</td><td>darbo stalas</td></tr>
+<tr><td>Kietasis diskas, SSD</td><td>ilgam saugo failus ir programas</td><td>spinta</td></tr>
+<tr><td>Pagrindinė plokštė</td><td>sujungia visas dalis</td><td>nervų sistema</td></tr>
+<tr><td>Maitinimo blokas, baterija</td><td>tiekia elektrą</td><td>širdis</td></tr></tbody></table>
+
+<h3>Atminties matavimo vienetai</h3>
+<p>Mažiausias informacijos vienetas – <b>bitas</b> (0 arba 1). 8 bitai sudaro <b>baitą</b> – tiek reikia vienai raidei užrašyti.</p>
+<table><thead><tr><th>Vienetas</th><th>Dydis</th><th>Kiek telpa (apytiksliai)</th></tr></thead><tbody>
+<tr><td>1 baitas (B)</td><td>8 bitai</td><td>viena raidė</td></tr>
+<tr><td>1 kilobaitas (KB)</td><td>1024 B</td><td>pusė puslapio teksto</td></tr>
+<tr><td>1 megabaitas (MB)</td><td>1024 KB</td><td>viena nuotrauka arba minutė muzikos</td></tr>
+<tr><td>1 gigabaitas (GB)</td><td>1024 MB</td><td>valandos trukmės filmas</td></tr>
+<tr><td>1 terabaitas (TB)</td><td>1024 GB</td><td>šimtai tūkstančių nuotraukų</td></tr></tbody></table>
+
+<h3>Duomenų rūšys</h3>
+<p>Kompiuteris viską laiko skaičiais, bet žmogui duomenys būna įvairūs: <b>tekstas</b> (laiškas), <b>skaičiai</b> (pažymiai), <b>vaizdas</b> (nuotrauka), <b>garsas</b> (daina), <b>vaizdo įrašas</b> (filmukas). Skirtingų rūšių duomenys užima skirtingai vietos: tekstinis rašinys – kelis kilobaitus, nuotrauka – kelis megabaitus, filmas – gigabaitus.</p>
+
+<h3>Kaip kompiuteris įsijungia</h3>
+<ol><li>Paspaudus mygtuką, maitinimo blokas tiekia elektrą.</li><li>Procesorius paleidžia nedidelę programą, kuri patikrina įrenginius.</li><li>Iš disko į operatyviąją atmintį įkeliama <b>operacinė sistema</b> (Windows, macOS, Linux).</li><li>Atsiranda darbalaukis – galima paleisti kitas programas.</li></ol>
+<p>Išjungti kompiuterį reikia per meniu „Išjungti“, o ne ištraukus laidą – kitaip neįrašyti duomenys gali dingti.</p>`);
+
+thAdd('g5d', `
+<h3>Ką galima ir ko negalima skelbti</h3>
+<table><thead><tr><th>Galima skelbti atsargiai</th><th>Neskelbk</th></tr></thead><tbody>
+<tr><td>vardas, pomėgiai</td><td>namų adresas, telefono numeris</td></tr>
+<tr><td>piešinys, savo sukurtas kūrinys</td><td>slaptažodžiai, PIN kodai</td></tr>
+<tr><td>nuotrauka be pašalinių žmonių</td><td>nuotraukos, iš kurių matyti, kur gyveni ar mokaisi</td></tr>
+<tr><td>bendra informacija apie mokyklą</td><td>kada namuose nieko nebus</td></tr></tbody></table>
+<p>Tai, kas paskelbta internete, gali būti nukopijuota ir išlikti net ištrynus. Prieš skelbdamas paklausk savęs: ar nebijočiau, kad tai pamatytų mokytoja ar tėvai?</p>
+
+<h3>El. laiško dalys</h3>
+<table><thead><tr><th>Laukas</th><th>Kam skirtas</th></tr></thead><tbody>
+<tr><td>Kam</td><td>pagrindinis gavėjas</td></tr>
+<tr><td>Kopija (CC)</td><td>kiti, kurie turi žinoti</td></tr>
+<tr><td>Tema</td><td>keli žodžiai, apie ką laiškas</td></tr>
+<tr><td>Tekstas</td><td>kreipinys, žinutė, atsisveikinimas ir vardas</td></tr>
+<tr><td>Priedas</td><td>prisegtas failas (piešinys, dokumentas)</td></tr></tbody></table>
+<p>Pavyzdys: <i>Tema: Namų darbas – piešinys. Laba diena, mokytoja, siunčiu savo piešinį apie rudenį. Linkėjimai, Ugnė.</i></p>
+
+<h3>Sveikas darbas prie ekrano</h3>
+<ul><li>Kas 20–30 minučių padaryk pertrauką: atsistok, pajudėk, pažiūrėk pro langą.</li><li>Ekranas – per ištiestos rankos atstumą, jo viršus – akių lygyje.</li><li>Sėdėk atsirėmęs, pėdos ant grindų.</li><li>Valandą prieš miegą ekranų geriau nenaudoti – ryški šviesa trukdo užmigti.</li></ul>
+
+<h3>Kur kreiptis pagalbos</h3>
+<p>Jei internete kažkas gąsdina, tyčiojasi ar prašo nuotraukų, <b>neatsakinėk</b>, padaryk ekrano kopiją ir pasakyk suaugusiajam, kuriuo pasitiki. Vaikams Lietuvoje padeda <b>Vaikų linija – 116 111</b> (nemokamai). Pranešti apie žalingą turinį internete galima <i>svarus.lt</i>.</p>`);
+
+thAdd('g5e', `
+<h3>Paveikslėliai ir lentelės dokumente</h3>
+<ul><li>Paveikslėlis įterpiamas <b>Įterpti → Paveikslėlis</b>. Jo dydį keisk tempdamas už <b>kampo</b> – tada paveikslėlis neišsikraipys.</li>
+<li>Pasirink, kaip tekstas apgaubia paveikslėlį: „eilutėje su tekstu“, „kvadratu“, „už teksto“.</li>
+<li>Lentelė įterpiama <b>Įterpti → Lentelė</b>, nurodžius stulpelių ir eilučių skaičių. Pirmoje eilutėje rašomi stulpelių pavadinimai.</li></ul>
+<p>Jei paveikslėlį radai internete, po juo nurodyk šaltinį. Geriausia naudoti savo piešinius ar nuotraukas arba laisvai naudojamas iliustracijas.</p>
+
+<h3>Rašybos tikrinimas</h3>
+<p>Raudonai pabraukti žodžiai – galimos rašybos klaidos. Dešiniuoju pelės klavišu ant žodžio pamatysi siūlomus pataisymus. Tačiau programa klaidų randa ne visada: „kasa“ ir „kasą“ abu žodžiai teisingi, bet tik vienas tinka sakinyje. Todėl tekstą perskaityk ir pats.</p>`);
+
+MODS.push({
+  id: 'g5f', part: 'g5', w: 15, short: 'Animacijos ir žaidimai', title: 'Animacijos ir žaidimai blokais',
+  lead: 'Scena ir veikėjai, įvykiai, judėjimas koordinatėmis, kostiumai, garsai ir pranešimai – kaip sukurti animuotą pasakojimą ar paprastą žaidimą.',
+  sum: ['Programa prasideda nuo įvykio bloko, pvz., „kai paspaudžiama žalia vėliavėlė“.', 'Scenos vieta nurodoma koordinatėmis x (į šonus) ir y (aukštyn–žemyn); centras – (0; 0).', 'Kostiumų kaitaliojimas sukuria judėjimo įspūdį.', 'Pranešimai leidžia veikėjams „susikalbėti“.'],
+  theory: `
+<h3>Scena ir veikėjai</h3>
+<p>Scratch programoje yra <b>scena</b> (fonas, kuriame vyksta veiksmas) ir <b>veikėjai</b> (personažai, daiktai). Kiekvienas veikėjas turi savo <b>scenarijus</b> – blokų programas, <b>kostiumus</b> (išvaizdas) ir <b>garsus</b>. Scena gali turėti kelis <b>fonus</b> – taip keičiamos vietos pasakojime.</p>
+
+<h3>Įvykiai – nuo ko prasideda programa</h3>
+<table><thead><tr><th>Įvykio blokas</th><th>Kada vykdomas scenarijus</th></tr></thead><tbody>
+<tr><td>kai paspaudžiama žalia vėliavėlė</td><td>paleidus visą projektą</td></tr>
+<tr><td>kai paspaudžiamas klavišas tarpas</td><td>paspaudus nurodytą klavišą</td></tr>
+<tr><td>kai paspaudžiamas šis veikėjas</td><td>spustelėjus veikėją pele</td></tr>
+<tr><td>kai gaunamas pranešimas …</td><td>kai kitas veikėjas išsiunčia pranešimą</td></tr>
+<tr><td>kai fonas pasikeičia į …</td><td>pasikeitus scenos fonui</td></tr></tbody></table>
+<p>Vienas veikėjas gali turėti kelis scenarijus – jie vykdomi <b>vienu metu</b>. Pavyzdžiui, vienas judina veikėją, kitas groja muziką.</p>
+
+<h3>Koordinatės</h3>
+<p>Scena – tai koordinačių plokštuma: <b>x</b> nuo −240 (kairė) iki 240 (dešinė), <b>y</b> nuo −180 (apačia) iki 180 (viršus). Centras – taškas (0; 0).</p>
+<table><thead><tr><th>Blokas</th><th>Ką daro</th></tr></thead><tbody>
+<tr><td>eiti į x: 0 y: 0</td><td>iš karto peršoka į tašką</td></tr>
+<tr><td>sklandyti 1 sek. į x: 100 y: 50</td><td>tolygiai nuslenka</td></tr>
+<tr><td>pakeisti x per 10</td><td>pasislenka 10 į dešinę (−10 – į kairę)</td></tr>
+<tr><td>pakeisti y per 10</td><td>pasislenka 10 aukštyn</td></tr>
+<tr><td>eiti 10 žingsnių</td><td>eina ta kryptimi, į kurią žiūri</td></tr></tbody></table>
+<p>Valdymas klavišais: „kai paspaudžiamas klavišas rodyklė dešinėn → pakeisti x per 10“, kairėn → per −10, aukštyn → pakeisti y per 10.</p>
+
+<h3>Animacija kostiumais</h3>
+<p>Animacija – greitai keičiami paveikslėliai. Jei veikėjas turi du kostiumus (koja priekyje ir koja gale), juos kaitaliojant atrodo, kad jis eina:</p>
+${C(`kai paspaudžiama žalia vėliavėlė
+kartoti 20
+  kitas kostiumas
+  eiti 10 žingsnių
+  laukti 0.2 sek.`)}
+<p>Be <b>laukimo</b> bloko viskas įvyktų taip greitai, kad akis nespėtų pamatyti.</p>
+
+<h3>Pranešimai: kaip veikėjai susikalba</h3>
+<p>Pasakojime vienas veikėjas pasako frazę, o kitas turi atsakyti tik po to. Tam naudojami pranešimai:</p>
+<ul><li>Pirmas veikėjas: <i>sakyti „Labas!“ 2 sek. → transliuoti pranešimą „atsakyk“</i>.</li>
+<li>Antras veikėjas: <i>kai gaunamas pranešimas „atsakyk“ → sakyti „Sveikas!“ 2 sek.</i></li></ul>
+
+<h3>Paprasto žaidimo planas</h3>
+<ol><li>Sugalvok tikslą: pvz., katinas gaudo obuolius.</li><li>Nupiešk ar pasirink veikėjus ir foną.</li><li>Valdymas: katinas juda rodyklėmis.</li><li>Obuolys krenta: kartoti – pakeisti y per −5; jei paliečia katiną – taškai +1 ir obuolys grįžta į viršų.</li><li>Išbandyk, rask klaidas, pataisyk.</li><li>Pakviesk draugą pažaisti ir paklausk, ką patobulinti.</li></ol>`,
+  qs: [
+    { t: 'mc', q: 'Koks yra scenos centro taškas Scratch programoje?', a: ['(0; 0)', '(240; 180)', '(100; 100)', '(−240; −180)'], c: 0, e: 'Centras – x = 0, y = 0.' },
+    { t: 'mc', q: 'Kuris blokas pastums veikėją 10 taškų aukštyn?', a: ['pakeisti x per 10', 'pakeisti y per 10', 'pakeisti y per −10', 'eiti 10 žingsnių'], c: 1, e: 'y ašis – aukštyn ir žemyn; teigiamas pokytis – aukštyn.' },
+    { t: 'in', q: 'Veikėjas yra taške x = 50. Kokia bus jo x koordinatė?', blocks: `kai paspaudžiama žalia vėliavėlė\nkartoti 3\n  pakeisti x per -20`, ans: ['-10'], e: '50 − 3 · 20 = −10.' },
+    { t: 'mc', q: 'Kodėl animacijos cikle reikalingas blokas „laukti 0.2 sek.“?', a: ['Kad veikėjas pakeistų spalvą', 'Kad kostiumai keistųsi taip lėtai, jog akis spėtų pamatyti judėjimą', 'Kad sustotų programa', 'Kad pasigirstų garsas'], c: 1, e: 'Be pauzės kompiuteris viską atliktų akimirksniu.' },
+    { t: 'mc', q: 'Kaip padaryti, kad antras veikėjas prabiltų tik tada, kai pirmasis baigs kalbėti?', a: ['Abiem nustatyti tą patį kostiumą', 'Pirmasis transliuoja pranešimą, o antrasis turi scenarijų „kai gaunamas pranešimas“', 'Ištrinti pirmąjį veikėją', 'Pakeisti foną'], c: 1, e: 'Pranešimai suderina veikėjų veiksmus.' },
+    { t: 'match', q: 'Priskirk įvykio bloką situacijai.', pairs: [['kai paspaudžiama žalia vėliavėlė', 'paleidžiamas visas projektas'], ['kai paspaudžiamas šis veikėjas', 'veikėjas spustelėjamas pele'], ['kai paspaudžiamas klavišas tarpas', 'žaidėjas nori, kad veikėjas pašoktų'], ['kai gaunamas pranešimas', 'kitas veikėjas davė ženklą']], e: 'Kiekvienas scenarijus prasideda nuo įvykio.' },
+    { t: 'in', q: 'Kiek iš viso žingsnių nueis veikėjas?', blocks: `kai paspaudžiama žalia vėliavėlė\nkartoti 20\n  kitas kostiumas\n  eiti 10 žingsnių\n  laukti 0.2 sek.`, ans: ['200'], e: '20 kartų po 10 žingsnių.' },
+    { t: 'ord', q: 'Surikiuok paprasto žaidimo kūrimo žingsnius.', items: ['Sugalvoti žaidimo tikslą', 'Pasirinkti veikėjus ir foną', 'Užprogramuoti valdymą', 'Išbandyti ir taisyti klaidas', 'Paprašyti draugo įvertinti'], e: 'Kaip ir kiekviename projekte – planas, kūrimas, testavimas, grįžtamasis ryšys.' }
+  ]
+});
+
+MODS.push({
+  id: 'g5g', part: 'g5', w: 15, short: 'Duomenų tvarkymas', title: 'Duomenų rūšiavimas, grupavimas ir vaizdavimas',
+  lead: 'Kaip sutvarkyti duomenis: rūšiuoti pagal požymius, grupuoti, rikiuoti, vaizduoti lentele, medžiu ir piktogramų diagrama.',
+  sum: ['Objektus galima grupuoti pagal bendrą požymį (spalvą, dydį, rūšį).', 'Rikiuojama didėjimo arba mažėjimo tvarka, žodžiai – abėcėlės tvarka.', 'Medžio schema rodo, kaip grupės skirstosi į mažesnes.', 'Lentelė ir diagrama padeda greitai palyginti duomenis.'],
+  theory: `
+<h3>Požymiai ir grupavimas</h3>
+<p><b>Požymis</b> – savybė, kuria objektai gali skirtis: spalva, dydis, forma, rūšis, kaina. Pagal vieną požymį objektus galima suskirstyti į <b>grupes</b>.</p>
+<p>Pavyzdys: gyvūnai pagal judėjimo būdą – skraidantys (žvirblis, drugelis), plaukiantys (lydeka, delfinas), vaikščiojantys (lapė, katė). Tuos pačius gyvūnus pagal kitą požymį (ar žinduolis) suskirstytume kitaip: delfinas atsidurtų kartu su lape.</p>
+
+<h3>Medžio schema</h3>
+<p>Kai grupavimas vyksta keliais lygiais, patogu jį pavaizduoti medžiu: viršuje – visi objektai, žemiau – grupės, dar žemiau – pogrupiai.</p>
+<pre class="fmt">Failai
+├── Paveikslėliai
+│   ├── nuotraukos (.jpg)
+│   └── piešiniai (.png)
+├── Dokumentai (.docx, .pdf)
+└── Muzika (.mp3)</pre>
+<p>Taip sutvarkyti ir aplankai kompiuteryje – tai irgi medis.</p>
+
+<h3>Rikiavimas</h3>
+<ul><li>Skaičiai rikiuojami <b>didėjimo</b> (2, 5, 9) arba <b>mažėjimo</b> (9, 5, 2) tvarka.</li><li>Žodžiai – <b>abėcėlės</b> tvarka: lyginama pirmoji raidė, jei sutampa – antroji ir t. t. (Ona, Onutė, Petras).</li><li>Datos – nuo seniausios iki naujausios arba atvirkščiai.</li></ul>
+<p>Surikiuotame sąraše lengva rasti didžiausią, mažiausią ar ieškomą reikšmę – pavyzdžiui, žodžius žodyne.</p>
+
+<h3>Lentelė</h3>
+<p>Lentelė tinka, kai apie kelis objektus žinome kelis požymius:</p>
+<table><thead><tr><th>Gyvūnas</th><th>Kojų</th><th>Gyvena</th><th>Žinduolis</th></tr></thead><tbody>
+<tr><td>Lapė</td><td>4</td><td>miške</td><td>taip</td></tr><tr><td>Gandras</td><td>2</td><td>pievoje</td><td>ne</td></tr><tr><td>Delfinas</td><td>0</td><td>jūroje</td><td>taip</td></tr></tbody></table>
+<p>Iš lentelės greitai atsakome: kurie gyvūnai žinduoliai? (lapė, delfinas), kas turi daugiausiai kojų? (lapė).</p>
+
+<h3>Piktogramų ir stulpelinė diagrama</h3>
+<p>Kiek mokinių kokį vaisių mėgsta, galima parodyti piktogramomis (vienas 🍎 = 2 mokiniai) arba stulpeliais: kuo aukštesnis stulpelis, tuo daugiau. Diagramai būtinas pavadinimas, o piktogramų diagramai – ir paaiškinimas, kiek reiškia viena piktograma.</p>
+
+<h3>Veno diagrama</h3>
+<p>Du persikertantys apskritimai rodo dvi grupes ir tai, kas priklauso abiem. Pvz., kairėje – mėgstantys futbolą, dešinėje – mėgstantys šachmatus, viduryje – mėgstantys abu.</p>`,
+  qs: [
+    { t: 'mc', q: 'Pagal kurį požymį į vieną grupę pateks delfinas ir lapė?', a: ['Gyvena vandenyje', 'Žinduolis', 'Turi sparnus', 'Turi 4 kojas'], c: 1, e: 'Abu žinduoliai; pagal gyvenamąją vietą jie būtų skirtingose grupėse.' },
+    { t: 'ord', q: 'Surikiuok vardus abėcėlės tvarka.', items: ['Agnė', 'Arnas', 'Benas', 'Gabija', 'Gediminas'], e: 'Kai pirmoji raidė sutampa, lyginama antroji: Ag < Ar, Ga < Ge.' },
+    { t: 'ord', q: 'Surikiuok skaičius mažėjimo tvarka.', items: ['105', '51', '50', '15', '5'], e: 'Nuo didžiausio iki mažiausio.' },
+    { t: 'in', q: 'Piktogramų diagramoje vienas 🍎 reiškia 2 mokinius. Prie obuolių nupiešti 7 🍎. Kiek mokinių mėgsta obuolius?', ans: ['14'], e: '7 · 2 = 14.' },
+    { t: 'mc', q: 'Kas Veno diagramoje vaizduojama dviejų apskritimų sankirtoje?', a: ['Tai, kas nepriklauso nė vienai grupei', 'Tai, kas priklauso abiem grupėms', 'Tik pirmoji grupė', 'Diagramos pavadinimas'], c: 1, e: 'Sankirta – bendra abiem grupėms dalis.' },
+    { t: 'match', q: 'Priskirk failą aplankui.', pairs: [['atostogos.jpg', 'Nuotraukos'], ['rasinys.docx', 'Dokumentai'], ['daina.mp3', 'Muzika'], ['piesinys.png', 'Piešiniai']], e: 'Plėtinys padeda nuspręsti, kur failas priklauso.' },
+    { t: 'in', ctx: '<table><thead><tr><th>Gyvūnas</th><th>Kojų</th><th>Žinduolis</th></tr></thead><tbody><tr><td>Lapė</td><td>4</td><td>taip</td></tr><tr><td>Gandras</td><td>2</td><td>ne</td></tr><tr><td>Voras</td><td>8</td><td>ne</td></tr><tr><td>Delfinas</td><td>0</td><td>taip</td></tr></tbody></table>', q: 'Kiek iš viso kojų turi lentelėje esantys gyvūnai, kurie nėra žinduoliai?', ans: ['10'], e: 'Gandras 2 + voras 8 = 10.' },
+    { t: 'mc', q: 'Kodėl surikiuotame sąraše lengviau rasti žodį?', a: ['Nes jis trumpesnis', 'Nes žinai, kurioje vietoje jo ieškoti, ir nereikia tikrinti visų', 'Nes žodžiai paryškinti', 'Nes kompiuteris jį pats parodo'], c: 1, e: 'Taip veikia žodynai ir telefonų knygos.' }
+  ]
+});
+
+// ===== 6 klasė: išplėsta teorija ir naujos temos =====
+thAdd('g6a', `
+<h3>Gera skaidrė: taisyklė „mažiau yra daugiau“</h3>
+<ul><li><b>Viena mintis – viena skaidrė.</b> Antraštė pasako, apie ką skaidrė.</li>
+<li><b>3–5 punktai</b> po kelis žodžius; visa kita pasakoji žodžiu.</li>
+<li><b>Didelis šriftas</b> – bent 24 pt, kad matytųsi ir paskutinėje eilėje.</li>
+<li><b>Kontrastas</b> – tamsus tekstas ant šviesaus fono arba atvirkščiai.</li>
+<li><b>Vieningas stilius</b> – ta pati tema, šriftai ir spalvos visose skaidrėse.</li>
+<li><b>Paveikslas vietoje teksto</b> – kur įmanoma, parodyk, o ne aprašyk.</li></ul>
+
+<h3>Pateikties struktūra</h3>
+<ol><li><b>Titulinė skaidrė</b> – tema, autorius, data.</li><li><b>Įvadas</b> – kodėl ši tema įdomi, ką sužinosime.</li><li><b>Dėstymas</b> – 3–6 skaidrės su pagrindinėmis mintimis.</li><li><b>Išvados</b> – svarbiausios mintys trumpai.</li><li><b>Šaltiniai</b> – iš kur paimta informacija ir paveikslėliai.</li></ol>
+
+<h3>Perėjimai ir animacijos</h3>
+<p><b>Perėjimas</b> – efektas keičiantis skaidrėms, <b>animacija</b> – efektas vienam objektui skaidrėje. Naudok saikingai: vienas ramus perėjimas visai pateikčiai, o animaciją – tik tada, kai ji padeda (pvz., punktai atsiranda po vieną, kai apie juos pasakoji). Besisukančios raidės ir garsai blaško klausytojus.</p>
+
+<h3>Kaip įvertinti pateiktį</h3>
+<table><thead><tr><th>Kriterijus</th><th>Klausimas sau</th></tr></thead><tbody>
+<tr><td>Turinys</td><td>Ar informacija teisinga ir atitinka temą?</td></tr>
+<tr><td>Struktūra</td><td>Ar yra įvadas, dėstymas, išvados?</td></tr>
+<tr><td>Dizainas</td><td>Ar tekstas įskaitomas, stilius vieningas?</td></tr>
+<tr><td>Šaltiniai</td><td>Ar nurodyta, iš kur paimta informacija ir paveikslėliai?</td></tr>
+<tr><td>Pristatymas</td><td>Ar kalbėjau aiškiai, žiūrėjau į klausytojus, tilpau į laiką?</td></tr></tbody></table>`);
+
+thAdd('g6b', `
+<h3>Sąlygos su palyginimais</h3>
+<table><thead><tr><th>Palyginimas</th><th>Teisinga, kai…</th></tr></thead><tbody>
+<tr><td>taškai &gt; 10</td><td>taškų daugiau nei 10</td></tr><tr><td>taškai &lt; 10</td><td>taškų mažiau nei 10</td></tr><tr><td>taškai = 10</td><td>lygiai 10</td></tr></tbody></table>
+<p>Sąlygas galima jungti: <b>ir</b> – turi būti teisingos abi, <b>arba</b> – užtenka vienos, <b>ne</b> – apverčia reikšmę. Pavyzdys: „jei (liečia obuolį) <b>ir</b> (taškai &lt; 10)“.</p>
+
+<h3>Jutikliai</h3>
+<p>Jutiklių blokai leidžia veikėjui „pajusti“ aplinką:</p>
+<ul><li><b>liečia …?</b> – ar liečia kitą veikėją, pelės žymeklį, scenos kraštą;</li><li><b>liečia spalvą …?</b> – ar liečia nurodytą spalvą (pvz., labirinto sieną);</li><li><b>paspaustas klavišas …?</b> – ar žaidėjas laiko klavišą;</li><li><b>atstumas iki …</b> – kiek toli kitas veikėjas.</li></ul>
+${C(`kai paspaudžiama žalia vėliavėlė
+amžinai
+  jei liečia spalvą (juoda)
+    eiti į x: -200 y: 0
+    sakyti Atsitrenkei! 1 sek.`)}
+<p>Bloke „amžinai“ sąlyga tikrinama nuolat, todėl veikėjas „pajus“ sieną bet kuriuo metu.</p>
+
+<h3>Savi blokai su parametrais</h3>
+<p>Savas blokas gali turėti <b>parametrą</b> – reikšmę, kurią nurodai kviesdamas. Pavyzdžiui, blokas „kvadratas (kraštinė)“ nupieš bet kokio dydžio kvadratą:</p>
+${C(`apibrėžti kvadratas (kraštinė)
+  kartoti 4
+    eiti (kraštinė) žingsnių
+    pasukti ↻ 90 laipsnių
+
+kai paspaudžiama žalia vėliavėlė
+kvadratas (50)
+kvadratas (100)`)}
+<p>Taip vienas aprašymas tinka daugeliui atvejų, o programa tampa trumpesnė ir aiškesnė.</p>`);
+
+thAdd('g6c', `
+<h3>Dvejetainė sistema</h3>
+<p>Kompiuteris skaičiuoja dviem skaitmenimis – 0 ir 1. Kiekviena vieta reiškia dvigubai didesnį skaičių nei vieta dešiniau: 1, 2, 4, 8, 16, 32, 64, 128.</p>
+<table><thead><tr><th>128</th><th>64</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th><th>Dešimtainis</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>8 + 4 + 1 = 13</td></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>32 + 8 + 2 = 42</td></tr></tbody></table>
+<p><b>Iš dešimtainės į dvejetainę:</b> dalyk iš 2 ir užrašyk liekanas, tada skaityk jas iš apačios į viršų. 13 : 2 = 6 (liek. 1), 6 : 2 = 3 (0), 3 : 2 = 1 (1), 1 : 2 = 0 (1) → <b>1101</b>.</p>
+
+<h3>Kaip užkoduojamas tekstas ir vaizdas</h3>
+<ul><li><b>Tekstas:</b> kiekviena raidė turi numerį (kodą). Pvz., ASCII lentelėje A = 65, B = 66, a = 97. Lietuviškoms raidėms naudojama Unicode lentelė.</li>
+<li><b>Juodai baltas vaizdas:</b> kiekvienas taškelis – 1 (juodas) arba 0 (baltas). Eilutė 0110 reiškia: baltas, juodas, juodas, baltas.</li>
+<li><b>Spalvotas vaizdas:</b> kiekvienam taškui užrašomi trys skaičiai – raudonos, žalios ir mėlynos šviesos kiekis.</li></ul>
+
+<h3>Glaudinimas be nuostolių</h3>
+<p>Jei vaizde daug vienodų taškų iš eilės, galima rašyti ne kiekvieną taškelį, o kiek jų iš eilės: vietoje <code>BBBBBBJJJ</code> rašoma <code>6B3J</code>. Tai RLE metodas. Atkūrus gaunamas lygiai toks pat vaizdas – todėl tai glaudinimas <b>be nuostolių</b>.</p>
+
+<h3>Šifravimas</h3>
+<p><b>Cezario šifras:</b> kiekviena raidė pakeičiama raide, esančia per tam tikrą skaičių vietų toliau abėcėlėje. Su poslinkiu 3: A→D, B→E, … X→A, Y→B, Z→C. Žodis KATE virsta NDWH. Gavėjas, žinantis poslinkį, paslenka atgal.</p>
+<p>Toks šifras lengvai „nulaužiamas“ – užtenka išbandyti visus 25 poslinkius. Šiuolaikiniai šifrai naudoja ilgus raktus ir sudėtingą matematiką.</p>`);
+
+thAdd('g6d', `
+<h3>Darbas debesyje kartu</h3>
+<ul><li><b>Bendrinimas:</b> failo savininkas pasirenka, kas gali jį <b>peržiūrėti</b>, <b>komentuoti</b> ar <b>redaguoti</b>.</li>
+<li><b>Bendras redagavimas:</b> keli žmonės vienu metu rašo tame pačiame dokumente; matomi kitų žymekliai.</li>
+<li><b>Komentarai:</b> pastaba prie konkretaus teksto, į kurią galima atsakyti; išsprendus – pažymėti „Išspręsta“.</li>
+<li><b>Versijų istorija:</b> galima pamatyti, kas ką pakeitė, ir grąžinti ankstesnę versiją.</li></ul>
+
+<h3>Kai kas nors neveikia</h3>
+<table><thead><tr><th>Problema</th><th>Pirmiausia patikrink</th></tr></thead><tbody>
+<tr><td>Nėra garso</td><td>ar neišjungtas garsas, ar prijungtos ausinės</td></tr>
+<tr><td>Nespausdina</td><td>ar įjungtas spausdintuvas, ar yra popieriaus, ar pasirinktas tinkamas spausdintuvas</td></tr>
+<tr><td>Neveikia internetas</td><td>ar prisijungta prie Wi-Fi, ar veikia kituose įrenginiuose</td></tr>
+<tr><td>Programa „užstrigo“</td><td>palaukti, uždaryti ją ir paleisti iš naujo</td></tr>
+<tr><td>Kompiuteris labai lėtas</td><td>kiek atidaryta programų ir naršyklės kortelių</td></tr></tbody></table>
+<p>Daugelį problemų išsprendžia <b>paleidimas iš naujo</b>. Jei nepavyksta – užrašyk, kas tiksliai rodoma ekrane, ir kreipkis į mokytoją.</p>
+
+<h3>Kaip atpažinti apgaulę</h3>
+<ul><li>Skuba: „Tik 10 minučių!“, „Paskyra bus užblokuota!“</li><li>Per geras pasiūlymas: „Laimėjai telefoną!“</li><li>Prašo slaptažodžio, kodo ar banko duomenų.</li><li>Keistas siuntėjo adresas, rašybos klaidos.</li><li>Nuoroda veda ne ten, kur rašoma (užvedus pelę matyti tikrasis adresas).</li></ul>`);
+
+thAdd('g6e', `
+<h3>Duomenų klaidos</h3>
+<p>Prieš skaičiuodamas peržiūrėk duomenis: ar nėra <b>neįmanomų reikšmių</b> (ūgis 1500 cm), <b>tuščių langelių</b>, <b>pasikartojančių įrašų</b> (tas pats mokinys apklausą užpildė du kartus). Viena klaida gali stipriai pakeisti vidurkį.</p>
+<p>Pavyzdys: ūgiai 150, 152, 148, 1500. Vidurkis su klaida – 487,5 cm; ištaisius į 150 – 150 cm.</p>
+
+<h3>Vidurkis, mažiausia ir didžiausia reikšmė</h3>
+<ul><li><b>Vidurkis</b> = visų reikšmių suma / kiekis.</li><li><b>Mažiausia ir didžiausia</b> reikšmė parodo, kokiose ribose yra duomenys.</li><li>Skirtumas tarp jų (<b>plotis</b>) rodo, kiek duomenys išsibarstę.</li></ul>
+<p>Temperatūros 12, 9, 14, 11, 9: vidurkis 11, mažiausia 9, didžiausia 14, plotis 5.</p>`);
+
+MODS.push({
+  id: 'g6f', part: 'g6', w: 15, short: 'Žaidimo kūrimas', title: 'Žaidimo kūrimas: kintamieji, atsitiktinumas, lygiai',
+  lead: 'Taškai ir gyvybės kintamaisiais, atsitiktiniai skaičiai, laikmatis, kopijos ir žaidimo lygiai – kaip iš idėjos sukurti žaidimą.',
+  sum: ['Kintamasis „taškai“ nustatomas į 0 žaidimo pradžioje ir didinamas pelnius tašką.', 'Atsitiktinis skaičius daro žaidimą nenuspėjamą.', 'Laikmatis skaičiuoja sekundes nuo paleidimo.', 'Kopijos (klonai) leidžia sukurti daug vienodų objektų.'],
+  theory: `
+<h3>Kintamieji žaidime</h3>
+<p>Kintamasis – pavadinta „dėžutė“ reikšmei laikyti. Žaidime dažniausiai reikia: <b>taškai</b>, <b>gyvybės</b>, <b>lygis</b>, <b>greitis</b>.</p>
+${C(`kai paspaudžiama žalia vėliavėlė
+nustatyti taškai į 0
+nustatyti gyvybės į 3
+amžinai
+  jei liečia Obuolys
+    pakeisti taškai per 1
+  jei liečia Akmuo
+    pakeisti gyvybės per -1
+  jei gyvybės = 0
+    sakyti Žaidimas baigtas!
+    stabdyti viską`)}
+<p>Svarbu: kintamąjį <b>nustatyti pradinę reikšmę</b> žaidimo pradžioje – kitaip taškai liktų iš praėjusio karto.</p>
+
+<h3>Atsitiktiniai skaičiai</h3>
+<p>Blokas <b>atsitiktinis skaičius nuo 1 iki 10</b> kiekvieną kartą grąžina kitą skaičių. Jis naudojamas, kad žaidimas būtų nenuspėjamas:</p>
+<ul><li>obuolys pasirodo atsitiktinėje vietoje: <i>eiti į x: (atsitiktinis nuo −220 iki 220) y: 170</i>;</li><li>kauliukas: <i>sakyti (atsitiktinis nuo 1 iki 6)</i>;</li><li>priešas pasirenka kryptį atsitiktinai.</li></ul>
+
+<h3>Laikmatis</h3>
+<p>Blokas <b>laikmatis</b> rodo, kiek sekundžių praėjo nuo paleidimo arba nuo <b>atstatyti laikmatį</b>. Pavyzdys: „jei laikmatis &gt; 60 → sakyti Laikas baigėsi!“. Taip sukuriamas žaidimas „surink kuo daugiau per minutę“.</p>
+
+<h3>Kopijos (klonai)</h3>
+<p>Kai reikia daug vienodų objektų (krentančių snaigių, priešų), nebūtina kurti daug veikėjų. Vienas veikėjas gali kurti savo <b>kopijas</b>:</p>
+${C(`kai paspaudžiama žalia vėliavėlė
+slėpti
+kartoti 10
+  sukurti kopiją: mane
+  laukti 1 sek.
+
+kai pradedu kaip kopija
+eiti į x: (atsitiktinis nuo -200 iki 200) y: 180
+rodyti
+kartoti, kol y < -170
+  pakeisti y per -4
+naikinti šią kopiją`)}
+
+<h3>Lygiai ir sunkumas</h3>
+<p>Žaidimas įdomesnis, kai sunkėja: pasiekus 10 taškų, <i>pakeisti lygis per 1</i>, <i>pakeisti greitis per 2</i>, pakeisti foną. Greitis naudojamas judėjimo bloke: <i>pakeisti y per (0 − greitis)</i>.</p>
+
+<h3>Testavimas</h3>
+<p>Išbandyk ne tik „gerą“ kelią, bet ir keistus atvejus: kas bus, jei žaidėjas nieko nedarys? Jei paspaus kelis klavišus kartu? Jei veikėjas nueis už scenos krašto? Rastas klaidas taisyk po vieną ir vėl išbandyk.</p>`,
+  qs: [
+    { t: 'mc', q: 'Kodėl žaidimo pradžioje reikia bloko „nustatyti taškai į 0“?', a: ['Kad žaidimas veiktų greičiau', 'Kad taškai neliktų iš ankstesnio žaidimo', 'Kad pasikeistų fonas', 'Nereikia'], c: 1, e: 'Kintamasis išsaugo reikšmę, kol jos nepakeiti.' },
+    { t: 'in', q: 'Kokią reikšmę turės kintamasis gyvybės?', blocks: `kai paspaudžiama žalia vėliavėlė\nnustatyti gyvybės į 3\nkartoti 2\n  pakeisti gyvybės per -1\npakeisti gyvybės per 5`, ans: ['6'], e: '3 − 1 − 1 + 5 = 6.' },
+    { t: 'mc', q: 'Kurį bloką naudosi, kad obuolys pasirodytų vis kitoje vietoje?', a: ['eiti į x: 0 y: 0', 'atsitiktinis skaičius', 'laikmatis', 'kitas kostiumas'], c: 1, e: 'Atsitiktinis skaičius kiekvieną kartą duoda kitą reikšmę.' },
+    { t: 'mc', q: 'Kokia gali būti bloko „atsitiktinis skaičius nuo 1 iki 6“ reikšmė?', a: ['Tik 1 arba 6', 'Bet kuris sveikasis skaičius nuo 1 iki 6', '0', '7'], c: 1, e: 'Kaip žaidimo kauliukas.' },
+    { t: 'mc', q: 'Kam naudojamos veikėjo kopijos (klonai)?', a: ['Kad būtų daug vienodų objektų, valdomų ta pačia programa', 'Kad veikėjas taptų didesnis', 'Kad išsaugotų projektą', 'Kad pakeistų garsą'], c: 0, e: 'Pvz., daug krentančių snaigių iš vieno veikėjo.' },
+    { t: 'in', q: 'Kiek kopijų sukurs veikėjas?', blocks: `kai paspaudžiama žalia vėliavėlė\nkartoti 3\n  kartoti 4\n    sukurti kopiją: mane`, ans: ['12'], e: '3 · 4 = 12.' },
+    { t: 'mc', q: 'Kas įvyks, jei bloke „amžinai“ tikrinama sąlyga „jei gyvybės = 0 → stabdyti viską“, o gyvybių niekada nesumažėja?', a: ['Žaidimas iškart sustos', 'Žaidimas niekada nesustos dėl šios sąlygos', 'Atsiras klaida', 'Pasikeis fonas'], c: 1, e: 'Sąlyga tikrinama, bet niekada netampa teisinga.' },
+    { t: 'ord', q: 'Surikiuok, kaip turėtų vykti žaidimo testavimas.', items: ['Paleisti ir žaisti įprastai', 'Išbandyti keistus atvejus (nieko nedaryti, išeiti už krašto)', 'Užrašyti rastas klaidas', 'Pataisyti vieną klaidą', 'Paleisti dar kartą ir patikrinti'], e: 'Klaidas taisyk po vieną ir kaskart patikrink.' }
+  ]
+});
+
+MODS.push({
+  id: 'g6g', part: 'g6', w: 15, short: 'Internetas', title: 'Kaip veikia internetas ir naršyklė',
+  lead: 'Kas yra internetas, serveris ir naršyklė, iš ko sudarytas tinklalapio adresas, kas yra slapukai ir kaip saugiai naršyti.',
+  sum: ['Internetas – pasaulinis kompiuterių tinklų tinklas.', 'Tinklalapiai saugomi serveriuose, o naršyklė juos parsiunčia ir parodo.', 'Adresas sudarytas iš protokolo, domeno ir kelio.', 'https ir spynelė reiškia šifruotą ryšį, bet ne tai, kad svetainė patikima.'],
+  theory: `
+<h3>Kas yra internetas</h3>
+<p><b>Internetas</b> – milijonai tarpusavyje sujungtų kompiuterių tinklų visame pasaulyje. Duomenys keliauja laidais (taip pat povandeniniais kabeliais tarp žemynų), šviesolaidžiais ir radijo bangomis (Wi-Fi, mobilusis ryšys).</p>
+<p><b>Internetas ir saitynas – ne tas pats.</b> Saitynas (WWW) – tai tinklalapiai, sujungti nuorodomis. Internetu veikia ir el. paštas, vaizdo skambučiai, žaidimai, muzikos srautai.</p>
+
+<h3>Serveris ir naršyklė</h3>
+<ol><li>Naršyklėje (Chrome, Firefox, Edge, Safari) įvedi adresą.</li><li>Naršyklė išsiunčia užklausą <b>serveriui</b> – galingam kompiuteriui, kuriame laikomas tinklalapis.</li><li>Serveris atsiunčia puslapio failus: tekstą, paveikslėlius, stilius.</li><li>Naršyklė juos sudėlioja ir parodo ekrane.</li></ol>
+<p>Viskas trunka dalį sekundės, nors serveris gali būti kitame žemyne.</p>
+
+<h3>Tinklalapio adresas</h3>
+<p><code>https://www.lrt.lt/naujienos/sportas</code></p>
+<table><thead><tr><th>Dalis</th><th>Pavadinimas</th><th>Reikšmė</th></tr></thead><tbody>
+<tr><td>https://</td><td>protokolas</td><td>kaip perduodami duomenys (s – šifruotai)</td></tr>
+<tr><td>www.lrt.lt</td><td>domenas</td><td>svetainės vardas</td></tr>
+<tr><td>.lt</td><td>aukščiausio lygio domenas</td><td>šalis ar rūšis (.lt, .de, .com, .org)</td></tr>
+<tr><td>/naujienos/sportas</td><td>kelias</td><td>konkretus puslapis svetainėje</td></tr></tbody></table>
+<p>Sukčiai kuria panašius adresus: <code>swedbank-lt.com</code>, <code>lrt.lt.naujienos.info</code>. Svarbu, kokia domeno dalis yra <b>prieš</b> pirmą pasvirąjį brūkšnį ir prieš paskutinį tašką.</p>
+
+<h3>Naršyklės įrankiai</h3>
+<ul><li><b>Kortelės</b> – keli puslapiai viename lange.</li><li><b>Žymės (adresynas)</b> – išsaugoti dažnai lankomus puslapius.</li><li><b>Istorija</b> – kur lankeisi (Ctrl + H).</li><li><b>Privatusis langas</b> – neįsimena istorijos tavo kompiuteryje, bet nepaslepia tavęs nuo svetainių ar mokyklos tinklo.</li><li><b>Atnaujinti</b> (F5) – iš naujo įkelti puslapį.</li></ul>
+
+<h3>Slapukai</h3>
+<p><b>Slapukas</b> – mažas failas, kurį svetainė įrašo tavo naršyklėje: kad prisimintų, jog esi prisijungęs, kokia kalba ar kas yra krepšelyje. Reklaminiai slapukai seka, kokias svetaines lankai, kad rodytų reklamas. Svetainės privalo paklausti sutikimo – rinkis „Atmesti nebūtinus“.</p>
+
+<h3>Spynelė ir https</h3>
+<p>Spynelė prie adreso reiškia, kad ryšys <b>šifruotas</b> – kiti tinkle negali perskaityti, ką siunti. Bet sukčių svetainė irgi gali turėti spynelę! Todėl visada tikrink ir patį adresą.</p>`,
+  qs: [
+    { t: 'mc', q: 'Kas yra serveris?', a: ['Naršyklės mygtukas', 'Kompiuteris, kuriame laikomi tinklalapiai ar kiti duomenys ir kuris juos siunčia kitiems', 'Klaviatūros dalis', 'Antivirusinė programa'], c: 1, e: 'Naršyklė prašo – serveris atsiunčia.' },
+    { t: 'match', q: 'Priskirk adreso https://www.lrt.lt/naujienos dalį jos pavadinimui.', pairs: [['https://', 'protokolas'], ['www.lrt.lt', 'domenas'], ['.lt', 'aukščiausio lygio domenas'], ['/naujienos', 'kelias']], e: 'Adresą sudaro protokolas, domenas ir kelias.' },
+    { t: 'mc', q: 'Kurio adreso svetainė iš tikrųjų priklauso lrt.lt?', a: ['https://lrt.lt.naujienos.info', 'https://www.lrt.lt/sportas', 'https://lrt-lt.com', 'https://lrt.lt-naujienos.net'], c: 1, e: 'Domenas yra ta dalis, kuri baigiasi prieš pirmą pasvirąjį brūkšnį: tik antrame variante tai lrt.lt.' },
+    { t: 'mc', q: 'Ką reiškia spynelė prie adreso?', a: ['Kad svetainė tikrai patikima', 'Kad ryšys su svetaine šifruotas', 'Kad svetainė mokama', 'Kad svetainė lietuviška'], c: 1, e: 'Šifruotas ryšys – ne patikimumo garantija.' },
+    { t: 'mc', q: 'Kas yra slapukas?', a: ['Virusas', 'Mažas failas, kurį svetainė įrašo naršyklėje, kad prisimintų informaciją', 'Slaptažodis', 'Naršyklės langas'], c: 1, e: 'Slapukai gali būti būtini (prisijungimas) arba reklaminiai.' },
+    { t: 'mc', q: 'Ar privatusis naršyklės langas paslepia tave nuo svetainių?', a: ['Taip, visiškai', 'Ne – jis tik neįsimena istorijos tavo kompiuteryje', 'Taip, jei įjungtas garsas', 'Tik savaitgaliais'], c: 1, e: 'Svetainės ir tinklo administratorius vis tiek mato tavo veiklą.' },
+    { t: 'ord', q: 'Surikiuok, kas vyksta įvedus adresą naršyklėje.', items: ['Įvedamas adresas', 'Naršyklė siunčia užklausą serveriui', 'Serveris atsiunčia puslapio failus', 'Naršyklė parodo puslapį'], e: 'Užklausa ir atsakymas.' },
+    { t: 'mc', q: 'Kuo skiriasi internetas ir saitynas (WWW)?', a: ['Niekuo', 'Internetas – tinklų tinklas, o saitynas – tik tinklalapiai, sujungti nuorodomis', 'Saitynas didesnis', 'Internetas – tik el. paštas'], c: 1, e: 'Internetu veikia ir el. paštas, skambučiai, žaidimai.' }
+  ]
+});
+
+// ===== 7 klasė: išplėsta teorija ir naujos temos =====
+thAdd('g7a', `
+<h3>Langeliai, eilutės, stulpeliai</h3>
+<p>Skaičiuoklės lapas – didelė lentelė. Stulpeliai žymimi raidėmis (A, B, C…), eilutės – skaičiais (1, 2, 3…). Langelio <b>adresas</b> – stulpelio raidė ir eilutės numeris: <code>B3</code>. Kelių langelių <b>sritis</b> užrašoma dvitaškiu: <code>A1:A10</code> – langeliai nuo A1 iki A10, <code>A1:C2</code> – stačiakampis iš 6 langelių.</p>
+
+<h3>Formulės</h3>
+<p>Formulė visada prasideda ženklu <code>=</code>. Joje gali būti skaičiai, langelių adresai, veiksmai ir funkcijos.</p>
+<table><thead><tr><th>Ženklas</th><th>Veiksmas</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td>+ −</td><td>sudėtis, atimtis</td><td><code>=A1+B1</code></td></tr><tr><td>* /</td><td>daugyba, dalyba</td><td><code>=B2*C2</code></td></tr><tr><td>^</td><td>kėlimas laipsniu</td><td><code>=A1^2</code></td></tr><tr><td>( )</td><td>veiksmų tvarka</td><td><code>=(A1+A2)/2</code></td></tr></tbody></table>
+<p>Pakeitus langelio reikšmę, visos nuo jo priklausančios formulės persiskaičiuoja automatiškai – tai didžiausias skaičiuoklės privalumas.</p>
+
+<h3>Dažniausios funkcijos</h3>
+<table><thead><tr><th>Funkcija</th><th>Ką grąžina</th></tr></thead><tbody>
+<tr><td><code>=SUM(A1:A10)</code></td><td>sumą</td></tr><tr><td><code>=AVERAGE(A1:A10)</code></td><td>vidurkį</td></tr><tr><td><code>=MIN(...)</code>, <code>=MAX(...)</code></td><td>mažiausią, didžiausią</td></tr><tr><td><code>=COUNT(...)</code></td><td>kiek langelių su skaičiais</td></tr><tr><td><code>=COUNTIF(A1:A10;"&gt;5")</code></td><td>kiek langelių tenkina sąlygą</td></tr><tr><td><code>=ROUND(A1;2)</code></td><td>suapvalina iki 2 skaitmenų po kablelio</td></tr></tbody></table>
+<p>Lietuviškuose nustatymuose argumentai skiriami kabliataškiu <code>;</code>, angliškuose – kableliu.</p>
+
+<h3>Santykinės ir absoliučios nuorodos</h3>
+<p>Kopijuojant formulę žemyn, adresai pasislenka: <code>=A2*B2</code> → <code>=A3*B3</code>. Tai <b>santykinė</b> nuoroda. Jei formulėje reikia vis to paties langelio (pvz., PVM tarifo B1), rašomas <b>$</b>: <code>=A2*$B$1</code>. Tai <b>absoliuti</b> nuoroda – ji nekinta.</p>
+<p>Išspręstas pavyzdys: B1 – kursas 1,08 (USD už 1 €). A3:A10 – sumos eurais. B3 formulė <code>=A3*$B$1</code>, nukopijuota iki B10, kiekvieną sumą paverčia doleriais. Be $ ženklo antroje eilutėje formulė būtų <code>=A4*B2</code> – klaidinga.</p>
+
+<h3>Klaidos langeliuose</h3>
+<table><thead><tr><th>Klaida</th><th>Priežastis</th></tr></thead><tbody>
+<tr><td>#DIV/0!</td><td>dalyba iš nulio arba tuščio langelio</td></tr><tr><td>#NAME?</td><td>neteisingai parašytas funkcijos pavadinimas</td></tr><tr><td>#VALUE!</td><td>skaičiuojama su tekstu</td></tr><tr><td>#REF!</td><td>nuoroda į ištrintą langelį</td></tr><tr><td>######</td><td>skaičius netelpa – praplatink stulpelį</td></tr></tbody></table>`);
+
+thAdd('g7b', `
+<h3>Kintamieji ir priskyrimas</h3>
+<p>Blokas <b>nustatyti x į 5</b> įrašo reikšmę, o <b>pakeisti x per 2</b> prideda prie esamos. Kintamąjį galima naudoti skaičiavimuose: <i>nustatyti plotas į (ilgis * plotis)</i>. Kintamojo vardas turi būti prasmingas: <i>taškai</i>, <i>greitis</i>, o ne <i>a</i>, <i>b</i>.</p>
+
+<h3>Ciklas su sąlyga</h3>
+<p>„kartoti, kol …“ kartoja tol, kol sąlyga <b>netampa teisinga</b>. Kartojimų skaičius iš anksto nežinomas.</p>
+${C(`nustatyti skaičius į 1
+kartoti, kol skaičius > 100
+  nustatyti skaičius į (skaičius * 2)
+sakyti skaičius`)}
+<p>Seka: 1, 2, 4, 8, 16, 32, 64, 128 – kai skaičius tampa 128 (&gt; 100), ciklas baigiasi. Veikėjas pasako 128.</p>
+
+<h3>Ciklo sekimas lentele</h3>
+<p>Kai nežinai, ką padarys programa, susidaryk lentelę ir vykdyk ją „rankomis“:</p>
+${C(`nustatyti s į 0
+nustatyti i į 1
+kartoti 4
+  pakeisti s per i
+  pakeisti i per 2`)}
+<table><thead><tr><th>Kartas</th><th>i prieš</th><th>s po</th><th>i po</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>3</td></tr><tr><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><td>3</td><td>5</td><td>9</td><td>7</td></tr><tr><td>4</td><td>7</td><td>16</td><td>9</td></tr></tbody></table>
+<p>Atsakymas: s = 16 (tai keturių pirmųjų nelyginių skaičių suma).</p>
+
+<h3>Derinimo būdai</h3>
+<ul><li><b>Žingsnis po žingsnio:</b> pridėk „laukti 1 sek.“ ir stebėk, kas vyksta.</li><li><b>Rodyk kintamuosius</b> scenoje (varnelė prie kintamojo) – matysi, kaip jie keičiasi.</li><li><b>Veikėjas pasako reikšmę</b>: „sakyti (x)“ tarpinėse vietose.</li><li><b>Atjunk dalį programos</b> ir tikrink po vieną scenarijų.</li><li><b>Paaiškink kitam</b> – dažnai klaida pastebima beaiškinant.</li></ul>`);
+
+thAdd('g7c', `
+<h3>Pozicinės skaičiavimo sistemos</h3>
+<p>Skaitmens reikšmė priklauso nuo jo vietos. Dešimtainėje sistemoje 352 = 3 · 100 + 5 · 10 + 2 · 1. Dvejetainėje vietos reiškia 1, 2, 4, 8, 16…, šešioliktainėje – 1, 16, 256…</p>
+<table><thead><tr><th>Sistema</th><th>Pagrindas</th><th>Skaitmenys</th><th>Kur naudojama</th></tr></thead><tbody>
+<tr><td>Dvejetainė</td><td>2</td><td>0, 1</td><td>kompiuterio viduje</td></tr>
+<tr><td>Dešimtainė</td><td>10</td><td>0–9</td><td>kasdienybėje</td></tr>
+<tr><td>Šešioliktainė</td><td>16</td><td>0–9, A–F</td><td>spalvų kodai, adresai</td></tr></tbody></table>
+
+<h3>Šešioliktainė sistema</h3>
+<p>Raidės reiškia: A = 10, B = 11, C = 12, D = 13, E = 14, F = 15. Pavyzdys: <code>2F</code> = 2 · 16 + 15 = 47. Vienas šešioliktainis skaitmuo atitinka lygiai 4 dvejetainius: F = 1111, 2 = 0010, todėl 2F = 0010 1111.</p>
+<p>Tinklalapių spalvos rašomos šešioliktainiu kodu <code>#RRGGBB</code>: <code>#FF0000</code> – raudona (raudona 255, žalia 0, mėlyna 0), <code>#FFFFFF</code> – balta, <code>#000000</code> – juoda.</p>
+
+<h3>Išspręstas pavyzdys: 45 → dvejetainė</h3>
+<table><thead><tr><th>Dalyba</th><th>Dalmuo</th><th>Liekana</th></tr></thead><tbody>
+<tr><td>45 : 2</td><td>22</td><td>1</td></tr><tr><td>22 : 2</td><td>11</td><td>0</td></tr><tr><td>11 : 2</td><td>5</td><td>1</td></tr><tr><td>5 : 2</td><td>2</td><td>1</td></tr><tr><td>2 : 2</td><td>1</td><td>0</td></tr><tr><td>1 : 2</td><td>0</td><td>1</td></tr></tbody></table>
+<p>Liekanas skaitome iš apačios: <b>101101</b>. Patikrinimas: 32 + 8 + 4 + 1 = 45.</p>`);
+
+thAdd('g7d', `
+<h3>Kaip pasirinkti spausdintuvą</h3>
+<table><thead><tr><th></th><th>Rašalinis</th><th>Lazerinis</th></tr></thead><tbody>
+<tr><td>Kaip spausdina</td><td>purškia rašalo lašelius</td><td>toneris prikepinamas karščiu</td></tr>
+<tr><td>Tinka</td><td>nuotraukoms, nedideliam kiekiui</td><td>dideliam tekstų kiekiui</td></tr>
+<tr><td>Lapo kaina</td><td>didesnė</td><td>mažesnė</td></tr>
+<tr><td>Greitis</td><td>lėtesnis</td><td>greitesnis</td></tr></tbody></table>
+<p><b>3D spausdintuvas</b> sluoksnis po sluoksnio išlydo plastiką ir sukuria trimatį daiktą pagal kompiuterinį modelį.</p>
+
+<h3>Kenkėjiškos programos</h3>
+<table><thead><tr><th>Rūšis</th><th>Ką daro</th></tr></thead><tbody>
+<tr><td>Virusas</td><td>prisikabina prie failų ir plinta juos atidarius</td></tr>
+<tr><td>Kirminas</td><td>pats plinta tinklu į kitus kompiuterius</td></tr>
+<tr><td>Trojos arklys</td><td>apsimeta naudinga programa</td></tr>
+<tr><td>Šnipinėjimo programa</td><td>slapta renka informaciją (slaptažodžius, paspaudimus)</td></tr>
+<tr><td>Išpirkos programa</td><td>užšifruoja failus ir reikalauja pinigų</td></tr></tbody></table>
+<p><b>Apsauga:</b> atnaujinta operacinė sistema ir programos, antivirusinė programa, programos tik iš oficialių šaltinių, atsarginės kopijos, atsargumas su priedais ir nuorodomis.</p>
+
+<h3>Elektroninės paslaugos</h3>
+<ul><li><b>E. dienynas</b> – pažymiai, namų darbai, žinutės mokytojams.</li><li><b>E. sveikata</b> – receptai, siuntimai, vizitai pas gydytoją.</li><li><b>E. bankininkystė</b> – mokėjimai, sąskaitos.</li><li><b>Elektroniniai valdžios vartai</b> – valstybės paslaugos vienoje vietoje.</li></ul>
+<p>Prisijungimas prie šių paslaugų – per banką, mobilųjį parašą ar asmens tapatybės kortelę. Niekam neduok prisijungimo duomenų ir neprisijunginėk per nuorodas iš laiškų.</p>`);
+
+thAdd('g7e', `
+<h3>Antraštės ir poraštės praktikoje</h3>
+<p>Titulinio lapo numerio paprastai nerašoma: puslapinės antraštės ir poraštės nustatymuose pažymėk „Kitoks pirmas puslapis“. Turinį dėk antrame puslapyje, o skyrius pradėk naujame puslapyje su puslapio lūžiu.</p>
+
+<h3>Peržiūra ir spausdinimas į PDF</h3>
+<p>Prieš siųsdamas darbą, peržiūrėk jį spausdinimo peržiūroje: ar nėra tuščių puslapių, ar antraštė neliko vieno puslapio apačioje, o tekstas – kito viršuje. Mokytojui patogu siųsti <b>PDF</b>: jis visur atrodo vienodai, o šriftai ir paveikslai nepasislenka.</p>`);
+
+MODS.push({
+  id: 'g7f', part: 'g7', w: 15, short: 'Fizinis programavimas', title: 'Fizinis programavimas: mikrovaldiklis ir jutikliai',
+  lead: 'Kaip programa valdo tikrus įrenginius: mikrovaldiklis (pvz., micro:bit), jutikliai, šviesos diodai, mygtukai ir paprasti projektai.',
+  sum: ['Mikrovaldiklis – mažas kompiuteris, valdantis įrenginius.', 'Jutikliai matuoja aplinką: temperatūrą, šviesą, judesį.', 'Programa nuolat skaito jutiklius ir pagal sąlygas valdo išvestį.', 'Programa parašoma kompiuteryje ir įkeliama į mikrovaldiklį.'],
+  theory: `
+<h3>Kas yra mikrovaldiklis</h3>
+<p><b>Mikrovaldiklis</b> – mažas kompiuteris vienoje plokštelėje: procesorius, atmintis ir jungtys įrenginiams. Mikrovaldiklių yra skalbimo mašinose, mikrobangų krosnelėse, žaislų robotuose, išmaniuosiuose laikrodžiuose.</p>
+<p>Mokyklose dažnai naudojamas <b>micro:bit</b>: 5 × 5 šviesos diodų ekranėlis, du mygtukai (A ir B), temperatūros, šviesos ir judesio jutikliai, kompasas, radijo ryšys ir kontaktai papildomiems įrenginiams.</p>
+
+<h3>Įvestis ir išvestis</h3>
+<table><thead><tr><th>Įvestis (jutikliai)</th><th>Išvestis (vykdikliai)</th></tr></thead><tbody>
+<tr><td>mygtukas</td><td>šviesos diodas (LED)</td></tr><tr><td>temperatūros jutiklis</td><td>garsiakalbis</td></tr><tr><td>šviesos jutiklis</td><td>variklis</td></tr><tr><td>judesio (akselerometras)</td><td>ekranėlis</td></tr><tr><td>atstumo jutiklis</td><td>servovariklis (pasukama rankenėlė)</td></tr></tbody></table>
+
+<h3>Kaip veikia programa</h3>
+<p>Programa dažniausiai turi dvi dalis: <b>paleidus</b> (vykdoma vieną kartą) ir <b>amžinai</b> (kartojama be pabaigos – nuolat tikrinami jutikliai).</p>
+${C(`paleidus
+  rodyti piktogramą ♥
+
+amžinai
+  jei temperatūra > 25
+    rodyti tekstą "KARSTA"
+  kitu atveju
+    rodyti skaičių (temperatūra)
+
+kai paspaudžiamas mygtukas A
+  groti melodiją`)}
+
+<h3>Programos įkėlimas</h3>
+<ol><li>Programa parašoma naršyklėje (MakeCode redaktoriuje) blokais arba tekstu.</li><li>Išbandoma <b>simuliatoriuje</b> ekrane.</li><li>Atsisiunčiamas failas ir nukopijuojamas į per USB prijungtą įrenginį.</li><li>Įrenginys pradeda vykdyti programą – jį galima atjungti ir maitinti baterijomis.</li></ol>
+
+<h3>Projektų idėjos</h3>
+<ul><li><b>Žingsniamatis:</b> kai įrenginys sujudinamas – skaitiklis +1, ekrane rodomas skaičius.</li><li><b>Augalo sargas:</b> jei dirvožemio drėgmė maža – rodyti liūdną veidelį.</li><li><b>Naktinė lemputė:</b> jei šviesos lygis mažas – įjungti diodus.</li><li><b>Kauliukas:</b> pakračius rodyti atsitiktinį skaičių nuo 1 iki 6.</li><li><b>Radijo žinutės:</b> du įrenginiai siunčia vienas kitam skaičius.</li></ul>
+
+<h3>Išmanieji įrenginiai aplink mus</h3>
+<p>Tas pats principas – jutiklis → programa → veiksmas – veikia išmaniuosiuose namuose (termostatas įjungia šildymą), automobiliuose (parkavimo jutikliai pypsi), gatvėse (šviesoforai pagal eismą). Tai vadinama <b>daiktų internetu</b>, kai įrenginiai dar ir keičiasi duomenimis per internetą.</p>`,
+  qs: [
+    { t: 'mc', q: 'Kas yra mikrovaldiklis?', a: ['Pelės dalis', 'Mažas kompiuteris vienoje plokštelėje, valdantis įrenginius', 'Monitorius', 'Programa'], c: 1, e: 'Jų yra buitinėje technikoje, žaisluose, automobiliuose.' },
+    { t: 'match', q: 'Priskirk įrenginį jo rūšiai.', pairs: [['Temperatūros jutiklis', 'įvestis'], ['Šviesos diodas', 'išvestis'], ['Mygtukas', 'įvestis'], ['Variklis', 'išvestis']], e: 'Jutikliai gauna duomenis, vykdikliai atlieka veiksmą.' },
+    { t: 'mc', q: 'Kodėl jutiklių tikrinimas dedamas į bloką „amžinai“?', a: ['Kad programa veiktų vieną kartą', 'Kad jutikliai būtų tikrinami nuolat ir įrenginys reaguotų bet kuriuo metu', 'Kad būtų tyliau', 'Kad būtų taupoma baterija'], c: 1, e: 'Aplinka nuolat keičiasi, todėl ją reikia nuolat matuoti.' },
+    { t: 'in', q: 'Temperatūra 22 °C. Ką parodys ekranėlis?', ctx: C(`amžinai\n  jei temperatūra > 25\n    rodyti tekstą "KARSTA"\n  kitu atveju\n    rodyti skaičių (temperatūra)`), ans: ['22'], e: '22 > 25 – netiesa, todėl rodomas skaičius.' },
+    { t: 'ord', q: 'Surikiuok programos įkėlimo į mikrovaldiklį žingsnius.', items: ['Parašyti programą redaktoriuje', 'Išbandyti simuliatoriuje', 'Atsisiųsti failą', 'Nukopijuoti į per USB prijungtą įrenginį', 'Įrenginys vykdo programą'], e: 'Pirmiausia simuliatorius, tik paskui tikras įrenginys.' },
+    { t: 'mc', q: 'Kuris jutiklis tinka žingsniamačiui?', a: ['Šviesos', 'Judesio (akselerometras)', 'Temperatūros', 'Kompasas'], c: 1, e: 'Akselerometras pajunta sujudinimą.' },
+    { t: 'mc', q: 'Kas yra daiktų internetas?', a: ['Interneto parduotuvė', 'Įrenginiai su jutikliais, kurie keičiasi duomenimis per internetą', 'Žaidimas', 'Socialinis tinklas'], c: 1, e: 'Pvz., išmanusis termostatas, valdomas telefonu.' },
+    { t: 'in', q: 'Žingsniamatyje kintamasis žingsniai pradžioje 0, o kiekvieną kartą sujudinus didinamas 1. Įrenginys sujudintas 7 kartus, tada paspaustas mygtukas A, kuris nustato žingsnius į 0, ir dar 3 kartus sujudintas. Kiek rodo ekranėlis?', ans: ['3'], e: 'Mygtukas A nunulina skaitiklį; po to – 3.' }
+  ]
+});
+
+MODS.push({
+  id: 'g7g', part: 'g7', w: 15, short: 'Garsas ir vaizdo įrašai', title: 'Garsas ir vaizdo įrašai: skaitmeninimas ir montavimas',
+  lead: 'Kaip garsas ir vaizdas paverčiami skaičiais, kas yra diskretizavimo dažnis ir kadrų dažnis, kaip montuojamas trumpas filmukas.',
+  sum: ['Garsas skaitmeninamas matuojant bangą daug kartų per sekundę.', 'Kuo didesnis diskretizavimo dažnis ir bitų gylis, tuo geresnė kokybė ir didesnis failas.', 'Vaizdo įrašas – greitai keičiami kadrai, paprastai 25–60 per sekundę.', 'Montuojant karpomi klipai, dedami perėjimai, titrai ir garsas.'],
+  theory: `
+<h3>Kaip garsas tampa skaičiais</h3>
+<p>Garsas – oro virpesiai, banga. Mikrofonas ją paverčia elektros signalu, o kompiuteris <b>daug kartų per sekundę</b> išmatuoja signalo aukštį ir užrašo skaičių. Tai vadinama <b>diskretizavimu</b>.</p>
+<ul><li><b>Diskretizavimo dažnis</b> – kiek kartų per sekundę matuojama. CD kokybė – 44 100 kartų (44,1 kHz).</li><li><b>Bitų gylis</b> – kiek bitų skiriama vienam matavimui. 16 bitų – 65 536 galimi lygiai.</li><li><b>Kanalai</b> – mono (1) arba stereo (2).</li></ul>
+
+<h3>Kiek vietos užima garsas</h3>
+<p>Dydis = dažnis · bitų gylis · kanalai · trukmė (bitais). Minutė CD kokybės stereo garso: 44 100 · 16 · 2 · 60 = 84 672 000 bitų ≈ 10,6 MB. Todėl muzika glaudinama į <b>MP3</b> ar <b>AAC</b> – su nuostoliais, pašalinant tai, ko žmogaus ausis beveik negirdi. Toks failas būna apie 10 kartų mažesnis.</p>
+
+<h3>Vaizdo įrašas</h3>
+<p>Vaizdo įrašas – greitai keičiami paveikslėliai (<b>kadrai</b>). Kino filmuose rodoma 24 kadrai per sekundę, vaizdo įrašuose – 25–60. Akis jų neatskiria ir mato judesį.</p>
+<table><thead><tr><th>Raiška</th><th>Taškų</th><th>Pavadinimas</th></tr></thead><tbody>
+<tr><td>1280 × 720</td><td>~0,9 mln.</td><td>HD</td></tr><tr><td>1920 × 1080</td><td>~2,1 mln.</td><td>Full HD</td></tr><tr><td>3840 × 2160</td><td>~8,3 mln.</td><td>4K</td></tr></tbody></table>
+<p>Neglaudintas vaizdas būtų milžiniškas, todėl naudojami glaudinimo formatai (MP4): saugomi tik pokyčiai tarp kadrų.</p>
+
+<h3>Filmuko kūrimas</h3>
+<ol><li><b>Scenarijus</b> – ką ir kokia tvarka parodysi.</li><li><b>Siužetinė lentelė</b> – kiekvieno kadro piešinys su paaiškinimu.</li><li><b>Filmavimas</b> – horizontaliai, stabiliai, gerame apšvietime, be triukšmo.</li><li><b>Montavimas</b> – klipai sudedami eilės tvarka, nukarpomi nereikalingi galai.</li><li><b>Perėjimai, titrai, muzika</b> – saikingai.</li><li><b>Eksportavimas</b> – pasirinkti formatą (MP4) ir raišką.</li></ol>
+
+<h3>Autorių teisės garsui ir vaizdui</h3>
+<p>Populiari daina iš radijo ar filmo ištrauka saugoma autorių teisių – jų negalima laisvai naudoti savo vaizdo įraše, ypač skelbiamame viešai. Naudok muziką su laisva licencija (pvz., Creative Commons) arba sukurk savo. Filmuodamas kitus žmones, gauk jų sutikimą.</p>`,
+  qs: [
+    { t: 'mc', q: 'Ką reiškia diskretizavimo dažnis 44,1 kHz?', a: ['Garsas groja 44 sekundes', 'Garso banga išmatuojama 44 100 kartų per sekundę', 'Failas užima 44 MB', 'Garsiakalbis turi 44 dalis'], c: 1, e: 'Kuo dažniau matuojama, tuo tiksliau atkuriamas garsas.' },
+    { t: 'in', q: 'Kiek bitų užima 1 sekundė garso: dažnis 8000 kartų per sekundę, 8 bitai, mono?', ans: ['64000', '64 000'], e: '8000 · 8 · 1 · 1 = 64 000 bitų.' },
+    { t: 'in', q: 'Kiek baitų užima tas pats garsas (8000 kartų per sekundę, 8 bitai, mono) per 10 sekundžių?', ans: ['80000', '80 000'], e: '64 000 bitų per sekundę = 8000 B; per 10 s – 80 000 B.' },
+    { t: 'mc', q: 'Kodėl MP3 failas daug mažesnis už neglaudintą garsą?', a: ['Jis trumpesnis', 'Pašalinama dalis informacijos, kurios ausis beveik negirdi (glaudinimas su nuostoliais)', 'Jame nėra garso', 'Jis įrašytas mono'], c: 1, e: 'Tai glaudinimas su nuostoliais.' },
+    { t: 'in', q: 'Kiek kadrų yra 3 sekundžių vaizdo įraše, kai rodoma 25 kadrai per sekundę?', ans: ['75'], e: '3 · 25 = 75.' },
+    { t: 'ord', q: 'Surikiuok filmuko kūrimo etapus.', items: ['Scenarijus', 'Siužetinė lentelė', 'Filmavimas', 'Montavimas', 'Eksportavimas'], e: 'Planavimas – filmavimas – montavimas – pateikimas.' },
+    { t: 'mc', q: 'Kuri raiška vadinama Full HD?', a: ['1280 × 720', '1920 × 1080', '3840 × 2160', '640 × 480'], c: 1, e: '1920 × 1080 – apie 2 mln. taškų.' },
+    { t: 'mc', q: 'Nori į mokyklos vaizdo įrašą įdėti populiarią dainą. Kaip elgtis teisingai?', a: ['Įdėti, nes ją visi žino', 'Naudoti muziką su laisva licencija arba gauti leidimą', 'Pakeisti dainos pavadinimą', 'Įdėti tik pusę dainos'], c: 1, e: 'Daina saugoma autorių teisių net ir naudojant trumpą ištrauką.' }
+  ]
+});
+
+// ===== 8 klasė: išplėsta teorija ir naujos temos =====
+thAdd('g8a', `
+<h3>Informacijos tikrinimo metodas</h3>
+<p>Prieš patikėdamas ar dalindamasis, atsakyk į klausimus:</p>
+<ol><li><b>Kas autorius?</b> Ar žinomas žmogus, įstaiga, redakcija? Ar yra kontaktai?</li><li><b>Kada paskelbta?</b> Ar informacija nepaseno?</li><li><b>Kodėl paskelbta?</b> Informuoti, parduoti, įtikinti, prajuokinti?</li><li><b>Ką sako kiti?</b> Ar tą patį rašo bent du nepriklausomi patikimi šaltiniai?</li><li><b>Ar yra įrodymų?</b> Nuorodos į tyrimus, oficialius duomenis?</li></ol>
+<p>Įspėjamieji ženklai: šaukiančios antraštės („ŠOKAS!“), daug emocijų ir mažai faktų, nėra autoriaus, prašoma „būtinai pasidalinti“.</p>
+
+<h3>Klaidinanti informacija</h3>
+<table><thead><tr><th>Rūšis</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td>Išgalvota naujiena</td><td>„Mokslininkai įrodė, kad šokoladas pakeičia pusryčius“</td></tr><tr><td>Ištraukta iš konteksto</td><td>sena nuotrauka pateikiama kaip šiandieninė</td></tr><tr><td>Manipuliacija skaičiais</td><td>diagrama, kurios ašis prasideda ne nuo nulio, todėl skirtumas atrodo didžiulis</td></tr><tr><td>Satyra</td><td>juokingas straipsnis, kurį kai kas palaiko tikru</td></tr><tr><td>Dirbtinio intelekto klastotė</td><td>sukurtas vaizdas ar balsas, kurio iš tikrųjų nebuvo</td></tr></tbody></table>
+
+<h3>Debesų paslaugos</h3>
+<p>Debesyje galima laikyti failus, juos pasiekti iš bet kurio įrenginio ir dalintis. Privalumai: failai nedingsta sugedus kompiuteriui, patogu dirbti kartu. Trūkumai: reikia interneto, failai saugomi svetimuose serveriuose, nemokama vieta ribota. Svarbiems failams naudok stiprų slaptažodį ir dviejų veiksnių patvirtinimą.</p>`);
+
+thAdd('g8b', `
+<h3>Sąrašų operacijos</h3>
+<table><thead><tr><th>Blokas</th><th>Ką daro</th></tr></thead><tbody>
+<tr><td>pridėti 5 į sąrašą</td><td>prideda elementą į galą</td></tr><tr><td>ištrinti 2 iš sąrašo</td><td>pašalina 2-ąjį elementą, kiti pasislenka</td></tr><tr><td>įterpti 7 į vietą 1</td><td>įterpia pradžioje</td></tr><tr><td>sąrašo elementas 3</td><td>grąžina 3-iąjį elementą</td></tr><tr><td>sąrašo ilgis</td><td>kiek elementų</td></tr><tr><td>sąrašas turi 5?</td><td>ar yra toks elementas</td></tr></tbody></table>
+<p>Scratch sąraše elementai numeruojami nuo <b>1</b>, o C++ ir Python masyvuose – nuo <b>0</b>.</p>
+
+<h3>Algoritmai su sąrašais</h3>
+<p>Beveik visi sąrašų uždaviniai – tai ėjimas per visus elementus su kintamuoju <i>i</i>:</p>
+${C(`nustatyti suma į 0
+nustatyti kiek į 0
+nustatyti i į 1
+kartoti (sąrašo ilgis)
+  jei (sąrašo elementas i) > 5
+    pakeisti suma per (sąrašo elementas i)
+    pakeisti kiek per 1
+  pakeisti i per 1`)}
+<p>Ši programa suskaičiuoja, kiek elementų didesni už 5, ir kokia jų suma. Pakeitus sąlygą, galima skaičiuoti lyginius, ieškoti didžiausio ar tikrinti, ar yra ieškomas elementas.</p>
+
+<h3>Loginės operacijos</h3>
+<table><thead><tr><th>A</th><th>B</th><th>A ir B</th><th>A arba B</th><th>ne A</th></tr></thead><tbody>
+<tr><td>taip</td><td>taip</td><td>taip</td><td>taip</td><td>ne</td></tr><tr><td>taip</td><td>ne</td><td>ne</td><td>taip</td><td>ne</td></tr><tr><td>ne</td><td>taip</td><td>ne</td><td>taip</td><td>taip</td></tr><tr><td>ne</td><td>ne</td><td>ne</td><td>ne</td><td>taip</td></tr></tbody></table>
+<p>Pavyzdys: į kiną įleidžiama, jei (amžius ≥ 13) <b>arba</b> (lydi tėvai). Nuolaida, jei (mokinys) <b>ir</b> (ne savaitgalis).</p>`);
+
+thAdd('g8c', `
+<h3>Simetrinis ir asimetrinis šifravimas</h3>
+<p><b>Simetriniame</b> šifravime tas pats raktas užšifruoja ir iššifruoja (kaip Cezario poslinkis). Problema – kaip saugiai perduoti raktą kitam žmogui?</p>
+<p><b>Asimetriniame</b> šifravime yra du raktai: <b>viešasis</b> (gali žinoti visi) ir <b>privatusis</b> (tik savininkas). Užšifruota viešuoju raktu žinutė iššifruojama tik privačiuoju. Palyginimas: atvira spyna, kurią gali užspausti bet kas, bet atrakinti gali tik turintis raktą.</p>
+
+<h3>Glaudinimas: kas su nuostoliais, kas be</h3>
+<table><thead><tr><th>Be nuostolių</th><th>Su nuostoliais</th></tr></thead><tbody>
+<tr><td>ZIP, PNG, FLAC</td><td>JPG, MP3, MP4</td></tr><tr><td>atkuriama tiksliai</td><td>dalis smulkmenų prarandama</td></tr><tr><td>tekstui, programoms, dokumentams</td><td>nuotraukoms, muzikai, vaizdo įrašams</td></tr></tbody></table>
+<p>Tekstinio failo negalima glaudinti su nuostoliais – pasikeistų raidės. O nuotraukoje akis nepastebės, kad šalia esančių taškų spalvos šiek tiek suvienodintos.</p>
+
+<h3>Duomenų lentelių sąryšiai</h3>
+<p>Kai duomenų daug, jie laikomi keliose susietose lentelėse. Pavyzdys – mokykla: lentelė <b>Klasės</b> (klasės kodas, auklėtoja) ir lentelė <b>Mokiniai</b> (vardas, klasės kodas). Mokinių lentelėje klasės kodas nurodo, kuriai klasei mokinys priklauso. Taip auklėtojos vardas užrašomas tik vieną kartą: pasikeitus auklėtojai, jį reikia pataisyti vienoje vietoje.</p>
+<table><thead><tr><th>Sąryšis</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td>vienas su vienu</td><td>žmogus – pasas</td></tr><tr><td>vienas su daugeliu</td><td>klasė – mokiniai</td></tr><tr><td>daugelis su daugeliu</td><td>mokiniai – būreliai</td></tr></tbody></table>`);
+
+thAdd('g8d', `
+<h3>Bendravimo taisyklės grupėje</h3>
+<ul><li>Pokalbio grupėje rašyk tai, kas aktualu visiems; asmeninius dalykus – asmeninėje žinutėje.</li><li>Neskelbk kitų nuotraukų ir žinučių be sutikimo.</li><li>Nerašyk didžiosiomis raidėmis – tai suprantama kaip šaukimas.</li><li>Nesiųsk žinučių vėlai vakare, jei tai neskubu.</li><li>Prieš išsiųsdamas perskaityk: ar žinutė nebus suprasta kaip įžeidimas?</li></ul>
+
+<h3>Ekrano laikas ir priklausomybė</h3>
+<p>Programėlės ir žaidimai specialiai kuriami taip, kad norėtųsi naudotis ilgiau: begalinis srautas, pranešimai, apdovanojimai už kasdienį prisijungimą. Ženklai, kad laiko ekrane per daug: trūksta miego, sunku susikaupti, nervina, kai negali pasitikrinti telefono. Padeda: išjungti nebūtinus pranešimus, telefono naudojimo ataskaita, laikas be ekranų (valgant, prieš miegą).</p>`);
+
+thAdd('g8e', `
+<h3>Išspręstas pavyzdys: klasės apklausos analizė</h3>
+<p>Stulpeliai: A – vardas, B – klasė (8a/8b), C – minutės prie ekrano per dieną.</p>
+<table><thead><tr><th>Klausimas</th><th>Formulė</th></tr></thead><tbody>
+<tr><td>Kiek mokinių iš 8a?</td><td><code>=COUNTIF(B2:B51;"8a")</code></td></tr><tr><td>8a vidurkis</td><td><code>=AVERAGEIF(B2:B51;"8a";C2:C51)</code></td></tr><tr><td>Kiek daugiau nei 3 val.?</td><td><code>=COUNTIF(C2:C51;"&gt;180")</code></td></tr><tr><td>Ar mokinys viršija normą?</td><td><code>=IF(C2&gt;120;"Per daug";"Gerai")</code></td></tr></tbody></table>
+<p>Išvada pagrįsta skaičiais: „8a mokiniai prie ekrano vidutiniškai praleidžia 165 min., 8b – 140 min.; daugiau nei 3 valandas – 12 iš 50 mokinių.“</p>`);
+
+MODS.push({
+  id: 'g8f', part: 'g8', w: 15, short: 'Modeliavimas', title: 'Modeliavimas ir simuliacijos',
+  lead: 'Kas yra modelis, kaip kompiuteriu atlikti eksperimentą su atsitiktinumu, kaip skaičiuoklėje ar programoje sukurti paprastą modelį.',
+  sum: ['Modelis – supaprastintas tikrovės aprašymas, išlaikantis tai, kas svarbu.', 'Simuliacija – modelio „paleidimas“ kompiuteriu daug kartų.', 'Atsitiktiniai skaičiai leidžia modeliuoti kauliukus, orą, eilę parduotuvėje.', 'Kuo daugiau bandymų, tuo rezultatas artimesnis teorinei tikimybei.'],
+  theory: `
+<h3>Kas yra modelis</h3>
+<p><b>Modelis</b> – supaprastintas objekto ar reiškinio aprašymas. Gaublys – Žemės modelis, žemėlapis – vietovės modelis, formulė <code>kelias = greitis · laikas</code> – judėjimo modelis. Modelyje paliekama tai, kas svarbu tikslui, o kas nesvarbu – atmetama: metro žemėlapyje stotys sujungtos tiesiomis linijomis, nes keleiviui svarbu tvarka, o ne tikslus atstumas.</p>
+
+<h3>Modelių rūšys</h3>
+<table><thead><tr><th>Rūšis</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td>Fizinis (daiktinis)</td><td>lėktuvo maketas vėjo tunelyje</td></tr><tr><td>Grafinis</td><td>schema, brėžinys, žemėlapis</td></tr><tr><td>Matematinis</td><td>formulė, lygtis</td></tr><tr><td>Kompiuterinis</td><td>orų prognozės programa, žaidimas-treniruoklis</td></tr></tbody></table>
+
+<h3>Skaičiuoklės modelis „kas būtų, jei…“</h3>
+<p>Taupymo modelis: B1 – kas mėnesį atidedama suma, B2 – mėnesių skaičius, B3 – tikslas. B4 <code>=B1*B2</code> – sutaupyta suma, B5 <code>=IF(B4&gt;=B3;"Pasieksi";"Trūksta "&amp;(B3-B4))</code>. Keisdamas B1 ir B2 iš karto matai, ar tikslas pasiekiamas.</p>
+
+<h3>Simuliacija su atsitiktinumu</h3>
+<p>Kai iš anksto nežinoma, kas įvyks (kauliukas, moneta, oras), atliekama daug atsitiktinių bandymų ir skaičiuojama, kaip dažnai įvyksta įvykis.</p>
+${C(`nustatyti šešetai į 0
+kartoti 600
+  jei (atsitiktinis nuo 1 iki 6) = 6
+    pakeisti šešetai per 1
+sakyti šešetai`)}
+<p>Teoriškai šešetas iškrenta 1 kartą iš 6, todėl 600 metimų turėtume gauti apie 100 šešetų. Kiekvieną kartą paleidus atsakymas šiek tiek skirsis (pvz., 94, 107, 101) – tai atsitiktinumas. Kuo daugiau bandymų, tuo santykis artimesnis 1/6.</p>
+
+<h3>Populiacijos modelis</h3>
+<p>Ežere 100 žuvų, kasmet jų padaugėja 20 %, o žvejai sugauti leidžia 15 žuvų. Skaičiuoklėje: A2 – metai, B2 – 100, B3 <code>=B2*1,2-15</code>, nukopijuota žemyn. Po kelių metų matyti, ar populiacija auga, ar nyksta. Pakeitus sugaunamų žuvų skaičių į 25, populiacija ima mažėti – modelis padeda priimti sprendimą.</p>
+
+<h3>Modelio ribos</h3>
+<p>Modelis niekada nėra tobulas – jis tiek geras, kiek geros jo prielaidos. Orų prognozė kelioms dienoms gana tiksli, o mėnesiui – jau ne. Todėl modelio rezultatus visada lygink su tikrais stebėjimais ir, jei reikia, tikslink modelį.</p>`,
+  qs: [
+    { t: 'mc', q: 'Kas yra modelis?', a: ['Tikslus tikrovės atkartojimas su visomis smulkmenomis', 'Supaprastintas objekto ar reiškinio aprašymas, išlaikantis svarbiausias savybes', 'Tik kompiuterinis žaidimas', 'Paveikslas'], c: 1, e: 'Modelyje atmetama tai, kas nesvarbu tikslui.' },
+    { t: 'match', q: 'Priskirk modelį jo rūšiai.', pairs: [['Lėktuvo maketas', 'fizinis'], ['Metro schema', 'grafinis'], ['kelias = greitis · laikas', 'matematinis'], ['Orų prognozės programa', 'kompiuterinis']], e: 'Modeliai būna įvairių formų.' },
+    { t: 'mc', q: 'Programa 600 kartų meta kauliuką ir skaičiuoja šešetus. Kuris rezultatas labiausiai tikėtinas?', a: ['Lygiai 600', 'Apie 100', 'Lygiai 6', '0'], c: 1, e: 'Tikimybė 1/6, todėl apie 600 / 6 = 100.' },
+    { t: 'mc', q: 'Kodėl paleidus tą pačią simuliaciją du kartus gaunami šiek tiek skirtingi rezultatai?', a: ['Programa sugedusi', 'Naudojami atsitiktiniai skaičiai', 'Kompiuteris pavargsta', 'Taip negali būti'], c: 1, e: 'Atsitiktinumas – simuliacijos dalis.' },
+    { t: 'in', q: 'Ežere 100 žuvų. Per metus jų padaugėja 20 %, tada sugaunama 15. Kiek žuvų bus po vienų metų?', ans: ['105'], e: '100 · 1,2 − 15 = 105.' },
+    { t: 'in', q: 'Tęsk: kiek žuvų bus po antrųjų metų (105 · 1,2 − 15)?', ans: ['111'], e: '105 · 1,2 = 126; 126 − 15 = 111.' },
+    { t: 'mc', q: 'Kodėl metro schemoje stotys sujungtos tiesiomis linijomis, nors bėgiai vingiuoja?', a: ['Taip gražiau', 'Keleiviui svarbi stočių tvarka ir persėdimai, o ne tikslus atstumas', 'Taip pigiau spausdinti', 'Bėgiai iš tikrųjų tiesūs'], c: 1, e: 'Modelis išlaiko tai, kas svarbu tikslui.' },
+    { t: 'mc', q: 'Kaip patikrinti, ar modelis geras?', a: ['Palyginti jo rezultatus su tikrais stebėjimais', 'Paleisti vieną kartą', 'Pakeisti spalvas', 'Niekaip'], c: 0, e: 'Modelis tikslinamas pagal tikrovę.' }
+  ]
+});
+
+MODS.push({
+  id: 'g8g', part: 'g8', w: 15, short: 'Dirbtinis intelektas', title: 'Dirbtinis intelektas: kaip mokosi mašinos',
+  lead: 'Kas yra dirbtinis intelektas, kaip kompiuteris mokosi iš pavyzdžių, kur DI naudojamas ir kodėl jo atsakymus reikia tikrinti.',
+  sum: ['DI sistemos mokosi iš daugybės pavyzdžių, o ne iš taisyklių, parašytų žmogaus.', 'Mokymui reikalingi pažymėti duomenys; jų kokybė lemia rezultatą.', 'DI gali klysti ir būti šališkas – jo atsakymus reikia tikrinti.', 'Atsakingas naudojimas: nurodyk, kad naudojai DI, nesidalink asmens duomenimis.'],
+  theory: `
+<h3>Kas yra dirbtinis intelektas</h3>
+<p><b>Dirbtinis intelektas (DI)</b> – kompiuterinės sistemos, atliekančios užduotis, kurioms paprastai reikia žmogaus mąstymo: atpažinti vaizdus ir kalbą, versti tekstus, rekomenduoti, atsakyti į klausimus.</p>
+<p>Kur susiduri su DI: telefono veido atpažinimas, balso asistentas, vaizdo įrašų rekomendacijos, automatinis vertimas, šlamšto filtras, pokalbių robotai, nuotraukų paieška pagal turinį.</p>
+
+<h3>Taisyklės ar mokymasis?</h3>
+<p>Įprastoje programoje žmogus parašo taisykles: „jei temperatūra &gt; 25 – rodyk KARŠTA“. Bet kaip parašyti taisykles, kaip atskirti katę nuo šuns nuotraukoje? Tai beveik neįmanoma. Todėl naudojamas <b>mašininis mokymasis</b>: kompiuteriui parodoma tūkstančiai nuotraukų su žymomis „katė“ ir „šuo“, ir jis pats suranda požymius, kuriais jos skiriasi.</p>
+
+<h3>Kaip vyksta mokymas</h3>
+<ol><li><b>Duomenų rinkimas</b> – daug pavyzdžių (nuotraukų, tekstų, garsų).</li><li><b>Žymėjimas</b> – kiekvienam pavyzdžiui nurodomas teisingas atsakymas.</li><li><b>Mokymas</b> – modelis ieško dėsningumų.</li><li><b>Tikrinimas</b> – modeliui rodomi nauji, dar nematyti pavyzdžiai ir skaičiuojama, kiek atsakymų teisingi.</li><li><b>Naudojimas</b> – modelis taikomas naujiems duomenims.</li></ol>
+<p>Pavyzdžiui, Teachable Machine programa leidžia per kelias minutes kamera išmokyti kompiuterį atpažinti tavo gestus.</p>
+
+<h3>Kodėl DI klysta</h3>
+<ul><li><b>Blogi ar per maži duomenys:</b> jei mokyta tik baltų kačių nuotraukomis, juodą katę modelis gali neatpažinti.</li><li><b>Šališkumas:</b> jei duomenyse vienos grupės žmonių per mažai, sistema jiems veiks prasčiau.</li><li><b>„Haliucinacijos“:</b> pokalbių robotai kartais įtikinamai pateikia išgalvotus faktus ar šaltinius.</li><li><b>Neįprastos situacijos:</b> modelis gerai veikia tik su panašiais duomenimis, kokiais buvo mokytas.</li></ul>
+
+<h3>Atsakingas DI naudojimas mokantis</h3>
+<ul><li>DI gali paaiškinti, pateikti pavyzdžių, patikrinti tekstą – bet <b>tavo darbas turi likti tavo</b>.</li><li>Faktus tikrink patikimuose šaltiniuose.</li><li>Nurodyk, kad naudojai DI, jei taip prašo mokytojas.</li><li>Neįvesk asmens duomenų – savo ar kitų: adresų, nuotraukų, sveikatos informacijos.</li><li>DI sukurtas vaizdas ar balsas su tikru žmogumi gali jį įžeisti ar suklaidinti kitus – taip nedaryk.</li></ul>`,
+  qs: [
+    { t: 'mc', q: 'Kuo mašininis mokymasis skiriasi nuo įprasto programavimo?', a: ['Niekuo', 'Kompiuteris pats randa dėsningumus iš pavyzdžių, o ne vykdo žmogaus parašytas taisykles', 'Jis veikia tik telefone', 'Jam nereikia duomenų'], c: 1, e: 'Mokymasis iš pavyzdžių tinka, kai taisyklių parašyti beveik neįmanoma.' },
+    { t: 'ord', q: 'Surikiuok DI modelio kūrimo etapus.', items: ['Duomenų rinkimas', 'Žymėjimas', 'Mokymas', 'Tikrinimas su naujais pavyzdžiais', 'Naudojimas'], e: 'Be gerų pažymėtų duomenų modelis neišmoks.' },
+    { t: 'mc', q: 'Modelis mokytas tik baltų kačių nuotraukomis. Kas gali nutikti?', a: ['Jis atpažins visas kates', 'Jis gali neatpažinti juodų kačių', 'Jis taps greitesnis', 'Nieko'], c: 1, e: 'Modelis gerai veikia tik su panašiais duomenimis.' },
+    { t: 'multi', q: 'Kurie du pavyzdžiai yra DI taikymas?', a: ['Veido atpažinimas telefone', 'Skaičiuotuvo sudėtis', 'Šlamšto filtras el. pašte', 'Šviesos jungiklis', 'Popierinis žemėlapis', 'Laikrodžio žadintuvas'], c: [0, 2], e: 'Abu mokosi iš pavyzdžių atpažinti.' },
+    { t: 'mc', q: 'Pokalbių robotas pateikė citatą ir šaltinį. Ką daryti?', a: ['Iš karto naudoti darbe', 'Patikrinti, ar toks šaltinis ir citata tikrai egzistuoja', 'Ištrinti kompiuterį', 'Paklausti roboto, ar jis tikras'], c: 1, e: 'DI kartais išgalvoja įtikinamai atrodančius šaltinius.' },
+    { t: 'mc', q: 'Ką reiškia DI šališkumas?', a: ['DI turi nuomonę apie sportą', 'Sistema vieniems žmonėms ar atvejams veikia prasčiau dėl netolygių mokymo duomenų', 'DI veikia lėtai', 'DI kainuoja pinigus'], c: 1, e: 'Šališkumas atsiranda iš duomenų.' },
+    { t: 'mc', q: 'Kuris DI naudojimas mokantis atsakingas?', a: ['Paprašyti parašyti visą rašinį ir pateikti kaip savo', 'Paprašyti paaiškinti sunkią temą ir patikrinti faktus vadovėlyje', 'Įkelti klasės draugų nuotraukas', 'Įrašyti savo adresą'], c: 1, e: 'DI – pagalbininkas, ne darbo atlikėjas.' },
+    { t: 'in', q: 'Modelis patikrintas su 200 naujų nuotraukų ir teisingai atpažino 170. Koks jo tikslumas procentais?', ans: ['85', '85%', '85 %'], e: '170 / 200 = 0,85 = 85 %.' }
+  ]
+});
+
+// ===== 9 klasė: išplėsta teorija ir naujos temos =====
+thAdd('g9a', `
+<h3>Rastrinė ir vektorinė grafika</h3>
+<table><thead><tr><th></th><th>Rastrinė</th><th>Vektorinė</th></tr></thead><tbody>
+<tr><td>Iš ko sudaryta</td><td>taškų (pikselių) tinklelio</td><td>figūrų: linijų, kreivių, apskritimų</td></tr>
+<tr><td>Didinant</td><td>matosi „laipteliai“</td><td>kokybė nesikeičia</td></tr>
+<tr><td>Tinka</td><td>nuotraukoms, piešiniams su daug atspalvių</td><td>logotipams, ženklams, schemoms</td></tr>
+<tr><td>Formatai</td><td>JPG, PNG, GIF, BMP</td><td>SVG, AI, PDF</td></tr>
+<tr><td>Programos</td><td>GIMP, Photoshop, Paint</td><td>Inkscape, Illustrator, Figma</td></tr></tbody></table>
+
+<h3>Raiška ir dydis</h3>
+<p><b>Raiška</b> – taškų skaičius (pvz., 1920 × 1080). Spausdinant svarbus <b>taškų tankis</b> (dpi – taškų colyje): ekranui pakanka 72–96 dpi, spaudai reikia 300 dpi. Nuotrauka 1200 × 900 taškų išspausdinta 300 dpi bus 4 × 3 colių (apie 10 × 7,5 cm).</p>
+<p>Failo dydis be glaudinimo = plotis · aukštis · baitai vienam taškui. 1920 × 1080 · 3 B ≈ 6,2 MB, todėl naudojamas glaudinimas: JPG tą pačią nuotrauką sumažina iki 0,5–1 MB.</p>
+
+<h3>Vaizdo redagavimo veiksmai</h3>
+<ul><li><b>Apkarpymas</b> – nereikalingų kraštų pašalinimas.</li><li><b>Dydžio keitimas</b> – mažinti galima be kokybės praradimo, didinti – ne.</li><li><b>Šviesumas, kontrastas, sodrumas</b> – vaizdo pataisymas.</li><li><b>Sluoksniai</b> – atskiros vaizdo dalys, kurias galima keisti nepriklausomai.</li><li><b>Žymėjimas ir kaukės</b> – keisti tik dalį vaizdo.</li><li><b>Permatomumas</b> – PNG formatas leidžia permatomą foną.</li></ul>
+
+<h3>Kompozicija ir spalvos</h3>
+<p><b>Trečdalių taisyklė:</b> svarbiausią objektą dėk ne centre, o ties vaizdo trečdalių linijomis. <b>Spalvų ratas:</b> priešingos spalvos (mėlyna – oranžinė) sukuria kontrastą, gretimos (mėlyna – žalia) – harmoniją. Dizaine dažniausiai naudojamos 2–3 pagrindinės spalvos.</p>`);
+
+thAdd('g9c', `
+<h3>Operacinės sistemos užduotys</h3>
+<ul><li><b>Valdo procesus:</b> skirsto procesoriaus laiką tarp programų, kad jos veiktų „vienu metu“.</li><li><b>Valdo atmintį:</b> kiekvienai programai skiria vietos RAM.</li><li><b>Tvarko failus:</b> aplankų medis, teisės (kas gali skaityti, keisti).</li><li><b>Valdo įrenginius</b> per tvarkykles (spausdintuvas, kamera).</li><li><b>Naudotojai ir saugumas:</b> paskyros, slaptažodžiai, atnaujinimai.</li><li><b>Sąsaja:</b> langai, meniu, piktogramos arba komandinė eilutė.</li></ul>
+
+<h3>Užduočių tvarkytuvė</h3>
+<p>Windows – <b>Ctrl + Shift + Esc</b>. Joje matyti, kiek procesoriaus, atminties ir disko naudoja kiekviena programa. Jei programa „užstrigo“ ir nereaguoja, ją galima užbaigti („Baigti užduotį“). Čia pat galima išjungti nereikalingas programas, kurios pasileidžia su kompiuteriu ir jį lėtina.</p>
+
+<h3>Programinės įrangos licencijos</h3>
+<table><thead><tr><th>Rūšis</th><th>Kaina</th><th>Kodas</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td>Komercinė</td><td>mokama</td><td>uždaras</td><td>Microsoft Office</td></tr><tr><td>Nemokama (freeware)</td><td>nemokama</td><td>uždaras</td><td>daugelis programėlių</td></tr><tr><td>Bandomoji (shareware)</td><td>nemokamai ribotą laiką</td><td>uždaras</td><td>bandomosios versijos</td></tr><tr><td>Atvirojo kodo</td><td>dažniausiai nemokama</td><td>atviras, galima keisti</td><td>LibreOffice, Firefox, Linux</td></tr></tbody></table>
+<p>„Nulaužtos“ programos – neteisėtos ir pavojingos: jose dažnai būna kenkėjiškų programų.</p>
+
+<h3>Kaip pasirinkti kompiuterį</h3>
+<table><thead><tr><th>Dalis</th><th>Kam svarbu</th></tr></thead><tbody>
+<tr><td>Procesorius</td><td>skaičiavimų greitis (vaizdo montavimas, žaidimai)</td></tr><tr><td>RAM (8–16 GB)</td><td>daug programų ir naršyklės kortelių vienu metu</td></tr><tr><td>SSD diskas</td><td>greitas įsijungimas ir programų paleidimas</td></tr><tr><td>Vaizdo plokštė</td><td>žaidimai, 3D, DI</td></tr><tr><td>Baterija ir svoris</td><td>nešiojamajam kompiuteriui</td></tr></tbody></table>`);
+
+thAdd('g9d', `
+<h3>Komandinis projektas: įrankiai</h3>
+<table><thead><tr><th>Poreikis</th><th>Įrankis</th></tr></thead><tbody>
+<tr><td>Užduotys ir terminai</td><td>užduočių lenta (Trello, Planner, Tasks)</td></tr><tr><td>Bendras dokumentas</td><td>Google dokumentai, Microsoft 365</td></tr><tr><td>Pokalbiai</td><td>Teams, grupės pokalbis</td></tr><tr><td>Susitikimai</td><td>vaizdo skambutis</td></tr><tr><td>Idėjos</td><td>bendra lenta (Miro, Padlet)</td></tr></tbody></table>
+<p><b>Kanban lenta</b> turi tris stulpelius: <i>Daryti</i>, <i>Daroma</i>, <i>Padaryta</i>. Kiekviena užduotis – kortelė su atsakingu žmogumi ir terminu. Taip visi mato, kas vyksta.</p>
+
+<h3>Ergonomiška darbo vieta</h3>
+<ul><li>Ekrano viršus – akių lygyje, atstumas 50–70 cm.</li><li>Alkūnės sulenktos ~90°, riešai tiesūs.</li><li>Kėdė atremia nugarą, pėdos ant grindų.</li><li>Šviesa krenta iš šono, ekranas neatspindi lango.</li><li>Kas valandą – bent 5 minučių pertrauka.</li></ul>`);
+
+thAdd('g9e', `
+<h3>SQL užklausų pavyzdžiai</h3>
+${C(`SELECT vardas, klase FROM Mokiniai WHERE klase = '9a';
+SELECT COUNT(*) FROM Mokiniai WHERE pazymys >= 9;
+SELECT klase, AVG(pazymys) FROM Mokiniai GROUP BY klase;
+SELECT * FROM Knygos ORDER BY metai DESC;`)}
+<table><thead><tr><th>Dalis</th><th>Reikšmė</th></tr></thead><tbody>
+<tr><td>SELECT</td><td>kuriuos stulpelius rodyti (* – visus)</td></tr><tr><td>FROM</td><td>iš kurios lentelės</td></tr><tr><td>WHERE</td><td>atrinkimo sąlyga</td></tr><tr><td>ORDER BY … DESC</td><td>rikiuoti mažėjimo tvarka (ASC – didėjimo)</td></tr><tr><td>GROUP BY</td><td>grupuoti ir skaičiuoti kiekvienai grupei</td></tr><tr><td>COUNT, AVG, SUM, MAX</td><td>kiekis, vidurkis, suma, didžiausia</td></tr></tbody></table>
+
+<h3>Kaip keliauja duomenys tinklu</h3>
+<ol><li>Naršyklė per <b>DNS</b> sužino serverio IP adresą.</li><li>Duomenys padalijami į <b>paketus</b>; kiekvienas turi siuntėjo ir gavėjo adresus.</li><li><b>Maršruto parinktuvai</b> perduoda paketus vienas kitam, kol jie pasiekia tikslą.</li><li>Gavėjas paketus sudėlioja; jei kurio trūksta – paprašo persiųsti.</li></ol>
+<p>Tai veikia kaip paštas: didelė siunta išsiunčiama keliais siuntiniais, kurie gali keliauti skirtingais keliais, o gavėjas juos surenka.</p>`);
+
+MODS.push({
+  id: 'g9f', part: 'g9', w: 15, short: 'C++: ciklai', title: 'C++: ciklai for ir while',
+  lead: 'Kartojimas C++ kalba: ciklai for ir while, skaitiklis ir suma cikle, sekų generavimas, ciklas cikle ir dažnos klaidos.',
+  sum: ['for – kai kartojimų skaičius žinomas, while – kai kartojama, kol tenkinama sąlyga.', 'Suma pradedama nuo 0, sandauga – nuo 1, skaitiklis – nuo 0.', 'Ciklo kūnas visada rašomas riestiniuose skliaustuose { }.', 'Jei sąlyga niekada netampa klaidinga – ciklas begalinis.'],
+  theory: `
+<h3>Ciklas for</h3>
+${C(`for (int i = 1; i <= 5; i++) {
+    cout << i << " ";
+}`)}
+<p>Antraštėje trys dalys, atskirtos kabliataškiais:</p>
+<ol><li><code>int i = 1</code> – <b>pradžia</b>: vykdoma vieną kartą.</li><li><code>i &lt;= 5</code> – <b>sąlyga</b>: tikrinama prieš kiekvieną kartą; jei klaidinga – ciklas baigiasi.</li><li><code>i++</code> – <b>žingsnis</b>: vykdomas po kiekvieno karto.</li></ol>
+<p>Išvedama <code>1 2 3 4 5 </code>. Kintamasis <code>i</code> vadinamas ciklo kintamuoju (skaitikliu).</p>
+<table><thead><tr><th>Antraštė</th><th>i reikšmės</th></tr></thead><tbody>
+<tr><td><code>for (int i = 0; i &lt; 5; i++)</code></td><td>0, 1, 2, 3, 4</td></tr><tr><td><code>for (int i = 10; i &gt;= 1; i--)</code></td><td>10, 9, …, 1</td></tr><tr><td><code>for (int i = 0; i &lt;= 20; i += 5)</code></td><td>0, 5, 10, 15, 20</td></tr><tr><td><code>for (int i = 1; i &lt;= 100; i *= 2)</code></td><td>1, 2, 4, 8, 16, 32, 64</td></tr></tbody></table>
+
+<h3>Ciklas while</h3>
+<p><code>while</code> kartoja, kol sąlyga teisinga. Naudojamas, kai iš anksto nežinoma, kiek kartų reikės.</p>
+${C(`int n = 1234;
+int k = 0;
+while (n > 0) {
+    n = n / 10;   // nubraukiame paskutinį skaitmenį
+    k++;          // suskaičiuojame jį
+}
+cout << k;        // 4 – tiek skaitmenų`)}
+<p><b>do … while</b> pirmiausia įvykdo kūną, tik paskui tikrina sąlygą – kūnas įvykdomas bent kartą. Patogu tikrinant įvestį: „kartok klausimą, kol įvestas skaičius netinkamas“.</p>
+
+<h3>Kaupimas cikle</h3>
+${C(`int n;
+cin >> n;
+int suma = 0, lyginiu = 0;
+long long sandauga = 1;
+for (int i = 1; i <= n; i++) {
+    suma += i;
+    sandauga *= i;
+    if (i % 2 == 0) {
+        lyginiu++;
+    }
+}
+cout << suma << " " << sandauga << " " << lyginiu;`)}
+<p>Įvedus 5, išvedama <code>15 120 2</code>: suma 1 + … + 5 = 15, sandauga (faktorialas) 1 · 2 · 3 · 4 · 5 = 120, lyginių (2 ir 4) – 2. Sandauga sparčiai auga, todėl jai naudojamas <code>long long</code>.</p>
+
+<h3>Skaitymas cikle</h3>
+<p>Dažniausiai pirmiausia įvedamas kiekis n, o paskui – n skaičių:</p>
+${C(`int n, maks;
+cin >> n;
+for (int i = 0; i < n; i++) {
+    int x;
+    cin >> x;
+    if (i == 0 || x > maks) {
+        maks = x;
+    }
+}
+cout << maks;`)}
+
+<h3>Ciklas cikle</h3>
+${C(`for (int i = 1; i <= 3; i++) {
+    for (int j = 1; j <= 4; j++) {
+        cout << i * j << " ";
+    }
+    cout << endl;
+}`)}
+<p>Kiekvienam <code>i</code> vidinis ciklas įvykdomas visas: išvedamos 3 eilutės po 4 skaičius – daugybos lentelės dalis. Vidinio kūno vykdymų skaičius: 3 · 4 = 12.</p>
+
+<h3>Dažnos klaidos</h3>
+<ul><li><b>Kabliataškis po antraštės:</b> <code>for (int i = 0; i &lt; 5; i++);</code> – ciklas nieko nedaro, o skliaustų turinys įvykdomas vieną kartą.</li><li><b>Begalinis ciklas:</b> <code>while (x &gt; 0)</code>, bet <code>x</code> cikle nekeičiamas.</li><li><b>Viena kartą per daug ar per mažai:</b> <code>&lt;</code> ir <code>&lt;=</code> skirtumas. Visada patikrink pirmą ir paskutinę reikšmę.</li><li><b>Suma be pradinės reikšmės:</b> <code>int suma;</code> – joje gali būti bet kas, rašyk <code>int suma = 0;</code>.</li><li><b>Kintamasis aprašytas cikle</b> nematomas už jo: <code>for (int i…)</code> kintamojo <code>i</code> po ciklo nebėra.</li></ul>`,
+  qs: [
+    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `for (int i = 10; i >= 1; i -= 3) {\n    cout << i << " ";\n}`, ans: ['10 7 4 1'], e: '10, 7, 4, 1; kitas būtų −2 – jau netenkina sąlygos.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 1; i <= 4; i++) {\n    s += i * 2;\n}\ncout << s;`, ans: ['20'], e: '2 + 4 + 6 + 8 = 20.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int n = 100, k = 0;\nwhile (n > 1) {\n    n = n / 2;\n    k++;\n}\ncout << k;`, ans: ['6'], e: '100 → 50 → 25 → 12 → 6 → 3 → 1: šeši dalijimai.' },
+    { t: 'in', q: 'Ką išves programa?', code: `long long p = 1;\nfor (int i = 1; i <= 6; i++) {\n    p *= i;\n}\ncout << p;`, ans: ['720'], e: '6! = 720.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int k = 0;\nfor (int i = 0; i < 4; i++) {\n    for (int j = 0; j < 3; j++) {\n        k++;\n    }\n}\ncout << k;`, ans: ['12'], e: 'Vidinis ciklas kiekvieną kartą įvykdomas 3 kartus, išorinis – 4: 4 · 3 = 12.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int k = 0;\nfor (int i = 1; i <= 30; i++) {\n    if (i % 3 == 0 && i % 5 != 0) {\n        k++;\n    }\n}\ncout << k;`, ans: ['8'], e: 'Kartotiniai 3: dešimt (3, 6, …, 30); iš jų 15 ir 30 dalijasi ir iš 5. Lieka 8.' },
+    { t: 'mc', q: 'Kurį ciklą tinkamiausia naudoti, kai skaičių reikia dalyti iš 2, kol jis taps mažesnis už 1?', a: ['for su žinomu kartojimų skaičiumi', 'while su sąlyga', 'Ciklo nereikia', 'Du ciklai'], c: 1, e: 'Kartojimų skaičius iš anksto nežinomas.' },
+    { t: 'mc', notrace: true, q: 'Kodėl ši programa niekada nesibaigs?', code: `int x = 5;\nwhile (x > 0) {\n    cout << x;\n}`, a: ['Nes x per didelis', 'Nes x cikle nekeičiamas ir sąlyga visada teisinga', 'Nes trūksta endl', 'Ji baigsis po 5 kartų'], c: 1, e: 'Cikle reikia, pvz., x--.' },
+    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `for (int i = 1; i <= 100; i *= 3) {\n    cout << i << " ";\n}`, ans: ['1 3 9 27 81'], e: 'Kitas būtų 243 > 100.' },
+    { t: 'mc', notrace: true, q: 'Kokia klaida šioje programoje?', code: `int suma;\nfor (int i = 1; i <= 10; i++) {\n    suma += i;\n}`, a: ['Neteisinga ciklo sąlyga', 'Kintamajam suma nepriskirta pradinė reikšmė 0', 'Trūksta i++', 'Klaidų nėra'], c: 1, e: 'Neinicializuotame kintamajame gali būti bet kas.' }
+  ]
+});
+
+MODS.push({
+  id: 'g9g', part: 'g9', w: 15, short: 'Infografikai', title: 'Duomenų vizualizavimas ir infografikai',
+  lead: 'Kaip duomenis paversti aiškiu vaizdu: diagramos tipo pasirinkimas, klaidinančios diagramos, infografiko kūrimo etapai ir dizaino principai.',
+  sum: ['Diagramos tipas renkamas pagal tai, ką norima parodyti: palyginimą, kitimą, dalis ar ryšį.', 'Ašis turi prasidėti nuo nulio, kai lyginami stulpelių aukščiai.', 'Infografikas turi vieną pagrindinę mintį ir aiškią vizualinę hierarchiją.', 'Visada nurodomas duomenų šaltinis.'],
+  theory: `
+<h3>Kurią diagramą rinktis</h3>
+<table><thead><tr><th>Ką nori parodyti</th><th>Diagrama</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td>Palyginti dydžius</td><td>stulpelinė, juostinė</td><td>mokinių skaičius klasėse</td></tr><tr><td>Kitimą laike</td><td>linijinė</td><td>temperatūra per metus</td></tr><tr><td>Dalis iš visumos</td><td>skritulinė, žiedinė (iki 5–6 dalių)</td><td>kaip mokiniai atvyksta į mokyklą</td></tr><tr><td>Pasiskirstymą</td><td>histograma</td><td>kiek mokinių gavo kiekvieną balų intervalą</td></tr><tr><td>Dviejų dydžių ryšį</td><td>taškinė (sklaidos)</td><td>miego valandos ir pažymiai</td></tr><tr><td>Vietą</td><td>žemėlapis</td><td>gyventojų skaičius apskrityse</td></tr></tbody></table>
+
+<h3>Klaidinančios diagramos</h3>
+<ul><li><b>Ašis prasideda ne nuo nulio:</b> stulpeliai 98 ir 100 atrodo kaip 1 ir 3 kartus besiskiriantys.</li><li><b>Trimatės skritulinės diagramos:</b> priekinės dalys atrodo didesnės, nei yra.</li><li><b>Skirtingi intervalai</b> laiko ašyje (2010, 2015, 2016, 2017).</li><li><b>Atrinkti duomenys</b> – rodomas tik tas laikotarpis, kuris patvirtina norimą išvadą.</li><li><b>Paveikslėlių dydžiai:</b> dvigubai aukštesnis piešinys yra ir dvigubai platesnis, todėl atrodo keturis kartus didesnis.</li></ul>
+
+<h3>Infografikas</h3>
+<p><b>Infografikas</b> – vaizdas, kuriame derinami trumpi tekstai, skaičiai, diagramos ir piktogramos, kad greitai perteiktų vieną pagrindinę mintį.</p>
+<ol><li><b>Tikslas ir auditorija:</b> ką žiūrovas turi suprasti per 10 sekundžių?</li><li><b>Duomenys:</b> surink ir patikrink, nurodyk šaltinį.</li><li><b>Istorija:</b> nuo pagrindinės minties – prie detalių.</li><li><b>Eskizas:</b> išdėstymas popieriuje.</li><li><b>Kūrimas:</b> Canva, PowerPoint, Inkscape ar kt.</li><li><b>Peržiūra:</b> paprašyk kito žmogaus paaiškinti, ką jis supranta.</li></ol>
+
+<h3>Dizaino principai</h3>
+<ul><li><b>Hierarchija:</b> svarbiausia – didžiausia ir ryškiausia.</li><li><b>Lygiavimas:</b> elementai išlygiuoti pagal nematomas linijas.</li><li><b>Tuščia erdvė:</b> nebijok tarpų – jie leidžia „kvėpuoti“.</li><li><b>Spalvos:</b> 2–3 pagrindinės, viena išskirta svarbiausiems dalykams; atsižvelk į spalvų neskiriančius žmones.</li><li><b>Šriftai:</b> ne daugiau kaip du.</li></ul>`,
+  qs: [
+    { t: 'match', q: 'Priskirk diagramos tipą tikslui.', pairs: [['Linijinė', 'kitimas laike'], ['Skritulinė', 'dalys iš visumos'], ['Taškinė', 'dviejų dydžių ryšys'], ['Histograma', 'reikšmių pasiskirstymas intervaluose']], e: 'Diagramą rink pagal tai, ką nori parodyti.' },
+    { t: 'mc', q: 'Stulpelinėje diagramoje ašis prasideda nuo 95, o reikšmės 98 ir 100. Kokia problema?', a: ['Jokios', 'Skirtumas atrodo daug didesnis, nei yra iš tikrųjų', 'Per mažai spalvų', 'Trūksta legendos'], c: 1, e: 'Lyginant aukščius ašis turi prasidėti nuo 0.' },
+    { t: 'mc', q: 'Kodėl trimatė skritulinė diagrama gali klaidinti?', a: ['Ji per spalvinga', 'Priekinės dalys atrodo didesnės dėl perspektyvos', 'Ją sunku atspausdinti', 'Ji neturi pavadinimo'], c: 1, e: 'Perspektyva iškraipo plotus.' },
+    { t: 'ord', q: 'Surikiuok infografiko kūrimo etapus.', items: ['Nustatyti tikslą ir auditoriją', 'Surinkti ir patikrinti duomenis', 'Sudaryti eskizą', 'Sukurti infografiką', 'Paprašyti kito žmogaus peržiūrėti'], e: 'Planavimas prieš kūrimą.' },
+    { t: 'multi', q: 'Kurie du principai padeda sukurti aiškų infografiką?', a: ['Viena pagrindinė mintis', 'Kuo daugiau šriftų', 'Svarbiausia informacija didžiausia ir ryškiausia', 'Jokių tuščių tarpų', 'Daug ilgų sakinių', 'Be duomenų šaltinio'], c: [0, 2], e: 'Aiškumas ir hierarchija.' },
+    { t: 'mc', q: 'Nori parodyti, ar mokiniai, kurie daugiau miega, gauna geresnius pažymius. Kurią diagramą rinktis?', a: ['Skritulinę', 'Taškinę (sklaidos)', 'Stulpelinę', 'Žemėlapį'], c: 1, e: 'Taškinė diagrama rodo dviejų dydžių ryšį.' },
+    { t: 'mc', q: 'Ko būtinai reikia infografike su statistiniais duomenimis?', a: ['Animacijos', 'Duomenų šaltinio', 'Autoriaus nuotraukos', '10 spalvų'], c: 1, e: 'Šaltinis leidžia patikrinti duomenis.' },
+    { t: 'mc', q: 'Piktogramų diagramoje vienas stiklinės paveikslėlis padidintas dvigubai (ir aukštis, ir plotis). Kiek kartų didesnis jis atrodo?', a: ['2', '4', '8', '1'], c: 1, e: 'Plotas padidėja 2 · 2 = 4 kartus.' }
+  ]
+});
+
+// ===== 10 klasė: išplėsta teorija ir naujos temos =====
+thAdd('g10c', `
+<h3>Kaip veikia šiuolaikiniai pokalbių robotai</h3>
+<p>Dideli kalbos modeliai mokomi iš milžiniško kiekio tekstų ir išmoksta numatyti, koks žodis (tiksliau – teksto dalis) tikėtinai eina toliau. Atsakymas kuriamas žodis po žodžio. Todėl modelis rašo sklandžiai, bet <b>neturi „tiesos patikrinimo“</b> – jis gali sukurti įtikinamą, bet klaidingą tekstą.</p>
+<ul><li>Gera užklausa nurodo vaidmenį, tikslą, kontekstą, formatą ir apimtį.</li><li>Svarbius faktus, skaičius, citatas ir šaltinius tikrink.</li><li>Neįvesk asmens duomenų ir konfidencialios informacijos.</li></ul>
+
+<h3>Maišos funkcijos ir slaptažodžių saugojimas</h3>
+<p><b>Maišos (hash) funkcija</b> iš bet kokio teksto padaro trumpą „pirštų atspaudą“. Iš atspaudo atgal teksto atkurti praktiškai neįmanoma, o pakeitus bent vieną raidę, atspaudas visiškai pasikeičia. Svetainės saugo ne slaptažodžius, o jų atspaudus: prisijungiant įvesto slaptažodžio atspaudas palyginamas su išsaugotu. Todėl net darbuotojai nemato tavo slaptažodžio.</p>
+
+<h3>Skaitmeninis parašas</h3>
+<p>Dokumento atspaudas užšifruojamas <b>privačiuoju</b> parašo savininko raktu. Bet kas gali jį patikrinti <b>viešuoju</b> raktu: jei atspaudai sutampa, dokumentas tikrai pasirašytas šio asmens ir po to nepakeistas. Tai užtikrina <b>autentiškumą</b> ir <b>vientisumą</b>.</p>
+
+<h3>Kriptografijos tikslai</h3>
+<table><thead><tr><th>Tikslas</th><th>Reikšmė</th><th>Priemonė</th></tr></thead><tbody>
+<tr><td>Konfidencialumas</td><td>perskaityti gali tik gavėjas</td><td>šifravimas</td></tr><tr><td>Vientisumas</td><td>duomenys nepakeisti</td><td>maišos funkcija</td></tr><tr><td>Autentiškumas</td><td>žinoma, kas siuntė</td><td>skaitmeninis parašas</td></tr><tr><td>Nepaneigiamumas</td><td>siuntėjas negali išsiginti</td><td>skaitmeninis parašas</td></tr></tbody></table>`);
+
+thAdd('g10d', `
+<h3>HTML puslapio struktūra</h3>
+${C(`<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <title>Mano puslapis</title>
+  <link rel="stylesheet" href="stilius.css">
+</head>
+<body>
+  <h1>Sveiki!</h1>
+  <p>Čia mano <a href="hobis.html">pomėgiai</a>.</p>
+  <img src="katinas.jpg" alt="Rudas katinas ant palangės">
+</body>
+</html>`)}
+<table><thead><tr><th>Žyma</th><th>Paskirtis</th></tr></thead><tbody>
+<tr><td>&lt;h1&gt;…&lt;h6&gt;</td><td>antraštės</td></tr><tr><td>&lt;p&gt;</td><td>pastraipa</td></tr><tr><td>&lt;a href&gt;</td><td>nuoroda</td></tr><tr><td>&lt;img src alt&gt;</td><td>paveikslas</td></tr><tr><td>&lt;ul&gt;, &lt;ol&gt;, &lt;li&gt;</td><td>sąrašai</td></tr><tr><td>&lt;table&gt;, &lt;tr&gt;, &lt;td&gt;</td><td>lentelė</td></tr><tr><td>&lt;div&gt;</td><td>blokas maketavimui</td></tr></tbody></table>
+
+<h3>CSS stiliai</h3>
+${C(`body {
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+  margin: 0 auto;
+  max-width: 800px;
+}
+h1 {
+  color: #1a5fb4;
+}
+.svarbu {
+  font-weight: bold;
+  color: #c01c28;
+}`)}
+<p>Taisyklė sudaryta iš <b>selektoriaus</b> (kam taikoma: <code>h1</code>, <code>.svarbu</code> klasei, <code>#meniu</code> vienam elementui) ir <b>savybių</b> su reikšmėmis. Stiliai laikomi atskirame faile, kad visų puslapių išvaizdą būtų galima keisti vienoje vietoje.</p>
+
+<h3>Prieinamumas</h3>
+<ul><li>Kiekvienas paveikslas turi <code>alt</code> aprašą – jį perskaito ekrano skaitytuvas.</li><li>Pakankamas teksto ir fono kontrastas.</li><li>Nuorodų tekstas prasmingas („Tvarkaraštis“, o ne „spausk čia“).</li><li>Antraštės nuosekliai: h1 → h2 → h3.</li><li>Puslapį galima naudoti tik klaviatūra.</li><li>Puslapis gerai atrodo ir telefone (prisitaikantis dizainas).</li></ul>
+
+<h3>Programinio projekto etapai praktikoje</h3>
+<ol><li><b>Reikalavimai:</b> kas naudosis, ką programa turi daryti (sąrašas).</li><li><b>Projektavimas:</b> ekranų eskizai, duomenų struktūros, algoritmai.</li><li><b>Programavimas</b> mažais žingsniais – po kiekvieno patikrinama.</li><li><b>Testavimas:</b> įprasti, kraštiniai ir klaidingi duomenys.</li><li><b>Dokumentavimas:</b> naudotojo instrukcija, komentarai kode.</li><li><b>Pristatymas ir priežiūra:</b> grįžtamasis ryšys, klaidų taisymas.</li></ol>`);
+
+thAdd('g10e', `
+<h3>Skaitmeninis pilietiškumas kasdien</h3>
+<ul><li><b>Pagarba:</b> internete elgiamasi taip pat kaip gyvai – už įžeidimus, šmeižtą ir patyčias gali būti teisinė atsakomybė.</li><li><b>Kritinis mąstymas:</b> prieš dalindamasis patikrink.</li><li><b>Privatumas:</b> savo ir kitų – nuotraukos, adresai, pokalbiai.</li><li><b>Dalyvavimas:</b> e. peticijos, konsultacijos, savanorystė, atvirieji duomenys.</li></ul>
+
+<h3>Atvirieji duomenys</h3>
+<p>Valstybės institucijos skelbia duomenis, kuriuos gali laisvai naudoti kiekvienas: oro kokybė, viešasis transportas, gyventojų statistika (Valstybės duomenų agentūra, data.gov.lt). Iš jų mokiniai gali kurti projektus – diagramas, žemėlapius, programėles.</p>`);
+
+MODS.push({
+  id: 'g10f', part: 'g10', w: 15, short: 'C++: masyvai ir eilutės', title: 'C++: masyvai ir eilutės (string)',
+  lead: 'Kaip laikyti daug reikšmių masyve, eiti per jį ciklu, skaičiuoti dažnius, apversti ir paslinkti masyvą; eilučių (string) veiksmai ir simbolių apdorojimas.',
+  sum: ['Masyvo indeksai prasideda nuo 0, paskutinis – n − 1.', 'Per masyvą einama ciklu for (int i = 0; i < n; i++).', 'Dažnių masyvas d[x]++ suskaičiuoja, kiek kartų pasitaikė kiekviena reikšmė.', 'string turi length(), substr(), find(); simbolis pasiekiamas s[i].'],
+  theory: `
+<h3>Masyvo aprašymas</h3>
+${C(`int a[5] = {4, 8, 1, 9, 3};   // 5 elementai
+int b[100];                    // vieta 100 elementų
+int n;
+cin >> n;
+for (int i = 0; i < n; i++) {
+    cin >> b[i];               // užpildome n elementų
+}`)}
+<table><thead><tr><th>Indeksas</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><th>a[i]</th><td>4</td><td>8</td><td>1</td><td>9</td><td>3</td></tr></tbody></table>
+<p>Kreipiantis <code>a[5]</code> išeinama už masyvo ribų – programa gali veikti keistai ar „nulūžti“. Paskutinis elementas – <code>a[n - 1]</code>.</p>
+
+<h3>Pagrindiniai algoritmai</h3>
+${C(`int suma = 0, maxI = 0, kiek = 0;
+for (int i = 0; i < n; i++) {
+    suma += a[i];                 // suma
+    if (a[i] > a[maxI]) {
+        maxI = i;                 // didžiausiojo indeksas
+    }
+    if (a[i] % 2 == 0) {
+        kiek++;                   // lyginių kiekis
+    }
+}`)}
+<p>Indeksą saugoti naudingiau nei reikšmę: iš indekso žinai ir reikšmę (<code>a[maxI]</code>), ir vietą (<code>maxI + 1</code>).</p>
+
+<h3>Paieška, apvertimas, poslinkis</h3>
+${C(`// tiesinė paieška: ar yra x
+int vieta = -1;
+for (int i = 0; i < n; i++) {
+    if (a[i] == x) {
+        vieta = i;
+        break;                    // radome – toliau neieškome
+    }
+}
+
+// apvertimas vietoje
+for (int i = 0; i < n / 2; i++) {
+    swap(a[i], a[n - 1 - i]);
+}`)}
+<p>Apverčiant einama tik iki pusės – kitaip elementai būtų sukeisti du kartus ir masyvas grįžtų į pradinę padėtį.</p>
+
+<h3>Dažnių masyvas</h3>
+<p>Kai reikšmės mažos (pažymiai 1–10, raidės), patogu skaičiuoti, kiek kartų pasitaikė kiekviena:</p>
+${C(`int d[11] = {0};                // visi nuliai
+for (int i = 0; i < n; i++) {
+    d[a[i]]++;                  // reikšmė tampa indeksu
+}
+for (int p = 1; p <= 10; p++) {
+    if (d[p] > 0) {
+        cout << p << ": " << d[p] << endl;
+    }
+}`)}
+
+<h3>Eilutės (string)</h3>
+<table><thead><tr><th>Veiksmas</th><th>Pavyzdys (s = "Vilnius")</th><th>Rezultatas</th></tr></thead><tbody>
+<tr><td>Ilgis</td><td><code>s.length()</code></td><td>7</td></tr><tr><td>Simbolis</td><td><code>s[0]</code></td><td>'V'</td></tr><tr><td>Dalis</td><td><code>s.substr(1, 3)</code></td><td>"iln"</td></tr><tr><td>Paieška</td><td><code>s.find("ni")</code></td><td>3 (arba string::npos, jei nėra)</td></tr><tr><td>Sujungimas</td><td><code>s + " miestas"</code></td><td>"Vilnius miestas"</td></tr><tr><td>Palyginimas</td><td><code>s == "Kaunas"</code>, <code>s &lt; "Kaunas"</code></td><td>false, false</td></tr></tbody></table>
+<p><code>cin &gt;&gt; s</code> nuskaito vieną žodį (iki tarpo), <code>getline(cin, s)</code> – visą eilutę.</p>
+
+<h3>Simbolių apdorojimas</h3>
+${C(`string s;
+getline(cin, s);
+int balsiu = 0;
+for (int i = 0; i < (int)s.length(); i++) {
+    char c = tolower(s[i]);       // mažoji raidė
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y') {
+        balsiu++;
+    }
+}
+cout << balsiu;`)}
+<p>Simbolis (<code>char</code>) rašomas viengubose kabutėse <code>'a'</code>, eilutė – dvigubose <code>"a"</code>. Simboliai turi kodus, todėl <code>'a' + 1</code> yra <code>'b'</code>, o skaitmenį paversti skaičiumi galima <code>c - '0'</code>.</p>`,
+  qs: [
+    { t: 'in', q: 'Ką išves programa?', code: `int a[5] = {4, 8, 1, 9, 3};\ncout << a[1] + a[4];`, ans: ['11'], e: 'a[1] = 8, a[4] = 3.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int a[6] = {5, 2, 7, 2, 9, 2};\nint k = 0;\nfor (int i = 0; i < 6; i++) {\n    if (a[i] == 2) {\n        k++;\n    }\n}\ncout << k;`, ans: ['3'], e: 'Dvejetai trys.' },
+    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int a[5] = {1, 2, 3, 4, 5};\nfor (int i = 0; i < 5 / 2; i++) {\n    swap(a[i], a[4 - i]);\n}\nfor (int i = 0; i < 5; i++) {\n    cout << a[i] << " ";\n}`, ans: ['5 4 3 2 1'], e: 'Sukeičiami 0 ir 4, 1 ir 3; vidurinis lieka.' },
+    { t: 'in', q: 'Ką išves programa?', code: `int a[5] = {3, 9, 4, 9, 1};\nint m = 0;\nfor (int i = 1; i < 5; i++) {\n    if (a[i] > a[m]) {\n        m = i;\n    }\n}\ncout << m;`, ans: ['1'], e: 'Pirmasis didžiausias (9) – indeksu 1; antrasis 9 nėra didesnis.' },
+    { t: 'in', q: 'Ką išves programa?', code: `string s = "programavimas";\ncout << s.length() << " " << s.substr(0, 4);`, ans: ['13 prog'], e: '13 simbolių; pirmi 4 – „prog“.' },
+    { t: 'in', q: 'Ką išves programa?', code: `string s = "Kaunas";\nint k = 0;\nfor (int i = 0; i < (int)s.length(); i++) {\n    if (s[i] == 'a') {\n        k++;\n    }\n}\ncout << k;`, ans: ['2'], e: 'Mažosios a – dvi.' },
+    { t: 'in', q: 'Ką išves programa? (skaičius atskirk tarpais)', code: `int d[5] = {0};\nint a[7] = {1, 3, 1, 4, 1, 3, 0};\nfor (int i = 0; i < 7; i++) {\n    d[a[i]]++;\n}\nfor (int i = 0; i < 5; i++) {\n    cout << d[i] << " ";\n}`, ans: ['1 3 0 2 1'], e: 'Nulis – 1, vienetas – 3, dvejetas – 0, trejetas – 2, ketvertas – 1.' },
+    { t: 'mc', notrace: true, q: 'Kas negerai šiame kode?', code: `int a[5] = {1, 2, 3, 4, 5};\nfor (int i = 0; i <= 5; i++) {\n    cout << a[i];\n}`, a: ['Nieko', 'Kreipiamasi į a[5], kurio nėra – išeinama už masyvo ribų', 'Trūksta endl', 'Masyvas per trumpas'], c: 1, e: 'Turi būti i < 5.' },
+    { t: 'in', q: 'Ką išves programa?', code: `char c = '7';\nint x = c - '0';\ncout << x * 2;`, ans: ['14'], e: "Simbolis '7' paverčiamas skaičiumi 7." },
+    { t: 'mc', q: 'Kuo skiriasi cin >> s ir getline(cin, s)?', a: ['Niekuo', 'cin >> s nuskaito vieną žodį iki tarpo, getline – visą eilutę', 'getline nuskaito tik skaičius', 'cin >> s nuskaito visą failą'], c: 1, e: 'Sakinio su tarpais nuskaitymui – getline.' }
+  ]
+});
+
+MODS.push({
+  id: 'g10g', part: 'g10', w: 15, short: 'Kibernetinis saugumas', title: 'Kibernetinis saugumas: atakos ir apsauga',
+  lead: 'Dažniausios kibernetinės atakos, kaip jos veikia ir kaip apsisaugoti: sukčiavimas, slaptažodžių atakos, kenkėjiškos programos, viešieji tinklai, atsarginės kopijos.',
+  sum: ['Dažniausiai atakuojamas ne kompiuteris, o žmogus – socialine inžinerija.', 'Ilgas unikalus slaptažodis ir dviejų veiksnių patvirtinimas apsaugo daugumą paskyrų.', 'Atnaujinimai ištaiso spragas, kuriomis naudojasi įsilaužėliai.', 'Taisyklė 3–2–1: trys kopijos, dvi laikmenos, viena kitoje vietoje.'],
+  theory: `
+<h3>Saugumo triada</h3>
+<table><thead><tr><th>Savybė</th><th>Ką saugome</th><th>Pažeidimo pavyzdys</th></tr></thead><tbody>
+<tr><td>Konfidencialumas</td><td>kad duomenis matytų tik turintys teisę</td><td>nutekinti slaptažodžiai</td></tr><tr><td>Vientisumas</td><td>kad duomenys nebūtų pakeisti</td><td>suklastotas pažymys dienyne</td></tr><tr><td>Prieinamumas</td><td>kad sistema veiktų, kai reikia</td><td>svetainė „nulaužta“ užklausų antplūdžiu</td></tr></tbody></table>
+
+<h3>Socialinė inžinerija</h3>
+<p>Užuot laužę sistemą, sukčiai apgauna žmogų: apsimeta banku, mokykla, kurjeriu, draugu ar technine pagalba.</p>
+<ul><li><b>Sukčiavimas el. paštu (phishing)</b> – netikras laiškas su nuoroda į netikrą prisijungimo puslapį.</li><li><b>Sukčiavimas SMS (smishing)</b> – „Jūsų siunta sulaikyta, sumokėkite 1,99 €“.</li><li><b>Skambučiai (vishing)</b> – „Skambina banko saugumo tarnyba, pasakykite kodą“.</li><li><b>Netikri pasiūlymai</b> – nemokami žaidimų priedai mainais į prisijungimo duomenis.</li></ul>
+<p><b>Taisyklė:</b> jokia tikra įstaiga neprašo slaptažodžio ar patvirtinimo kodo. Jei abejoji – nutrauk pokalbį ir susisiek pats oficialiu kontaktu.</p>
+
+<h3>Slaptažodžių atakos</h3>
+<table><thead><tr><th>Ataka</th><th>Kaip veikia</th><th>Apsauga</th></tr></thead><tbody>
+<tr><td>Spėjimas</td><td>bandomi dažni slaptažodžiai (123456, vardas+metai)</td><td>ilgas, neasmeninis slaptažodis</td></tr><tr><td>Perrinkimas</td><td>kompiuteris bando visus derinius</td><td>ilgis: kiekvienas simbolis padaugina galimybių</td></tr><tr><td>Nutekėjusių slaptažodžių naudojimas</td><td>iš vienos svetainės nutekėjęs slaptažodis bandomas kitose</td><td>kiekvienai paskyrai – kitas slaptažodis</td></tr></tbody></table>
+<p>Slaptažodis iš 8 mažųjų raidžių turi 26⁸ ≈ 209 mlrd. variantų – greitam kompiuteriui tai sekundės ar minutės. Iš 16 simbolių frazė (<i>Žalias-Kiškis-Bėga-7</i>) – praktiškai neperrenkama. Patogiausia – <b>slaptažodžių tvarkyklė</b> ir <b>dviejų veiksnių patvirtinimas</b>.</p>
+
+<h3>Spragos ir atnaujinimai</h3>
+<p>Programose pasitaiko klaidų – <b>spragų</b>. Įsilaužėliai jas išnaudoja, kad patektų į sistemą. Gamintojai spragas taiso <b>atnaujinimais</b>, todėl juos reikia diegti kuo greičiau. Seni įrenginiai, kurių gamintojas nebeatnaujina, tampa pavojingi.</p>
+
+<h3>Viešieji tinklai</h3>
+<p>Atvirame Wi-Fi (kavinėje, oro uoste) kiti tinklo naudotojai ar netikras tinklas tuo pačiu pavadinimu gali stebėti nešifruotą srautą. Svarbius veiksmus (bankas) atlik mobiliuoju internetu arba bent įsitikink, kad svetainė naudoja https. VPN šifruoja visą srautą iki VPN tiekėjo.</p>
+
+<h3>Atsarginės kopijos: taisyklė 3–2–1</h3>
+<ul><li><b>3</b> duomenų kopijos (originalas ir dvi atsarginės);</li><li><b>2</b> skirtingose laikmenose (kompiuteris ir išorinis diskas);</li><li><b>1</b> kitoje vietoje (debesyje).</li></ul>
+<p>Tada net išpirkos programa, vagystė ar gaisras nesunaikins svarbių failų.</p>
+
+<h3>Ką daryti, jei įsilaužta</h3>
+<ol><li>Iš saugaus įrenginio pakeisk slaptažodį ir atjunk kitus seansus.</li><li>Įjunk dviejų veiksnių patvirtinimą.</li><li>Patikrink nustatymus: persiuntimo taisykles, prijungtas programas, atkūrimo el. paštą.</li><li>Pakeisk tą patį slaptažodį kitur.</li><li>Įspėk kontaktus ir, jei reikia, praneš (Lietuvoje – NKSC, cert.lt).</li></ol>`,
+  qs: [
+    { t: 'match', q: 'Priskirk saugumo savybę pažeidimui.', pairs: [['Konfidencialumas', 'nutekinti asmens duomenys'], ['Vientisumas', 'suklastotas pažymys dienyne'], ['Prieinamumas', 'svetainė neveikia dėl užklausų antplūdžio']], e: 'Saugumo triada.' },
+    { t: 'mc', q: 'Skambina „banko saugumo tarnyba“ ir prašo pasakyti SMS kodą. Ką daryti?', a: ['Pasakyti kodą', 'Nutraukti pokalbį ir paskambinti bankui oficialiu numeriu', 'Pasakyti tik pusę kodo', 'Paprašyti perskambinti vėliau'], c: 1, e: 'Tikras bankas niekada neprašo kodų.' },
+    { t: 'in', q: 'Kiek skirtingų 4 skaitmenų PIN kodų galima sudaryti (skaitmenys 0–9, gali kartotis)?', ans: ['10000', '10 000'], e: '10⁴ = 10 000.' },
+    { t: 'mc', q: 'Kodėl tą patį slaptažodį naudoti keliose svetainėse pavojinga?', a: ['Jis greičiau pasensta', 'Nutekėjus iš vienos svetainės, jis bus bandomas kitose', 'Svetainės to neleidžia', 'Nepavojinga'], c: 1, e: 'Tai viena dažniausių įsilaužimo priežasčių.' },
+    { t: 'mc', q: 'Kodėl svarbu diegti programų atnaujinimus?', a: ['Kad pasikeistų dizainas', 'Jie ištaiso saugumo spragas', 'Kad kompiuteris būtų sunkesnis', 'Nesvarbu'], c: 1, e: 'Spragomis naudojasi įsilaužėliai.' },
+    { t: 'ord', q: 'Paskyra nulaužta. Surikiuok veiksmus.', items: ['Iš saugaus įrenginio pakeisti slaptažodį', 'Įjungti dviejų veiksnių patvirtinimą', 'Patikrinti nustatymus ir prijungtas programas', 'Pakeisti tą patį slaptažodį kitose paskyrose', 'Įspėti kontaktus'], e: 'Pirmiausia atgauti kontrolę.' },
+    { t: 'mc', q: 'Ką reiškia taisyklė 3–2–1?', a: ['3 slaptažodžiai, 2 paskyros, 1 telefonas', '3 duomenų kopijos, 2 skirtingos laikmenos, 1 kopija kitoje vietoje', '3 antivirusinės programos', '3 kartus per dieną daryti kopiją'], c: 1, e: 'Taip duomenys išlieka net sugedus ar pavogus įrenginį.' },
+    { t: 'multi', q: 'Kurie du ženklai rodo sukčiavimo laišką?', a: ['Skubinimas: „per 1 valandą paskyra bus užblokuota“', 'Asmeninis kreipinys vardu ir laukta informacija', 'Prašoma prisijungti per nuorodą ir įvesti slaptažodį', 'Laiškas iš mokytojos su namų darbu', 'Pranešimas e. dienyne', 'Laiškas, kurį pats užsakei'], c: [0, 2], e: 'Skuba ir slaptažodžio prašymas – tipiniai požymiai.' }
+  ]
+});
+
+// svoriai: kiekvienoje klasėje temos lygiavertės
+['g5', 'g6', 'g7', 'g8', 'g9', 'g10'].forEach(p => { const ms = MODS.filter(m => m.part === p); ms.forEach(m => m.w = Math.round(100 / ms.length)); });
+
 // ===== Tinklų topologijos =====
 {
 const node = (x, y, l) => `<g><rect x="${x - 17}" y="${y - 12}" width="34" height="24" rx="4" class="tpc"/><text x="${x}" y="${y + 5}" class="tpt">${l}</text></g>`;
@@ -5274,12 +6760,12 @@ function traceHTML(code) {
 }
 function codeHelpHTML(q, open) {
   if (!q.code) return '';
-  const tr = traceHTML(q.code), cx = codeExplainHTML(q.code); if (!tr && !cx) return '';
+  const tr = q.notrace ? '' : traceHTML(q.code), cx = codeExplainHTML(q.code); if (!tr && !cx) return '';
   return `<details class="codehelp"${open ? ' open' : ''}><summary>Kaip veikia šis kodas</summary>${tr}${cx ? `<h4>Kodas eilutė po eilutės</h4>${cx}` : ''}</details>`;
 }
 
 // Sugeneruota automatiškai (vbechk/gentr.js): C++ kodo vykdymo lentelės
-const TRACES = {"187a742":[{"loop":"for (int i = 1; i <= 5; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","5"],["3","14"],["4","30"],["5","55"]]}],"1j40xox":[{"loop":"for (int i = 10; i > 0; i -= 3)","h":["i","k"],"r":[["-","0"],["10","1"],["7","2"],["4","3"],["1","4"]]}],"1e1bg":[{"loop":"for (int i = 1; i < 5; i++)","h":["i","m"],"r":[["-","0"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"11rn11p":[{"loop":"while (n > 0)","h":["n","s"],"r":[["1234","0"],["123","4"],["12","7"],["1","9"],["0","10"]]}],"1e7g4vp":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","0"],["3","0"],["4","0"],["5","1"],["6","1"],["7","2"]]}],"5l1vbt":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","s"],"r":[["-","0"],["2","2"],["6","8"],["10","18"]]}],"8lrn0w":[{"loop":"for (int i = k; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 7, 1}"],["1","{5, 7, 7, 1}"],["2","{5, 7, 1, 1}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","5 "],["1","7 "],["2","1 "]]}],"1gmi6eb":[{"loop":"for (int i = 1; i <= 3; i++)","h":["i","k"],"r":[["-","0"],["1","3"],["2","5"],["3","6"]]}],"1vxrgs9":[{"loop":"for (int i = 0; i < 4; i++)","h":["i","b"],"r":[["-","0"],["0","0"],["1","8"],["2","8"],["3","14"]]}],"vkkhdp":[{"loop":"for (int j = 0; j < n - 1; j++)","h":["j","a"],"r":[["-","{7, 3, 9, 4}"],["0","{3, 7, 9, 4}"],["1","{3, 7, 9, 4}"],["2","{3, 7, 4, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","3 "],["1","7 "],["2","4 "],["3","9 "]]}],"hqncwk":[{"loop":"while (x > 1)","h":["x"],"r":[["10"],["3"],["1"]]}],"5ups7p":[{"loop":"for (int i = 0; i < 10; i += 3)","h":["i","išvesta"],"r":[["-",""],["0","0 "],["3","3 "],["6","6 "],["9","9 "]]}],"2g3g4y":[{"loop":"for (int i = 1; i <= 10; i++)","h":["i","s"],"r":[["-","0"],["1","0"],["2","0"],["3","3"],["4","3"],["5","3"],["6","9"],["7","9"],["8","9"],["9","18"],["10","18"]]}],"80onuw":[{"loop":"for (int i = n; i > 2; i--)","h":["i","a"],"r":[["-","{1, 3, 5, 7, 9, 0}"],["5","{1, 3, 5, 7, 9, 9}"],["4","{1, 3, 5, 7, 7, 9}"],["3","{1, 3, 5, 5, 7, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","3 "],["2","4 "],["3","5 "],["4","7 "],["5","9 "]]}],"gdx0qa":[{"loop":"for (int i = 1; i < n - 1; i++)","h":["i","a"],"r":[["-","{2, 4, 6, 8, 10}"],["1","{2, 6, 6, 8, 10}"],["2","{2, 6, 8, 8, 10}"],["3","{2, 6, 8, 10, 10}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","2 "],["1","6 "],["2","8 "],["3","10 "]]}],"osca3t":[{"loop":"for (int i = 1; i <= 30; i++)","h":["i","išvesta"],"r":[["-",""],["1",""],["2",""],["3",""],["4",""],["5",""],["6","6;"],["7",""],["8",""],["9",""],["10",""],["11",""],["12","12;"]],"more":18}],"ippf8t":[{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0",""],["1","2 "],["2",""],["3","4 "],["4",""],["5","6 "],["6",""],["7","8 "],["8",""]]},{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1",""],["2","3 "],["3",""],["4","5 "],["5",""],["6","7 "],["7",""],["8","9 "]]}],"110eqbz":[{"loop":"for (int i = 10; i > 0; i -= 2)","h":["i","s"],"r":[["-","0"],["10","10"],["8","18"],["6","24"],["4","28"],["2","30"]]}],"1fjuvf2":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","1"],["5","2"],["6","2"],["7","3"]]}],"wq33mk":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","2"]]}],"5u4kw9":[{"loop":"for (int i = s.length() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["2","\"c\""],["1","\"cb\""],["0","\"cba\""]]}],"trvfva":[{"loop":"while (ss >> z)","h":["k"],"r":[["0"],["1"],["2"],["3"]]}],"13rtpnr":[{"loop":"for (char c : s)","h":["c","k"],"r":[["-","0"],["'a'","0"],["','","1"],["'b'","1"],["','","2"],["','","3"],["'c'","3"]]}],"octvrn":[{"loop":"for (int i = s.size() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["4","\"s\""],["3","\"sa\""],["2","\"sab\""],["1","\"saba\""],["0","\"sabaL\""]]}],"f7t5lb":[{"loop":"while (getline(ss, x, ';'))","h":["k"],"r":[["0"],["1"],["2"],["3"],["4"]]}],"ncxffw":[{"loop":"while (x != 1)","h":["x","k"],"r":[["6","0"],["3","1"],["10","2"],["5","3"],["16","4"],["8","5"],["4","6"],["2","7"],["1","8"]]}],"74tson":[{"loop":"for (int i = 0; i < 3; i++)","h":["i","s"],"r":[["-","0"],["0","9"],["1","16"],["2","26"]]}],"1lnh1iu":[{"loop":"for (int i = 0; i < s.n; i++)","h":["i","suma"],"r":[["-","0"],["0","2"],["1","9"],["2","13"]]}],"192wixu":[{"loop":"for (auto &r : v)","h":["išvesta"],"r":[[""],["Iguana "],["Katinas "],["Suo "]]}],"7anjvf":[{"loop":"for (auto x : g)","h":["išvesta"],"r":[[""],["Ida "],["Ada "],["Eva "],["Ona "]]}],"8d6oqc":[{"loop":"for (auto x : m)","h":["išvesta"],"r":[[""],["ku2 "],["sp5 "]]}],"wn8a0o":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["9","9 "],["1","1 "],["3","3 "],["4","4 "]]}],"sem1wk":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["4","4"],["3","3"],["1","1"]]}],"nwr40m":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mn"],"r":[["-","0"],["1","1"],["2","1"],["3","3"]]}],"sv9fd0":[{"loop":"for (int i = 0; i < 2; i++)","h":["i","a","k"],"r":[["-","{3, 1, 2}","0"],["0","{1, 2, 3}","2"],["1","{1, 2, 3}","2"]]}],"i4ilbd":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"]]}],"1bltt9p":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"1if68ax":[{"loop":"while (n > 0)","h":["n","k"],"r":[["40521","0"],["4052","1"],["405","2"],["40","3"],["4","4"],["0","5"]]}],"1km2ryx":[{"loop":"while (n > 0)","h":["n","s"],"r":[["40521","0"],["4052","1"],["405","3"],["40","8"],["4","8"],["0","12"]]}],"1ic0tne":[{"loop":"while (b != 0)","h":["a","b"],"r":[["48","18"],["18","12"],["12","6"],["6","0"]]}],"qsyops":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mx"],"r":[["-","0"],["1","1"],["2","2"],["3","2"]]}],"1iun8jx":[{"loop":"while (l <= r)","h":["l","r","z"],"r":[["0","6","0"],["4","6","1"]]}],"14xxjne":[{"loop":"for (int i = v.size() - 1; i >= 0; i--)","h":["i","v"],"r":[["-","{3, 0, 5, 0, 7}"],["4","{3, 0, 5, 0, 7}"],["3","{3, 0, 5, 7}"],["2","{3, 0, 5, 7}"],["1","{3, 5, 7}"],["0","{3, 5, 7}"]]},{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["3","3 "],["5","5 "],["7","7 "]]}],"wncsfb":[{"loop":"while (i < v.size() && v[i] < x)","h":["i"],"r":[["0"],["1"],["2"]]},{"loop":"for (int y : v)","h":["y","išvesta"],"r":[["-",""],["1","1 "],["3","3 "],["5","5 "],["7","7 "],["9","9 "]]}],"pyrbii":[{"loop":"for (int x : a)","h":["x","p"],"r":[["-","1"],["3","3"],["4","12"],["2","24"],["5","120"]]}],"aucyqp":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","išvesta"],"r":[["-",""],["2","2 "],["6","6 "],["10","10 "]]}],"s5esby":[{"loop":"while (n > 1)","h":["n","k"],"r":[["100","0"],["50","1"],["25","2"],["12","3"],["6","4"],["3","5"],["1","6"]]}],"4a25iq":[{"loop":"for (int i = 1; i <= 4; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","3"],["3","6"],["4","10"]]}],"138yzla":[{"loop":"while (i < 5)","h":["išvesta"],"r":[[""],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"],["0"]],"more":203273}],"1ec91bx":[{"loop":"for (int i = 2; i <= 10; i += 2)","h":["i","s"],"r":[["-","0"],["2","4"],["4","20"],["6","56"],["8","120"],["10","220"]]}],"1e6gq17":[{"loop":"while (n > 0)","h":["n","k"],"r":[["2026","0"],["202","0"],["20","1"],["2","1"],["0","2"]]}],"1svrrqt":[{"loop":"for (int i = 1; i <= 20; i++)","h":["i","k"],"r":[["-","0"],["1","1"],["2","2"],["3","2"],["4","3"],["5","4"],["6","4"],["7","4"],["8","4"],["9","4"],["10","5"],["11","5"],["12","5"]],"more":8}],"1sz3830":[{"loop":"for (int j = 0; j < 3; j++)","h":["j","a"],"r":[["-","{5, 1, 4, 2}"],["0","{1, 5, 4, 2}"],["1","{1, 4, 5, 2}"],["2","{1, 4, 2, 5}"]]},{"loop":"for (int i = 0; i < 4; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","4 "],["2","2 "],["3","5 "]]}],"1qbt3le":[{"loop":"for (int i = 0; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 9, 1}"],["0","{1, 2, 9, 5}"],["1","{1, 2, 9, 5}"],["2","{1, 2, 5, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","2 "],["2","5 "],["3","9 "]]}],"1ja8lv3":[{"loop":"for (int i = 0; i < 6; i++)","h":["i","k","p"],"r":[["-","0","-1"],["0","0","-1"],["1","1","1"],["2","2","1"],["3","2","1"],["4","3","1"],["5","3","1"]]}]};
+const TRACES = {"187a742":[{"loop":"for (int i = 1; i <= 5; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","5"],["3","14"],["4","30"],["5","55"]]}],"1j40xox":[{"loop":"for (int i = 10; i > 0; i -= 3)","h":["i","k"],"r":[["-","0"],["10","1"],["7","2"],["4","3"],["1","4"]]}],"1e1bg":[{"loop":"for (int i = 1; i < 5; i++)","h":["i","m"],"r":[["-","0"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"11rn11p":[{"loop":"while (n > 0)","h":["n","s"],"r":[["1234","0"],["123","4"],["12","7"],["1","9"],["0","10"]]}],"1e7g4vp":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","0"],["3","0"],["4","0"],["5","1"],["6","1"],["7","2"]]}],"5l1vbt":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","s"],"r":[["-","0"],["2","2"],["6","8"],["10","18"]]}],"8lrn0w":[{"loop":"for (int i = k; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 7, 1}"],["1","{5, 7, 7, 1}"],["2","{5, 7, 1, 1}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","5 "],["1","7 "],["2","1 "]]}],"1gmi6eb":[{"loop":"for (int i = 1; i <= 3; i++)","h":["i","k"],"r":[["-","0"],["1","3"],["2","5"],["3","6"]]}],"1vxrgs9":[{"loop":"for (int i = 0; i < 4; i++)","h":["i","b"],"r":[["-","0"],["0","0"],["1","8"],["2","8"],["3","14"]]}],"vkkhdp":[{"loop":"for (int j = 0; j < n - 1; j++)","h":["j","a"],"r":[["-","{7, 3, 9, 4}"],["0","{3, 7, 9, 4}"],["1","{3, 7, 9, 4}"],["2","{3, 7, 4, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","3 "],["1","7 "],["2","4 "],["3","9 "]]}],"hqncwk":[{"loop":"while (x > 1)","h":["x"],"r":[["10"],["3"],["1"]]}],"5ups7p":[{"loop":"for (int i = 0; i < 10; i += 3)","h":["i","išvesta"],"r":[["-",""],["0","0 "],["3","3 "],["6","6 "],["9","9 "]]}],"2g3g4y":[{"loop":"for (int i = 1; i <= 10; i++)","h":["i","s"],"r":[["-","0"],["1","0"],["2","0"],["3","3"],["4","3"],["5","3"],["6","9"],["7","9"],["8","9"],["9","18"],["10","18"]]}],"80onuw":[{"loop":"for (int i = n; i > 2; i--)","h":["i","a"],"r":[["-","{1, 3, 5, 7, 9, 0}"],["5","{1, 3, 5, 7, 9, 9}"],["4","{1, 3, 5, 7, 7, 9}"],["3","{1, 3, 5, 5, 7, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","3 "],["2","4 "],["3","5 "],["4","7 "],["5","9 "]]}],"gdx0qa":[{"loop":"for (int i = 1; i < n - 1; i++)","h":["i","a"],"r":[["-","{2, 4, 6, 8, 10}"],["1","{2, 6, 6, 8, 10}"],["2","{2, 6, 8, 8, 10}"],["3","{2, 6, 8, 10, 10}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","2 "],["1","6 "],["2","8 "],["3","10 "]]}],"osca3t":[{"loop":"for (int i = 1; i <= 30; i++)","h":["i","išvesta"],"r":[["-",""],["1",""],["2",""],["3",""],["4",""],["5",""],["6","6;"],["7",""],["8",""],["9",""],["10",""],["11",""],["12","12;"]],"more":18}],"ippf8t":[{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0",""],["1","2 "],["2",""],["3","4 "],["4",""],["5","6 "],["6",""],["7","8 "],["8",""]]},{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1",""],["2","3 "],["3",""],["4","5 "],["5",""],["6","7 "],["7",""],["8","9 "]]}],"110eqbz":[{"loop":"for (int i = 10; i > 0; i -= 2)","h":["i","s"],"r":[["-","0"],["10","10"],["8","18"],["6","24"],["4","28"],["2","30"]]}],"1fjuvf2":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","1"],["5","2"],["6","2"],["7","3"]]}],"wq33mk":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","2"]]}],"5u4kw9":[{"loop":"for (int i = s.length() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["2","\"c\""],["1","\"cb\""],["0","\"cba\""]]}],"trvfva":[{"loop":"while (ss >> z)","h":["k"],"r":[["0"],["1"],["2"],["3"]]}],"13rtpnr":[{"loop":"for (char c : s)","h":["c","k"],"r":[["-","0"],["'a'","0"],["','","1"],["'b'","1"],["','","2"],["','","3"],["'c'","3"]]}],"octvrn":[{"loop":"for (int i = s.size() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["4","\"s\""],["3","\"sa\""],["2","\"sab\""],["1","\"saba\""],["0","\"sabaL\""]]}],"f7t5lb":[{"loop":"while (getline(ss, x, ';'))","h":["k"],"r":[["0"],["1"],["2"],["3"],["4"]]}],"ncxffw":[{"loop":"while (x != 1)","h":["x","k"],"r":[["6","0"],["3","1"],["10","2"],["5","3"],["16","4"],["8","5"],["4","6"],["2","7"],["1","8"]]}],"74tson":[{"loop":"for (int i = 0; i < 3; i++)","h":["i","s"],"r":[["-","0"],["0","9"],["1","16"],["2","26"]]}],"1lnh1iu":[{"loop":"for (int i = 0; i < s.n; i++)","h":["i","suma"],"r":[["-","0"],["0","2"],["1","9"],["2","13"]]}],"192wixu":[{"loop":"for (auto &r : v)","h":["išvesta"],"r":[[""],["Iguana "],["Katinas "],["Suo "]]}],"7anjvf":[{"loop":"for (auto x : g)","h":["išvesta"],"r":[[""],["Ida "],["Ada "],["Eva "],["Ona "]]}],"8d6oqc":[{"loop":"for (auto x : m)","h":["išvesta"],"r":[[""],["ku2 "],["sp5 "]]}],"wn8a0o":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["9","9 "],["1","1 "],["3","3 "],["4","4 "]]}],"sem1wk":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["4","4"],["3","3"],["1","1"]]}],"nwr40m":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mn"],"r":[["-","0"],["1","1"],["2","1"],["3","3"]]}],"sv9fd0":[{"loop":"for (int i = 0; i < 2; i++)","h":["i","a","k"],"r":[["-","{3, 1, 2}","0"],["0","{1, 2, 3}","2"],["1","{1, 2, 3}","2"]]}],"i4ilbd":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"]]}],"1bltt9p":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"1if68ax":[{"loop":"while (n > 0)","h":["n","k"],"r":[["40521","0"],["4052","1"],["405","2"],["40","3"],["4","4"],["0","5"]]}],"1km2ryx":[{"loop":"while (n > 0)","h":["n","s"],"r":[["40521","0"],["4052","1"],["405","3"],["40","8"],["4","8"],["0","12"]]}],"1ic0tne":[{"loop":"while (b != 0)","h":["a","b"],"r":[["48","18"],["18","12"],["12","6"],["6","0"]]}],"qsyops":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mx"],"r":[["-","0"],["1","1"],["2","2"],["3","2"]]}],"1iun8jx":[{"loop":"while (l <= r)","h":["l","r","z"],"r":[["0","6","0"],["4","6","1"]]}],"14xxjne":[{"loop":"for (int i = v.size() - 1; i >= 0; i--)","h":["i","v"],"r":[["-","{3, 0, 5, 0, 7}"],["4","{3, 0, 5, 0, 7}"],["3","{3, 0, 5, 7}"],["2","{3, 0, 5, 7}"],["1","{3, 5, 7}"],["0","{3, 5, 7}"]]},{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["3","3 "],["5","5 "],["7","7 "]]}],"wncsfb":[{"loop":"while (i < v.size() && v[i] < x)","h":["i"],"r":[["0"],["1"],["2"]]},{"loop":"for (int y : v)","h":["y","išvesta"],"r":[["-",""],["1","1 "],["3","3 "],["5","5 "],["7","7 "],["9","9 "]]}],"pyrbii":[{"loop":"for (int x : a)","h":["x","p"],"r":[["-","1"],["3","3"],["4","12"],["2","24"],["5","120"]]}],"aucyqp":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","išvesta"],"r":[["-",""],["2","2 "],["6","6 "],["10","10 "]]}],"s5esby":[{"loop":"while (n > 1)","h":["n","k"],"r":[["100","0"],["50","1"],["25","2"],["12","3"],["6","4"],["3","5"],["1","6"]]}],"4a25iq":[{"loop":"for (int i = 1; i <= 4; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","3"],["3","6"],["4","10"]]}],"1ec91bx":[{"loop":"for (int i = 2; i <= 10; i += 2)","h":["i","s"],"r":[["-","0"],["2","4"],["4","20"],["6","56"],["8","120"],["10","220"]]}],"1e6gq17":[{"loop":"while (n > 0)","h":["n","k"],"r":[["2026","0"],["202","0"],["20","1"],["2","1"],["0","2"]]}],"1svrrqt":[{"loop":"for (int i = 1; i <= 20; i++)","h":["i","k"],"r":[["-","0"],["1","1"],["2","2"],["3","2"],["4","3"],["5","4"],["6","4"],["7","4"],["8","4"],["9","4"],["10","5"],["11","5"],["12","5"]],"more":8}],"1sz3830":[{"loop":"for (int j = 0; j < 3; j++)","h":["j","a"],"r":[["-","{5, 1, 4, 2}"],["0","{1, 5, 4, 2}"],["1","{1, 4, 5, 2}"],["2","{1, 4, 2, 5}"]]},{"loop":"for (int i = 0; i < 4; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","4 "],["2","2 "],["3","5 "]]}],"1qbt3le":[{"loop":"for (int i = 0; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 9, 1}"],["0","{1, 2, 9, 5}"],["1","{1, 2, 9, 5}"],["2","{1, 2, 5, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","2 "],["2","5 "],["3","9 "]]}],"1ja8lv3":[{"loop":"for (int i = 0; i < 6; i++)","h":["i","k","p"],"r":[["-","0","-1"],["0","0","-1"],["1","1","1"],["2","2","1"],["3","2","1"],["4","3","1"],["5","3","1"]]}],"ozb85f":[{"loop":"for (int i = 10; i >= 1; i -= 3)","h":["i","išvesta"],"r":[["-",""],["10","10 "],["7","7 "],["4","4 "],["1","1 "]]}],"v47knm":[{"loop":"for (int i = 1; i <= 4; i++)","h":["i","s"],"r":[["-","0"],["1","2"],["2","6"],["3","12"],["4","20"]]}],"tdlkdk":[{"loop":"while (n > 1)","h":["n","k"],"r":[["100","0"],["50","1"],["25","2"],["12","3"],["6","4"],["3","5"],["1","6"]]}],"9qoe6k":[{"loop":"for (int i = 1; i <= 6; i++)","h":["i","p"],"r":[["-","1"],["1","1"],["2","2"],["3","6"],["4","24"],["5","120"],["6","720"]]}],"nkmzxc":[{"loop":"for (int i = 0; i < 4; i++)","h":["i","k"],"r":[["-","0"],["0","3"],["1","6"],["2","9"],["3","12"]]}],"1ld1e82":[{"loop":"for (int i = 1; i <= 30; i++)","h":["i","k"],"r":[["-","0"],["1","0"],["2","0"],["3","1"],["4","1"],["5","1"],["6","2"],["7","2"],["8","2"],["9","3"],["10","3"],["11","3"],["12","4"]],"more":18}],"1a6hnbo":[{"loop":"for (int i = 1; i <= 100; i *= 3)","h":["i","išvesta"],"r":[["-",""],["1","1 "],["3","3 "],["9","9 "],["27","27 "],["81","81 "]]}],"d49zgu":[{"loop":"for (int i = 0; i < 6; i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","1"],["2","1"],["3","2"],["4","2"],["5","3"]]}],"94w68c":[{"loop":"for (int i = 0; i < 5 / 2; i++)","h":["i","a"],"r":[["-","{1, 2, 3, 4, 5}"],["0","{5, 2, 3, 4, 1}"],["1","{5, 4, 3, 2, 1}"]]},{"loop":"for (int i = 0; i < 5; i++)","h":["i","išvesta"],"r":[["-",""],["0","5 "],["1","4 "],["2","3 "],["3","2 "],["4","1 "]]}],"1yj5g7m":[{"loop":"for (int i = 1; i < 5; i++)","h":["i","m"],"r":[["-","0"],["1","1"],["2","1"],["3","1"],["4","1"]]}],"7pifbx":[{"loop":"for (int i = 0; i < (int)s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","1"],["2","1"],["3","1"],["4","2"],["5","2"]]}],"mb6ylf":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","3 "],["2","0 "],["3","2 "],["4","1 "]]}]};
 
 // ===== Programa =====
 {
@@ -5529,10 +7015,20 @@ function modPage(m) {
 }
 
 // ---------- programavimo užduotys ----------
+// ---------- darbo būdas: failai arba klaviatūra/ekranas ----------
+const isGradeTask = t => /^g\d/.test(t.mod || '');
+const ioMode = t => (P.iomode === 'file' || P.iomode === 'con') ? P.iomode : (t.io || (isGradeTask(t) ? 'con' : 'file'));
+const solCon = s => s.replace(/#include <fstream>/, '#include <iostream>').split('\n').filter(l => !/^\s*(ifstream|ofstream)\s+\w+\(.*\);/.test(l)).join('\n').replace(/\bfin\b/g, 'cin').replace(/\bfout\b/g, 'cout');
+const unknownCount = t => /while \(getline\(f|nežinomas eilučių|nežinomas skaičius|eilučių skaičius nežinomas/.test((t.sol || '') + t.text);
+function ioSwitchHTML(t) {
+  const m = ioMode(t);
+  return `<div class="ioswitch" role="group" aria-label="Darbo būdas"><span>Duomenys:</span><button type="button" data-io="con" class="${m === 'con' ? 'on' : ''}">⌨ Klaviatūra ir ekranas</button><button type="button" data-io="file" class="${m === 'file' ? 'on' : ''}">📄 Failai ${esc(t.inFile)} / ${esc(t.outFile)}</button></div>
+  ${m === 'con' ? `<p class="ionote">Sprendžiama <b>be failų</b>: duomenis nuskaityk su <code>cin</code>, rezultatus išvesk su <code>cout</code>. Kur sąlygoje parašyta „faile ${esc(t.inFile)}“, tai reiškia duomenis, kuriuos įvedi klaviatūra, o „į failą ${esc(t.outFile)}“ – išvedimą į ekraną.${unknownCount(t) ? ' Kai duomenų kiekis nežinomas, įvedę duomenis paspausk <kbd>Ctrl</kbd> + <kbd>Z</kbd> ir <kbd>Enter</kbd> (Windows) arba <kbd>Ctrl</kbd> + <kbd>D</kbd> (Linux, macOS).' : ''} VBE egzamine duomenys visada skaitomi iš failo.</p>` : ''}`;
+}
 function taskHTML(t) {
   return `<article class="task" id="task-${t.id}"><header><span class="tid">${t.id}</span><h2>${esc(t.title)}</h2>${P.tk[t.id] ? '<span class="solved">Išspręsta</span>' : ''}</header>
-  <div class="prose">${t.text}</div>
-  <div class="io"><div><h4>${t.inFile} (pavyzdys)</h4>${C(t.sample)}</div><div><h4>${t.outFile}</h4>${C(t.solve(t.sample))}</div></div>
+  ${ioSwitchHTML(t)}<div class="prose">${t.text}</div>
+  ${ioBoxHTML(t, ioMode(t))}
   <div class="why"><h4>Kaip gaunamas rezultatas</h4><p>${esc(t.explain)}</p></div>
   <div class="hints">${t.hints.map((h, i) => `<details${i ? ' hidden' : ''}><summary>${i + 1} užuomina</summary><p>${esc(h)}</p></details>`).join('')}</div>
   ${checkerHTML(t)}${t.sol ? `<div class="solbox">${solHTML(t)}</div>` : ''}<div class="row"><button type="button" data-rv>Pateikti visą programą vertinti →</button><span class="muted">Įvertins kodą pagal egzamino kriterijus ir parašys komentarus.</span></div></article>`;
@@ -5541,13 +7037,17 @@ const SOL_TRIES = 3;
 function solHTML(t) {
   const n = (P.ta && P.ta[t.id]) || 0;
   if (!P.tk[t.id] && n < SOL_TRIES) return `<p class="muted">🔒 Pavyzdinis sprendimas su paaiškinimais atsivers, kai užduotį išspręsi arba po ${SOL_TRIES} nesėkmingų patikrinimų (liko ${SOL_TRIES - n}).</p>`;
-  return `<details class="codehelp"><summary>Pavyzdinis sprendimas su paaiškinimais</summary><p class="muted">Palygink su savo programa: ne tik ar rezultatas sutampa, bet ir kaip suskirstytas kodas, kokie kintamųjų vardai. Žemiau – kiekviena eilutė paaiškinta.</p>${C(t.sol)}<h4>Kodas eilutė po eilutės</h4>${codeExplainHTML(t.sol)}</details>`;
+  return `<details class="codehelp"><summary>Pavyzdinis sprendimas su paaiškinimais</summary><p class="muted">Palygink su savo programa: ne tik ar rezultatas sutampa, bet ir kaip suskirstytas kodas, kokie kintamųjų vardai. Žemiau – kiekviena eilutė paaiškinta.</p>${(s => `${C(s)}<h4>Kodas eilutė po eilutės</h4>${codeExplainHTML(s)}`)(ioMode(t) === 'con' ? solCon(t.sol) : t.sol)}</details>`;
 }
-function checkerHTML(t, examMode) {
+function ioBoxHTML(t, mode) { return mode === 'con' ? `<div class="io"><div><h4>Įvestis (pavyzdys)</h4>${C(t.sample)}</div><div><h4>Išvestis ekrane</h4>${C(t.solve(t.sample))}</div></div>` : `<div class="io"><div><h4>${t.inFile} (pavyzdys)</h4>${C(t.sample)}</div><div><h4>${t.outFile}</h4>${C(t.solve(t.sample))}</div></div>`; }
+function checkerHTML(t, examMode, mode) {
+  mode = mode || (examMode ? 'file' : ioMode(t));
+  const L1 = mode === 'con' ? '1. Paleisk programą ir įvesk (galima įklijuoti) šiuos duomenis' : `1. Įrašyk šiuos duomenis į failą <code>${t.inFile}</code> programos aplanke`;
+  const L2 = mode === 'con' ? '2. Nukopijuok, ką programa išvedė ekrane, ir įklijuok čia' : `2. Paleisk programą ir įklijuok failo <code>${t.outFile}</code> turinį`;
   return `<div class="check"><h4>${examMode ? 'Egzamino testas' : 'Patikrink savo programą'}</h4>
   ${examMode ? '' : `<div class="row"><button type="button" data-g="s">Pavyzdys</button><button type="button" data-g="m">Mažas testas</button><button type="button" data-g="b">Didelis testas</button></div>`}
-  <div class="ck-io" ${examMode ? '' : 'hidden'}><div><label>1. Įrašyk šiuos duomenis į failą <code>${t.inFile}</code> programos aplanke</label>${C('')}</div>
-  <div><label>2. Paleisk programą ir įklijuok failo <code>${t.outFile}</code> turinį</label><textarea rows="8" spellcheck="false"></textarea>${examMode ? '' : '<div class="row"><button type="button" class="pri" data-c>Tikrinti</button></div>'}</div></div>
+  <div class="ck-io" ${examMode ? '' : 'hidden'}><div><label>${L1}</label>${C('')}</div>
+  <div><label>${L2}</label><textarea rows="8" spellcheck="false"></textarea>${examMode ? '' : '<div class="row"><button type="button" class="pri" data-c>Tikrinti</button></div>'}</div></div>
   <div class="verdict" aria-live="polite"></div></div>`;
 }
 const outLines = s => s.replace(/\r/g, '').split('\n').map(l => l.trim().split(/\s+/).join(' ')).filter(Boolean);
@@ -5559,6 +7059,7 @@ function compareOut(exp, got) {
 }
 function bindTask(t, m) {
   const el = document.getElementById('task-' + t.id); let inp = '', exp = '';
+  el.querySelectorAll('[data-io]').forEach(b => b.onclick = () => { P.iomode = b.dataset.io; save(); modPage(m); const n = document.getElementById('task-' + t.id); if (n) n.scrollIntoView({ block: 'start' }); });
   el.querySelector('[data-rv]').onclick = () => { REV.task = t.id; REV.test = t.sample; REV.testFor = t.id; REV.out = ''; location.hash = 'ikelti'; };
   const ds = el.querySelectorAll('.hints details'); ds.forEach((d, i) => d.addEventListener('toggle', () => { if (d.open && ds[i + 1]) ds[i + 1].hidden = false; }));
   el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
@@ -5568,11 +7069,11 @@ function bindTask(t, m) {
   });
   el.querySelector('[data-c]').onclick = () => {
     const got = el.querySelector('textarea').value, v = el.querySelector('.verdict');
-    if (!got.trim()) { v.innerHTML = '<p class="badt">Įklijuok rezultatų failo turinį.</p>'; return; }
+    if (!got.trim()) { v.innerHTML = `<p class="badt">Įklijuok ${ioMode(t) === 'con' ? 'tai, ką programa išvedė ekrane' : 'rezultatų failo turinį'}.</p>`; return; }
     const r = compareOut(exp, got);
     if (!r.ok) { P.ta = P.ta || {}; P.ta[t.id] = (P.ta[t.id] || 0) + 1; save(); }
     setTimeout(() => { const sb = el.querySelector('.solbox'); if (sb && t.sol) sb.innerHTML = solHTML(t); }, 0);
-    if (r.ok) { v.innerHTML = '<p class="okt"><b>Teisingai!</b> Rezultatų failas sutampa.</p>'; if (!P.tk[t.id]) { P.tk[t.id] = true; save(); renderNav(m.id); const h = el.querySelector('header'); if (!h.querySelector('.solved')) h.insertAdjacentHTML('beforeend', '<span class="solved">Išspręsta</span>'); const sm = main.querySelector('[data-k=tk] small'); if (sm) sm.textContent = `${tOk(m)}/${mTasks(m).length}`; } }
+    if (r.ok) { v.innerHTML = '<p class="okt"><b>Teisingai!</b> Rezultatai sutampa.</p>'; if (!P.tk[t.id]) { P.tk[t.id] = true; save(); renderNav(m.id); const h = el.querySelector('header'); if (!h.querySelector('.solved')) h.insertAdjacentHTML('beforeend', '<span class="solved">Išspręsta</span>'); const sm = main.querySelector('[data-k=tk] small'); if (sm) sm.textContent = `${tOk(m)}/${mTasks(m).length}`; } }
     else v.innerHTML = `<p class="badt"><b>Yra skirtumų.</b> Sutampa ${r.same} iš ${r.total} eilučių. ${r.first + 1}-oje eilutėje laukta <b>${esc(r.a[r.first] ?? '(nieko)')}</b>, gauta <b>${esc(r.b[r.first] ?? '(nieko)')}</b>.</p><details><summary>Rodyti laukiamą rezultatą</summary><pre class="tall">${esc(exp)}</pre></details>`;
   };
 }
@@ -5728,19 +7229,23 @@ function analyzeCpp(src, t) {
     fmt: (/\bfixed\b/.test(noS) && /setprecision\s*\(\s*\d/.test(noS)) || /%\.\d+[fl]/.test(noC),
     dbl: /\b(double|float)\b/.test(noS) || /\d\.\d/.test(noS), sort: /\bsort\s*\(/.test(noS) || /\bswap\s*\(/.test(noS) || (/for[\s\S]*for/.test(noS) && /\[\s*\w+\s*\+\s*1\s*\]/.test(noS))
   };
-  if (f.struct) add('ok', 'Duomenų struktūros', `Aprašyta struktūra: ${structs.join(', ')}.`);
+  const con = ioMode(t) === 'con', small = isGradeTask(t);
+  if (con) { f.inOk = /\bcin\s*>>|getline\s*\(\s*cin\b/.test(noS); f.outOk = /\bcout\s*<</.test(noS); f.readFn = true; }
+  if (small) { f.struct = true; }
+  if (small) {} else if (f.struct) add('ok', 'Duomenų struktūros', `Aprašyta struktūra: ${structs.join(', ')}.`);
   else add('bad', 'Nėra duomenų struktūros', 'Vieno įrašo duomenis (pvz., vardą ir taškus) laikyk vienoje struktūroje (struct). Egzamine už tai skiriami atskiri taškai.');
-  if (f.inOk) add('ok', 'Duomenų failas', `Skaitoma iš ${t.inFile}.`);
+  if (con) { if (f.inOk) add('ok', 'Įvestis', 'Duomenys nuskaitomi su cin.'); else add('bad', 'Nerasta įvestis', 'Sprendžiant be failų duomenys nuskaitomi su cin >> …'); if (f.outOk) add('ok', 'Išvestis', 'Rezultatai išvedami su cout.'); else add('bad', 'Nerasta išvestis', 'Rezultatus išvesk su cout << …'); }
+  else if (f.inOk) add('ok', 'Duomenų failas', `Skaitoma iš ${t.inFile}.`);
   else if (f.inAny) add('bad', 'Neteisingas duomenų failo vardas', `Sąlygoje nurodytas failas ${t.inFile}${inNames.length ? `, o programoje – ${inNames.join(', ')}` : ''}. Vardas turi sutapti tiksliai, įskaitant didžiąsias raides ir plėtinį.`);
   else add('bad', 'Duomenys neskaitomi iš failo', `Egzamine duomenys skaitomi iš failo ${t.inFile} naudojant ifstream, o ne įvedami klaviatūra (cin).`);
-  if (f.outOk) add('ok', 'Rezultatų failas', `Rašoma į ${t.outFile}.`);
+  if (con) {} else if (f.outOk) add('ok', 'Rezultatų failas', `Rašoma į ${t.outFile}.`);
   else if (f.outAny) add('bad', 'Neteisingas rezultatų failo vardas', `Rezultatai turi būti įrašyti į ${t.outFile}.`);
   else add('bad', 'Rezultatai nerašomi į failą', `Naudok ofstream fout("${t.outFile}"); ir rašyk fout << ..., o ne cout.`);
-  if (f.readFn) add('ok', 'Skaitymas funkcija', 'Duomenys skaitomi atskiroje funkcijoje.');
+  if (con || small) {} else if (f.readFn) add('ok', 'Skaitymas funkcija', 'Duomenys skaitomi atskiroje funkcijoje.');
   else add('warn', 'Skaitymas ne funkcijoje', 'Duomenų skaitymą perkelk į atskirą funkciją, pvz., void Skaityti(vector<Irasas> &v). Egzamine už tai skiriama dalis taškų.');
   if (gVar.length) add('bad', 'Globalieji kintamieji', `Rasta: ${gVar.slice(0, 4).map(x => '„' + x.s.replace(/\s+/g, ' ').slice(0, 40) + '“ (' + x.line + ' eil.)').join(', ')}. Egzamine jų naudoti negalima – kintamuosius aprašyk main funkcijoje ir perduok funkcijoms parametrais. Konstantos (const) leidžiamos.`, gVar[0].line);
   else add('ok', 'Be globaliųjų kintamųjų', 'Duomenys perduodami parametrais.');
-  if (f.funcs >= 2) add('ok', 'Funkcijos', `Be main parašyta funkcijų: ${f.funcs} (${userF.map(x => x.name).join(', ')}).`);
+  if (small) {} else if (f.funcs >= 2) add('ok', 'Funkcijos', `Be main parašyta funkcijų: ${f.funcs} (${userF.map(x => x.name).join(', ')}).`);
   else if (f.funcs === 1) add('warn', 'Mažai funkcijų', 'Programą verta skaidyti į kelias funkcijas: skaitymą, skaičiavimus, rašymą.');
   else add('bad', 'Nėra funkcijų', 'Visa programa parašyta main funkcijoje. Išskaidyk ją: Skaityti, Skaičiuoti, Rašyti.');
   const byVal = userF.flatMap(fn => fn.params.split(',').map(p => p.trim()).filter(p => p && !p.includes('&') && !p.includes('*') && !/\[\s*\]/.test(p) && (/vector\s*</.test(p) || structs.some(s => new RegExp('^(const\\s+)?' + s + '\\b').test(p)))).map(p => ({ fn: fn.name, p, line: fn.line })));
@@ -5753,13 +7258,19 @@ function analyzeCpp(src, t) {
   const hard = [...new Set(lits.filter(l => sf.has(l)))];
   if (hard.length >= 2) add('warn', 'Duomenys įrašyti į kodą', `Kode yra reikšmių iš duomenų failo (${hard.slice(0, 3).join(', ')}). Programa turi veikti su bet kokiais duomenimis – kategorijų sąrašą sudaryk skaitydamas failą.`);
   if (comments >= 3) add('ok', 'Komentarai', `Rasta komentarų: ${comments}.`); else add('warn', 'Mažai komentarų', 'Trumpai pakomentuok, ką daro kiekviena funkcija – egzamine vertinamas ir kodo stilius.');
-  return { R, f };
+  return { R, f, small, con };
 }
 
 function grade(t, an, runs) {
   const f = an.f, crit = [];
   const corr = runs.length ? runs.reduce((s, r) => s + (r.cmp ? r.cmp.same / r.cmp.total : 0), 0) / runs.length : 0;
   const anyRead = runs.some(r => r.cmp && r.cmp.same > 0);
+  if (an.small) {
+    crit.push(['Rezultatų teisingumas', Math.round(corr * 7 * 2) / 2, 7]);
+    crit.push([an.con ? 'Įvestis ir išvestis' : 'Darbas su failais', (f.inOk ? 1 : 0) + (f.outOk ? 1 : 0), 2]);
+    crit.push(['Kodo kokybė', (f.globals.length ? 0 : 0.5) + (f.comments >= 2 ? 0.5 : 0), 1]);
+    return { crit, got: crit.reduce((s, c) => s + c[1], 0), max: 10, corr };
+  }
   crit.push(['Duomenų struktūros', f.struct ? 2 : 0, 2]);
   crit.push(['Duomenų skaitymas iš failo', (f.inOk ? 2 : 0) + (f.readFn ? 2 : 0) + (anyRead ? 2 : 0), 6]);
   crit.push(['Rezultatų teisingumas', Math.round(corr * 16 * 2) / 2, 16]);
@@ -5782,7 +7293,7 @@ function reviewPage() {
    <label class="drop" id="rvDrop"><input type="file" id="rvF" accept=".cpp,.cc,.cxx,.txt"><b id="rvFn">${REV.name ? esc(REV.name) : 'Pasirink .cpp failą'}</b><span>arba nutempk jį čia</span></label>
    <details ${REV.code && !REV.name ? 'open' : ''}><summary>…arba įklijuok kodą</summary><textarea id="rvCode" rows="10" spellcheck="false">${esc(REV.name ? '' : REV.code)}</textarea></details></div>
   <div class="st"><h3><span>3</span> Rezultatų failas</h3>
-   <p class="muted">Įrašyk šiuos duomenis į failą <code>${t.inFile}</code> programos aplanke, paleisk programą ir įkelk gautą <code>${t.outFile}</code>. Be rezultatų failo bus įvertintas tik kodas.</p>
+   <p class="muted">${ioMode(t) === 'con' ? 'Paleisk programą, įvesk šiuos duomenis ir įklijuok, ką ji išvedė ekrane. Be rezultatų bus įvertintas tik kodas.' : `Įrašyk šiuos duomenis į failą <code>${t.inFile}</code> programos aplanke, paleisk programą ir įkelk gautą <code>${t.outFile}</code>. Be rezultatų failo bus įvertintas tik kodas.`}</p>
    ${C(REV.test)}<div class="row"><button type="button" id="rvNew">Kitas testas</button><button type="button" id="rvS">Pavyzdys</button></div>
    <label class="drop sm"><input type="file" id="rvO" accept=".txt"><b id="rvOn">Įkelti ${t.outFile}</b></label>
    <details><summary>…arba įklijuok rezultatų failo turinį</summary><textarea id="rvOut" rows="6" spellcheck="false">${esc(REV.out)}</textarea></details></div>
@@ -5820,7 +7331,7 @@ async function evaluate(t) {
   if (g.corr === 1) { P.tk[t.id] = true; }
   (P.sub ||= []).push({ task: t.id, d: new Date().toISOString(), got: g.got, max: g.max }); save(); renderNav('ikelti');
   const ic = { ok: '✓', warn: '!', bad: '✗' }, order = { bad: 0, warn: 1, ok: 2 };
-  res.innerHTML = `<div class="report"><div class="rhead"><div><p class="kicker">${t.id}. ${esc(t.title)}</p><span class="big">≈ ${g.got}<small> / 30 tšk.</small></span></div><p>${g.corr === 1 ? 'Rezultatai teisingi visuose testuose.' : runs.length ? `Rezultatų teisingumas: ${Math.round(g.corr * 100)} %.` : ''}</p></div>
+  res.innerHTML = `<div class="report"><div class="rhead"><div><p class="kicker">${t.id}. ${esc(t.title)}</p><span class="big">≈ ${g.got}<small> / ${g.max} tšk.</small></span></div><p>${g.corr === 1 ? 'Rezultatai teisingi visuose testuose.' : runs.length ? `Rezultatų teisingumas: ${Math.round(g.corr * 100)} %.` : ''}</p></div>
   ${note ? `<p class="warnbox">${esc(note)}</p>` : ''}
   <table class="hist"><thead><tr><th>Kriterijus</th><th>Taškai</th></tr></thead><tbody>${g.crit.map(c => `<tr><td>${c[0]}</td><td class="num">${c[1]} / ${c[2]}</td></tr>`).join('')}</tbody></table>
   <h3>Komentarai</h3><ul class="cmts">${an.R.sort((a, b) => order[a.lv] - order[b.lv]).map(c => `<li class="${c.lv}"><i>${ic[c.lv]}</i><div><b>${esc(c.title)}</b>${c.line ? ` <small>(${c.line} eil.)</small>` : ''}<br>${esc(c.text)}</div></li>`).join('')}${tips.map(x => `<li class="warn"><i>!</i><div><b>Patarimas dėl klaidos</b><br>${esc(x)}</div></li>`).join('')}</ul>
@@ -6250,8 +7761,8 @@ function assignRun() {
     renderQ(d, x.q, ++n, { mode: 'exam', pts: x.q.t === 'open' ? OPEN_PTS : 1, saved: AR.A.a[i] !== undefined ? { v: AR.A.a[i] } : null, onChange(v) { AR.A.a[i] = v; queueDraft(); } }); });
   const tb = document.getElementById('at');
   M.tasks.forEach((x, j) => { if (!x) return; const t = x.t;
-    tb.insertAdjacentHTML('beforeend', `<h2 class="sec">Programavimas</h2><article class="task" id="atask-${j}"><header><span class="tid">${x.pts} tšk.</span><h2>${esc(t.title)}</h2></header><div class="prose">${t.text}</div><div class="io"><div><h4>${t.inFile} (pavyzdys)</h4>${C(t.sample)}</div><div><h4>${t.outFile}</h4>${C(t.solve(t.sample))}</div></div>${checkerHTML(t, true)}</article>`);
-    const el = document.getElementById('atask-' + j); el.querySelector('.ck-io .code code').textContent = x.tin; el.querySelector('.ck-io .code pre').classList.add('tall');
+    tb.insertAdjacentHTML('beforeend', `<h2 class="sec">Programavimas</h2><article class="task" id="atask-${j}"><header><span class="tid">${x.pts} tšk.</span><h2>${esc(t.title)}</h2></header>${ioSwitchHTML(t)}<div class="prose">${t.text}</div>${ioBoxHTML(t, ioMode(t))}${checkerHTML(t, true, ioMode(t))}</article>`);
+    const el = document.getElementById('atask-' + j); el.querySelectorAll('[data-io]').forEach(b => b.onclick = () => { P.iomode = b.dataset.io; save(); assignRun(); }); el.querySelector('.ck-io .code code').textContent = x.tin; el.querySelector('.ck-io .code pre').classList.add('tall');
     const ta = el.querySelector('textarea'); ta.value = AR.A.g[j] || ''; ta.oninput = () => { AR.A.g[j] = ta.value; queueDraft(); }; });
   clearInterval(ATIMER);
   if (AR.end) { const tick = () => { const c = document.getElementById('aclock'); if (!c) { clearInterval(ATIMER); return; } const left = Math.max(0, AR.end - Date.now()), s = Math.floor(left / 1000);
