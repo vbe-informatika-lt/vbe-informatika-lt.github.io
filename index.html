@@ -133,6 +133,17 @@ pre.fmt{background:var(--plane);border-radius:8px;padding:10px 14px;overflow-x:a
 .qh p{margin:0;flex:1;font-weight:600;overflow-wrap:anywhere}
 .qn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
 .qp{flex:none;font-size:13.5px;color:var(--mut);white-space:nowrap}
+.ppbox table{width:100%;font-size:15px;margin:6px 0 14px}.ppbox td,.ppbox th{vertical-align:top}
+.ppst{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:var(--bg)}.ppst h4{margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ppst p{margin:4px 0}.ppst ol{margin:4px 0 8px}
+.lv{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;border:1.5px solid}.lv-bad{color:var(--bad)}.lv-warn{color:var(--warnbd)}.lv-mid{color:var(--mut)}.lv-ok{color:var(--ok)}.lv-top{color:var(--pri)}
+.warnt{color:var(--warnbd);font-weight:600}.ppdet>summary{cursor:pointer;margin:10px 0}
+.tlink{margin:-6px 0 12px;font-size:15px}.tlink a{color:var(--pri);font-weight:600;text-decoration:none}
+.plancfg{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 12px}.plancfg input{width:auto;min-width:70px;padding:6px 8px}.plancfg .badt,.plancfg .okt{margin:0}
+.plantbl td,.plantbl th{vertical-align:top;font-size:15px}.plantbl ul{margin:0;padding-left:18px}.plles input{width:64px;padding:4px 6px}
+.plnav{margin:10px 0}.plnav a{display:inline-block;min-width:32px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:2px 8px;margin:2px;text-decoration:none}
+.pteach details{border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;margin:6px 0;background:var(--bg)}.pteach summary{cursor:pointer;font-weight:600}
+.lplan{border:1.5px solid var(--line);border-radius:14px;padding:16px 20px;margin:16px 0;background:var(--bg)}.lplan table{width:100%;font-size:15px}.lplan th{width:auto;text-align:left;vertical-align:top}.lplan pre{white-space:pre-wrap;background:var(--plane);padding:6px 10px;border-radius:6px;font-size:13px}
+@media print{.np,#nav,header.top,footer,.tlink{display:none!important}.lplan{break-inside:avoid-page;border:none;padding:0}.pteach details{border:none}}
 .ioswitch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.ioswitch>span{font-weight:600;margin-right:4px}
 .ioswitch button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
 .ioswitch button.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,var(--bg));color:var(--pri);font-weight:700}
@@ -6977,7 +6988,7 @@ function modPage(m) {
   if (nt) tabs.push(['tk', 'Užduotys', `${tOk(m)}/${nt}`]);
   let tab = P.tab[m.id] || 'th'; if (!tabs.some(t => t[0] === tab)) tab = 'th';
   if (P.last !== m.id) { P.last = m.id; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
-  main.innerHTML = `<section class="thead"><p class="kicker"><a href="#${PART[m.part].hash}">${PART[m.part].name}</a>${m.w && !PART[m.part].grade ? ` · egzamine apie ${m.w} % taškų` : ''}</p><h1>${esc(m.title)}</h1><p class="lede">${esc(m.lead)}</p>
+  main.innerHTML = `<section class="thead"><p class="kicker"><a href="#${PART[m.part].hash}">${PART[m.part].name}</a>${m.w && !PART[m.part].grade ? ` · egzamine apie ${m.w} % taškų` : ''}</p><h1>${esc(m.title)}</h1><p class="lede">${esc(m.lead)}</p>${typeof planOK === 'function' && planOK() && (PROF || !(typeof CFG !== 'undefined' && CFG && CFG.supabaseUrl)) ? `<p class="tlink"><a href="#planas-${m.id}">📘 Mokytojui: teorija dėstymui ir pamokų planai →</a></p>` : ''}
   <div class="tabs" role="tablist">${tabs.map(([k, n, b]) => `<button role="tab" data-k="${k}" aria-selected="${k === tab}">${n} <small>${b}</small></button>`).join('')}</div></section><section id="panel"></section>`;
   main.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { P.tab[m.id] = b.dataset.k; save(); modPage(m); });
   const pn = document.getElementById('panel');
@@ -7529,7 +7540,7 @@ async function teacherPage() {
   <p id="tmsg" aria-live="polite"></p>
   ${!cur ? '<p class="muted">Dar nesukūrėte nė vienos klasės. Sukurkite klasę ir mokiniams duokite jos kodą.</p>' : `
   <div class="excard"><div><h2>${esc(cur.name)}</h2><p>Klasės kodas mokiniams: <b class="jcode">${esc(cur.join_code)}</b> · mokinių: ${rows.length}</p></div>
-   <div class="row"><a class="btn" href="#bankas">Klausimų bankas</a><a class="btn" href="#uzd-naujas">+ Nauja užduotis</a><a class="btn pri" href="#uzd-generuoti">⚡ Sugeneruoti kontrolinį</a></div></div>
+   <div class="row"><a class="btn" href="#bankas">Klausimų bankas</a><a class="btn" href="#uzd-naujas">+ Nauja užduotis</a><a class="btn pri" href="#uzd-generuoti">⚡ Sugeneruoti kontrolinį</a><a class="btn" href="#planai">📘 Pamokų planai</a></div></div>
   <div class="tabs ttabs" role="tablist">${[['mok', `Mokiniai <small>${rows.length}</small>`], ['uzd', 'Užduotys'], ['set', 'Klasės nustatymai']].map(([k, n]) => `<button role="tab" data-tt="${k}" aria-selected="${TV.tab === k}">${n}</button>`).join('')}</div>
   <div class="tpane" data-tp="uzd" ${TV.tab === 'uzd' ? '' : 'hidden'}><div id="asgbox"></div></div>
   <div class="tpane" data-tp="set" ${TV.tab === 'set' ? '' : 'hidden'}>
@@ -7671,8 +7682,8 @@ function assignLeave(h) { if (AR && h !== 'uzd-' + AR.asg.id) { clearInterval(AT
 // ---------- Mokinio užduočių skaičius viršuje ----------
 async function assignBadge() {
   if (!SB || !ME || PROF?.role === 'teacher' || !MYCLASS) { ABADGE = 0; return; }
-  const [{ data: as }, { data: ss }] = await Promise.all([SB.from('assignments').select('id'), SB.from('submissions').select('assignment_id, submitted_at').eq('student_id', ME.id)]);
-  ABADGE = (as || []).filter(a => !(ss || []).some(s => s.assignment_id === a.id && s.submitted_at)).length; topUser();
+  const [{ data: as }, { data: ss }] = await Promise.all([SB.from('assignments').select('id, opts'), SB.from('submissions').select('assignment_id, submitted_at').eq('student_id', ME.id)]);
+  ABADGE = (as || []).filter(a => !(a.opts && a.opts.only && !a.opts.only.includes(ME.id))).filter(a => !(ss || []).some(s => s.assignment_id === a.id && s.submitted_at)).length; topUser();
   renderNav(location.hash.slice(1) || 'pradzia');
   if ((location.hash.slice(1) || 'pradzia') === 'pradzia') home();
 }
@@ -7686,8 +7697,9 @@ async function assignListPage() {
     SB.from('assignments').select('id, kind, title, starts_at, due_at, time_limit, single_attempt, revealed, opts').order('due_at'),
     SB.from('submissions').select('*').eq('student_id', ME.id)]);
   if (error) { pageWait(esc(ERRLT(error.message))); return; }
+  const mine = a => !(a.opts && a.opts.only) || a.opts.only.includes(ME.id); const asx = (as || []).filter(mine);
   const sub = id => (ss || []).find(s => s.assignment_id === id);
-  const todo = (as || []).filter(a => !sub(a.id)?.submitted_at), done = (as || []).filter(a => sub(a.id)?.submitted_at).reverse();
+  const todo = asx.filter(a => !sub(a.id)?.submitted_at), done = asx.filter(a => sub(a.id)?.submitted_at).reverse();
   ABADGE = todo.length; topUser();
   const card = a => { const s = sub(a.id); const late = new Date(a.due_at) < new Date();
     return `<a class="acard" href="#uzd-${a.id}"><div>${kindTag(a.kind)}<b>${esc(a.title)}</b>
@@ -7844,7 +7856,7 @@ async function teacherAssignBox(cur, studs) {
   box.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:8px 0 0">Klasės užduotys</h2><a class="btn pri" href="#uzd-naujas">+ Nauja užduotis</a></div>
   ${list.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Užduotis</th><th>Pradžia</th><th>Terminas</th><th>Pateikė</th><th>Vidurkis</th></tr></thead><tbody>
   ${list.map(a => { const sub = (ss || []).filter(s => s.assignment_id === a.id && s.submitted_at); const avg = sub.length ? sub.reduce((s, x) => s + gradeOf(+x.got + tgSum(x), +x.max, (a.opts || {}).scale), 0) / sub.length : null; const fut = new Date(a.starts_at) > new Date();
-    return `<tr><td>${kindTag(a.kind)} <a href="#uzd-${a.id}"><b>${esc(a.title)}</b></a></td><td>${fmtD(a.starts_at)}${fut ? ' <small class="muted">(dar nematoma)</small>' : ''}</td><td>${fmtD(a.due_at)}</td><td class="num">${sub.length} / ${studs.length}</td><td class="num">${avg == null ? '–' : avg.toFixed(1)}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">Šiai klasei dar nepriskyrėte užduočių.</p>'}`;
+    return `<tr><td>${kindTag(a.kind)} <a href="#uzd-${a.id}"><b>${esc(a.title)}</b></a>${a.opts?.only ? ` <small class="muted">(${a.opts.only.length} ${plur(a.opts.only.length, 'mokiniui', 'mokiniams', 'mokinių')})</small>` : ''}</td><td>${fmtD(a.starts_at)}${fut ? ' <small class="muted">(dar nematoma)</small>' : ''}</td><td>${fmtD(a.due_at)}</td><td class="num">${sub.length} / ${a.opts?.only ? a.opts.only.length : studs.length}</td><td class="num">${avg == null ? '–' : avg.toFixed(1)}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">Šiai klasei dar nepriskyrėte užduočių.</p>'}`;
 }
 
 // ---------- Naujos užduoties kūrimas ----------
@@ -7935,7 +7947,7 @@ async function assignTeacherPage(id) {
     SB.from('classes').select('id, name').eq('id', asg.class_id).maybeSingle()]);
   const o = asg.opts || {};
   let BQ = {}; if (asg.items.some(x => x.t === 'bq' || x.t === 'br')) { const br = await bankLoad(); BQ = bankMap(br.list); }
-  const people = (studs || []).filter(s => s.id !== ME.id).map(s => ({ ...s }));
+  const people = (studs || []).filter(s => s.id !== ME.id && (!o.only || o.only.includes(s.id))).map(s => ({ ...s }));
   (subs || []).forEach(s => { if (!people.some(p => p.id === s.student_id)) people.push({ id: s.student_id, display_name: '(jau ne šios klasės mokinys)' }); });
   const rows = people.map(p => { const s = (subs || []).find(x => x.student_id === p.id); let sc = null, warn = false;
     if (s?.submitted_at && s.answers?.L) { sc = scoreL(s.answers.L, s.answers, { BQ, keys: true, tg: s.tgrades }); warn = Math.abs(sc.auto + sc.bank - +s.got) > 1e-6; }
@@ -7948,7 +7960,7 @@ async function assignTeacherPage(id) {
   const hard = [...qstat.values()].filter(z => z.n).sort((a, b) => a.ok / a.n - b.ok / b.n).slice(0, 5);
   const status = r => !r.s ? '<span class="muted">Nepradėjo</span>' : !r.s.submitted_at ? 'Sprendžia' : r.sc && r.sc.pend ? '<span class="badt">Reikia įvertinti</span>' : '<span class="okt">Pateikė</span>';
   main.innerHTML = `<section class="thead"><p class="kicker"><a href="#mokytojas">Mokytojo skydelis</a>${cls ? ' · ' + esc(cls.name) : ''}</p>${kindTag(asg.kind)}<h1>${esc(asg.title)}</h1>
-  <p class="lede">${(+o.variants || 0) > 1 ? `${o.variants} variantai · ` : ''}Matoma nuo ${fmtDT(asg.starts_at)} · terminas ${fmtDT(asg.due_at)}${asg.time_limit ? ` · ${asg.time_limit} min.` : ''}${asg.single_attempt ? ' · vienas bandymas' : ''}${o.shuffle ? ' · sumaišyta tvarka' : ''}</p></section>
+  <p class="lede">${(+o.variants || 0) > 1 ? `${o.variants} variantai · ` : ''}Matoma nuo ${fmtDT(asg.starts_at)} · terminas ${fmtDT(asg.due_at)}${asg.time_limit ? ` · ${asg.time_limit} min.` : ''}${asg.single_attempt ? ' · vienas bandymas' : ''}${o.shuffle ? ' · sumaišyta tvarka' : ''}${o.only ? ` · skirta ${o.only.length} ${plur(o.only.length, 'mokiniui', 'mokiniams', 'mokinių')}` : ''}</p></section>
   <div class="excard"><div><p>Pateikė <b>${done.length} / ${people.length}</b>${avgP != null ? ` · vidutiniškai <b>${Math.round(avgP * 100)} %</b> · vidutinis pažymys <b>${avgG.toFixed(1)}</b>` : ''}</p>
    ${o.hide ? `<p>${asg.revealed ? 'Teisingi atsakymai mokiniams <b>rodomi</b>.' : 'Teisingi atsakymai mokiniams <b>paslėpti</b> – jie mato tik taškus.'}</p>` : ''}</div>
    <div class="row">${o.hide ? `<button type="button" id="arv">${asg.revealed ? 'Vėl paslėpti atsakymus' : 'Atskleisti atsakymus'}</button>` : ''}<a class="btn" href="#spausdinti-${asg.id}">Spausdinti</a><button type="button" id="acsv">Atsisiųsti CSV</button></div></div>
@@ -7961,8 +7973,10 @@ async function assignTeacherPage(id) {
    <td>${r.sc ? `<button type="button" class="sm" data-v="${i}">${AV.open === r.p.id ? 'Slėpti' : 'Atsakymai'}</button>` : ''}${r.s ? ` <button type="button" class="sm" data-rt="${i}">Leisti perlaikyti</button>` : ''}</td></tr>
    ${AV.open === r.p.id && r.sc ? `<tr class="detrow"><td colspan="7"><div id="adet"></div><div class="st gradebox"><h3>Įvertinimas ir komentaras mokiniui</h3>${r.sc.M.qs.some(x => x && !x.bank && x.q.t === 'open') ? '<p class="note">Atvirųjų klausimų taškai skaičiuojami pagal pažymėtus kriterijus aukščiau.</p>' : ''}<label>Komentaras (mokinys jį matys prie rezultato)<textarea id="tcm" rows="3" maxlength="3000" style="font-family:inherit;font-size:16px">${esc(r.s.comment || '')}</textarea></label><div class="row"><button type="button" class="pri" id="tgs">Išsaugoti įvertinimą</button><span id="tgm" aria-live="polite"></span></div></div></td></tr>` : ''}`).join('')}</tbody></table></div>` : '<p class="muted">Klasėje dar nėra mokinių.</p>'}
   ${hard.length ? `<h2>Sunkiausi klausimai</h2><div class="scroll"><table class="hist"><thead><tr><th>Klausimas</th><th>Atsakė teisingai</th></tr></thead><tbody>${hard.map(z => `<tr><td>${esc(z.q.q)}${z.q.code ? ` <code>${esc(z.q.code.split('\n')[0])}…</code>` : ''}</td><td class="num">${z.ok} / ${z.n}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  <div id="ppbox"></div>
   <h2>Nustatymai</h2><div class="row"><label>Terminas<input type="datetime-local" id="adue" value="${toLocalInput(asg.due_at)}"></label><button type="button" id="adues">Pakeisti terminą</button></div>
   <details class="danger"><summary>Ištrinti užduotį</summary><p>Bus ištrinti ir visi mokinių sprendimai.</p><button type="button" id="adel">Ištrinti užduotį</button></details>`;
+  ppRender(document.getElementById('ppbox'), asg, rows, hard);
   const msg = (t, ok) => { const m = document.getElementById('amsg'); m.className = ok ? 'okt' : 'badt'; m.textContent = t; };
   const open = rows.find(r => r.p.id === AV.open && r.sc);
   if (open) { const sc2 = reviewHTMLInto(document.getElementById('adet'), open.s.answers.L, open.s.answers, true, { BQ, keys: true, tg: open.s.tgrades }, true);
@@ -8271,12 +8285,357 @@ function trainerPage(mid) {
   upd(); next();
 }
 
+// ===== Metodinė informacija mokytojui kiekvienai temai =====
+// area: A – Skaitmeninis turinys, B – Algoritmai ir programavimas, C – Duomenys ir informacija,
+//       D – Skaitmeninės technologijos, E – Virtualioji komunikacija, F – Saugumas, etika ir teisė
+const BP_AREAS = { A: 'Skaitmeninis turinys', B: 'Algoritmai ir programavimas', C: 'Duomenys ir informacija', D: 'Skaitmeninės technologijos', E: 'Virtualioji komunikacija ir bendradarbiavimas', F: 'Saugumas, etika ir teisė' };
+const PM = {
+  // ---------- 5 klasė ----------
+  g5a: { area: 'C', goals: ['ieško informacijos naudodami raktažodžius, kabutes ir svetainės filtrą', 'atpažįsta dažniausius failų tipus pagal plėtinį', 'tvarkingai kuria aplankus, kopijuoja, perkelia ir pervadina failus'], mistakes: ['Į paiešką rašo visą klausimą, o ne raktažodžius.', 'Painioja „kopijuoti“ ir „iškirpti“ – originalas dingsta ten, kur turėjo likti.', 'Failus vadina „naujas (3)“, todėl vėliau neranda.'], hook: 'Parodykite netvarkingą darbalaukį su 30 failų ir paklauskite: per kiek sekundžių rasite vakarykštį piešinį?', act: 'Poromis: per 5 minutes surasti atsakymus į 3 klausimus naudojant skirtingas paieškos gudrybes; laimi tikslesnė, ne greitesnė pora.' },
+  g5b: { area: 'B', goals: ['paaiškina, kas yra algoritmas, ir įvardija jo savybes', 'užrašo algoritmą žodžiais ir blokais naudodami seką, sąlygą ir kartojimą', 'randa ir ištaiso klaidą paprastoje programoje'], mistakes: ['Trikampiui sukti 60°, o ne 120° (painioja vidinį ir išorinį kampą).', 'Kartojimo bloko viduje palieka ne tas komandas.', 'Mano, kad kompiuteris „supras“, ką norėta pasakyti.'], hook: 'Vienas mokinys yra „robotas“ ir vykdo tik tikslias komandas – klasė jam diktuoja, kaip nueiti prie durų.', act: 'Atjungti (be kompiuterio): poromis parašyti sumuštinio gaminimo algoritmą, kitai porai jį „įvykdyti“ pažodžiui.' },
+  g5c: { area: 'D', goals: ['įvardija pagrindines kompiuterio dalis ir jų paskirtį', 'skiria įvesties ir išvesties įrenginius', 'palygina atminties vienetus (bitas, baitas, KB, MB, GB)'], mistakes: ['Mano, kad RAM saugo failus išjungus kompiuterį.', 'Monitorių vadina kompiuteriu.', 'Mano, kad 1 KB = 1000 B visada (kontekstas: 1024).'], hook: 'Atneškite (arba parodykite nuotrauką) išardyto kompiuterio dalis – mokiniai spėja, kam kiekviena skirta.', act: 'Grupėse sudaryti „kompiuterio kaip žmogaus“ plakatą: kas yra smegenys, atmintis, akys, rankos.' },
+  g5d: { area: 'F', goals: ['sukuria stiprų slaptažodį ir paaiškina, kodėl jo negalima atskleisti', 'atpažįsta apgaulingą žinutę ir žino, kur kreiptis pagalbos', 'parašo tvarkingą el. laišką su tema ir kreipiniu'], mistakes: ['Slaptažodžiu renkasi vardą ir gimimo metus.', 'Mano, kad ištrinta nuotrauka dingsta visam laikui.', 'Laišką siunčia be temos ir be kreipinio.'], hook: 'Parodykite suklastotą „Laimėjai telefoną!“ žinutę ir paklauskite: ką darytumėte?', act: 'Grupės gauna 6 žinutes ir rūšiuoja: saugu / pavojinga / reikia paklausti suaugusiojo.' },
+  g5e: { area: 'A', goals: ['surenka ir suformatuoja tekstą (šriftas, lygiuotė, sąrašai)', 'naudoja klavišų derinius kopijuoti, įklijuoti, atšaukti, įrašyti', 'nupiešia paprastą piešinį ir įrašo jį tinkamu formatu'], mistakes: ['Naują eilutę kuria tarpais, o ne Enter.', 'Formatuoja anksčiau nei surenka tekstą.', 'Paveikslėlį didina tempdami už šono – jis išsikraipo.'], hook: 'Parodykite du kvietimus: vieną su 6 šriftais ir 4 spalvomis, kitą tvarkingą. Kuris įskaitomesnis ir kodėl?', act: 'Sukurti kvietimą į klasės šventę pagal aprašą su vertinimo kriterijais.' },
+  g5f: { area: 'B', goals: ['naudoja įvykių blokus scenarijui pradėti', 'valdo veikėją koordinatėmis ir klavišais', 'sukuria animaciją kostiumais ir veikėjų pokalbį pranešimais'], mistakes: ['Pamiršta pradinį veikėjo padėties nustatymą – kitą kartą jis prasideda kitur.', 'Kostiumus keičia be laukimo – animacija nematoma.', 'Painioja x ir y kryptis.'], hook: 'Parodykite 20 sekundžių animaciją ir paklauskite: kiek komandų, jūsų manymu, reikėjo?', act: 'Per pamoką sukurti 3 scenų animuotą pasakojimą su dviem kalbančiais veikėjais.' },
+  g5g: { area: 'C', goals: ['grupuoja objektus pagal pasirinktą požymį', 'rikiuoja skaičius ir žodžius nurodyta tvarka', 'vaizduoja duomenis lentele, medžiu ir piktogramų diagrama'], mistakes: ['Grupuodami maišo kelis požymius vienu metu.', 'Abėcėlės tvarkoje lygina tik pirmąją raidę.', 'Piktogramų diagramoje pamiršta, kiek reiškia viena piktograma.'], hook: 'Išdalykite 20 kortelių su gyvūnais ir paprašykite suskirstyti į grupes – kiekviena grupė tai padarys kitaip.', act: 'Atlikti mini apklausą klasėje ir pavaizduoti rezultatus piktogramų diagrama.' },
+  // ---------- 6 klasė ----------
+  g6a: { area: 'A', goals: ['sukuria aiškios struktūros pateiktį (įvadas, dėstymas, išvados)', 'taiko skaidrių dizaino principus: kontrastas, mažai teksto, vieningas stilius', 'nurodo naudotų informacijos ir paveikslėlių šaltinius'], mistakes: ['Skaidrėse rašo visą kalbą.', 'Naudoja daug animacijų ir garsų.', 'Paveikslėlius ima iš paieškos be šaltinio.'], hook: 'Parodykite „blogiausią pasaulio skaidrę“ ir leiskite mokiniams surasti kuo daugiau klaidų.', act: 'Poromis sukurti 5 skaidrių pateiktį ir įvertinti kitos poros darbą pagal kriterijų lentelę.' },
+  g6b: { area: 'B', goals: ['naudoja sąlygas su palyginimais ir loginėmis jungtimis', 'naudoja jutiklių blokus veikėjo reakcijai', 'sukuria savą bloką su parametru'], mistakes: ['Sąlygą patikrina tik vieną kartą, ne cikle „amžinai“.', 'Painioja „ir“ su „arba“.', 'Savo bloko parametro nenaudoja jo viduje.'], hook: 'Žaidimas „Jei… tai…“: mokytojas sako sąlygą („jei turi brolį – atsistok“), klasė vykdo.', act: 'Sukurti labirinto žaidimą: veikėjas grįžta į pradžią, kai paliečia sieną.' },
+  g6c: { area: 'C', goals: ['paverčia nedidelius skaičius tarp dešimtainės ir dvejetainės sistemų', 'paaiškina, kaip užkoduojamas tekstas ir paprastas vaizdas', 'užšifruoja ir iššifruoja žodį Cezario šifru'], mistakes: ['Dvejetainį skaičių skaito iš kairės, liekanas – iš viršaus.', 'Painioja kodavimą ir šifravimą.', 'Cezario šifre pamiršta „apsukti“ abėcėlę ties Z.'], hook: 'Ant lentos užrašykite užšifruotą žinutę su prizu – kas pirmas iššifruos?', act: 'Grupės koduoja juodai baltą 8 × 8 piešinį nuliais ir vienetais, kita grupė jį atkuria.' },
+  g6d: { area: 'E', goals: ['bendrina failą nustatydami tinkamas teises', 'bendradarbiauja bendrame dokumente naudodami komentarus ir versijų istoriją', 'sistemingai sprendžia paprastas technines problemas'], mistakes: ['Bendrina „visiems, turintiems nuorodą“ su redagavimo teise.', 'Taiso kito tekstą vietoj komentaro.', 'Iškart šaukiasi pagalbos neperkrovę programos.'], hook: 'Paklauskite: kas nutiko, kai jūsų darbas „dingo“? Kaip jį būtų galima atgauti?', act: 'Grupėmis viename dokumente parašyti trumpą istoriją, kiekvienas komentuoja kito dalį.' },
+  g6e: { area: 'C', goals: ['sudaro aiškius, neperšančius atsakymo apklausos klausimus', 'tvarko duomenis lentelėje ir apskaičiuoja vidurkį', 'pasirenka tinkamą diagramą ir daro skaičiais pagrįstą išvadą'], mistakes: ['Klausimai perša atsakymą („Ar sutinki, kad…“).', 'Laiko kitimui rodyti renkasi skritulinę diagramą.', 'Išvadą formuluoja be skaičių („daug kas“).'], hook: 'Parodykite dvi diagramas iš tų pačių duomenų – vieną klaidinančią. Kuri sąžininga?', act: 'Klasės apklausa (5 klausimai) → lentelė → diagrama → viena išvada su skaičiais.' },
+  g6f: { area: 'B', goals: ['naudoja kintamuosius taškams ir gyvybėms skaičiuoti', 'naudoja atsitiktinius skaičius ir laikmatį', 'testuoja žaidimą ir sistemingai taiso klaidas'], mistakes: ['Nenustato pradinės kintamojo reikšmės.', 'Kopijas kuria be „naikinti šią kopiją“ – žaidimas lėtėja.', 'Testuoja tik „gerą“ scenarijų.'], hook: 'Pažaiskite 1 minutę paprastą „gaudyk obuolį“ žaidimą ir paklauskite: kas jame keičiasi ir kas skaičiuojama?', act: 'Sukurti žaidimą su taškais, gyvybėmis ir lygiais; draugo testavimas pagal kontrolinį sąrašą.' },
+  g6g: { area: 'D', goals: ['paaiškina, kaip naršyklė gauna tinklalapį iš serverio', 'išskaido adresą į protokolą, domeną ir kelią ir atpažįsta netikrą domeną', 'paaiškina slapukų paskirtį ir atsakingai renkasi jų nustatymus'], mistakes: ['Mano, kad spynelė reiškia patikimą svetainę.', 'Domeną nustato pagal pradžią, o ne pagal dalį prieš pirmą „/“.', 'Internetą tapatina su saitynu.'], hook: 'Parodykite 5 adresus – kurie iš tikrųjų priklauso bankui?', act: 'Vaidmenų žaidimas: mokiniai – naršyklė, DNS, serveris, maršruto parinktuvas – „perduoda“ puslapį popieriaus lapais.' },
+  // ---------- 7 klasė ----------
+  g7a: { area: 'C', goals: ['rašo formules su langelių adresais ir funkcijomis SUM, AVERAGE, MIN, MAX, COUNTIF', 'taiko santykines ir absoliučias nuorodas', 'sukuria tinkamą diagramą ir atpažįsta klaidų pranešimus'], mistakes: ['Formulę pradeda be „=“.', 'Kopijuodami formulę pamiršta $ prie pastovaus langelio.', 'Vidurkį skaičiuoja =A1+A2+A3/3 be skliaustų.'], hook: 'Pakeiskite vieną skaičių – ir visa lentelė persiskaičiuoja. Kodėl tai patogiau už skaičiuotuvą?', act: 'Kišenpinigių biudžeto lentelė su formulėmis ir diagrama.' },
+  g7b: { area: 'B', goals: ['naudoja kintamuosius skaičiavimams', 'naudoja ciklą su sąlyga ir paaiškina, kada jis baigiasi', 'seka programos vykdymą lentele ir derina klaidas'], mistakes: ['Painioja „kartoti, kol“ su „kartoti, kol teisinga“ (sąlyga – pabaigos, ne tęsimo).', 'Sukuria begalinį ciklą nekeisdami kintamojo.', 'Spėja rezultatą, nesekdami žingsnių.'], hook: 'Kiek kartų reikia padvigubinti 1, kad gautume daugiau nei 1000? Spėkite, tada patikrinkime programa.', act: 'Poromis: vienas rašo programą su paslėpta klaida, kitas ją randa naudodamas kintamųjų rodymą.' },
+  g7c: { area: 'C', goals: ['verčia skaičius tarp dvejetainės, dešimtainės ir šešioliktainės sistemų', 'paaiškina, kodėl kompiuteris naudoja dvejetainę sistemą', 'skaito spalvų kodus #RRGGBB'], mistakes: ['Šešioliktainėje raides A–F laiko atskirais skaitmenimis be reikšmės.', 'Dvejetainių vietų reikšmes pradeda nuo 2, o ne nuo 1.', 'Liekanas skaito ne iš apačios.'], hook: 'Rankų pirštais suskaičiuokite iki 31 dvejetainiu būdu – vienos rankos užtenka!', act: 'Spalvų kodų žaidimas: viena grupė pasako #kodą, kita spėja spalvą, tada tikrina kompiuteriu.' },
+  g7d: { area: 'D', goals: ['palygina spausdinimo ir skenavimo technologijas', 'atpažįsta kenkėjiškų programų rūšis ir apsaugos būdus', 'naudojasi elektroninėmis paslaugomis saugiai'], mistakes: ['Mano, kad antivirusinė programa apsaugo nuo visko.', 'Programas siunčiasi iš atsitiktinių svetainių.', 'Prisijungia prie e. paslaugų per nuorodas iš laiškų.'], hook: 'Parodykite išpirkos programos ekraną (paveikslėlį) – ką darytumėte?', act: 'Grupės sudaro atmintinę „5 taisyklės prieš virusus“ ir pristato.' },
+  g7e: { area: 'A', goals: ['naudoja antraščių stilius ir automatinį turinį', 'įterpia puslapių numerius, lūžius, paveikslų pavadinimus', 'taisyklingai cituoja ir sudaro šaltinių sąrašą'], mistakes: ['Antraštes formatuoja ranka, todėl turinys nesusidaro.', 'Pakeitę tekstą neatnaujina turinio.', 'Nukopijuotą tekstą pateikia be šaltinio.'], hook: 'Parodykite 20 puslapių referatą be turinio ir paklauskite, kaip rasti 3 skyrių.', act: 'Iš paruošto neformatuoto teksto per pamoką padaryti tvarkingą referatą su turiniu ir šaltiniais.' },
+  g7f: { area: 'D', goals: ['paaiškina mikrovaldiklio, jutiklio ir vykdiklio paskirtį', 'parašo programą, kuri pagal jutiklio reikšmę valdo išvestį', 'išbando programą simuliatoriuje ir įkelia į įrenginį'], mistakes: ['Jutiklį tikrina tik vieną kartą, ne „amžinai“.', 'Painioja įvestį ir išvestį.', 'Iškart įkelia į įrenginį neišbandę simuliatoriuje.'], hook: 'Paklauskite: kiek mikrovaldiklių yra jūsų namuose? (skalbimo mašina, mikrobangė, televizorius…)', act: 'Projektas: žingsniamatis arba naktinė lemputė (simuliatoriuje, jei įrenginių nėra).' },
+  g7g: { area: 'A', goals: ['paaiškina garso diskretizavimą ir kadrų dažnį', 'apskaičiuoja neglaudinto garso failo dydį', 'suplanuoja ir sumontuoja trumpą vaizdo įrašą laikydamiesi autorių teisių'], mistakes: ['Painioja bitus ir baitus skaičiuodami dydį.', 'Naudoja populiarią muziką be leidimo.', 'Filmuoja vertikaliai ir triukšmingoje aplinkoje.'], hook: 'Paleiskite tą pačią dainą 8 kbps ir 256 kbps kokybe – ar girdite skirtumą?', act: '30 sekundžių filmukas apie mokyklą: siužetinė lentelė, filmavimas, montavimas.' },
+  // ---------- 8 klasė ----------
+  g8a: { area: 'C', goals: ['vertina šaltinio patikimumą pagal autorių, datą, tikslą ir kitus šaltinius', 'atpažįsta klaidinančios informacijos rūšis', 'saugiai naudojasi debesų paslaugomis'], mistakes: ['Pasitiki informacija pagal „patiktukų“ skaičių.', 'Neskiria satyros nuo naujienos.', 'Netikrina nuotraukos kilmės.'], hook: 'Parodykite 3 antraštes (2 tikros, 1 išgalvota) – kuri netikra ir kodėl?', act: 'Faktų tikrintojų dirbtuvės: grupės tikrina po vieną „žinią“ ir pristato įrodymus.' },
+  g8b: { area: 'B', goals: ['naudoja sąrašus ir jų operacijas', 'parašo sumos, kiekio ir didžiausio radimo algoritmus sąrašui', 'naudoja logines operacijas ir, arba, ne'], mistakes: ['Pamiršta didinti indeksą i cikle.', 'Didžiausią pradeda nuo 0, o ne nuo pirmo elemento.', 'Painioja Scratch (nuo 1) ir C++ (nuo 0) numeraciją.'], hook: 'Kaip programa „prisimena“ 30 mokinių pažymių? 30 kintamųjų ar vienas sąrašas?', act: 'Programa „Klasės pažymiai“: įvesti sąrašą, rasti vidurkį, didžiausią, kiek dešimtukų.' },
+  g8c: { area: 'C', goals: ['paaiškina simetrinio ir asimetrinio šifravimo skirtumą', 'palygina glaudinimą su nuostoliais ir be jų', 'paaiškina lentelių sąryšius (vienas su daugeliu)'], mistakes: ['Mano, kad viešuoju raktu galima iššifruoti.', 'Tekstui siūlo glaudinimą su nuostoliais.', 'Visus duomenis rašo vienoje lentelėje su pasikartojimais.'], hook: 'Kaip perduoti slaptą žinutę per klasę, jei visi gali ją pamatyti? (spynelės dėžutės analogija)', act: 'RLE glaudinimo varžybos: kuri grupė labiau suglaudins pateiktą piešinį.' },
+  g8d: { area: 'E', goals: ['laikosi bendravimo grupėse taisyklių', 'atpažįsta pernelyg ilgo ekrano laiko požymius', 'reaguoja į patyčias kaip atsakingas stebėtojas'], mistakes: ['Grupėje dalijasi asmenine informacija apie kitus.', 'Patyčias laiko „juokais“.', 'Mano, kad ekrano laikas jų neveikia.'], hook: 'Tegul kiekvienas pažiūri telefono ekrano laiko ataskaitą (jei turi) – anonimiškai užrašykite skaičių.', act: 'Grupės kuria klasės skaitmeninio bendravimo susitarimą.' },
+  g8e: { area: 'C', goals: ['rikiuoja ir filtruoja duomenis neprarasdami ryšio tarp stulpelių', 'naudoja IF, COUNTIF, SUMIF, AVERAGEIF', 'kuria paprastą „kas būtų, jei“ modelį ir daro išvadas'], mistakes: ['Rikiuoja tik vieną stulpelį.', 'Filtrą painioja su ištrynimu.', 'SUMIF argumentų tvarką sukeičia.'], hook: 'Duokite 200 eilučių lentelę ir paklauskite: kiek mokinių iš 8a gavo daugiau nei 8? Per kiek laiko suskaičiuotumėte ranka?', act: 'Klasės apklausos analizė su 4 formulėmis ir viena pagrįsta išvada.' },
+  g8f: { area: 'C', goals: ['paaiškina, kas yra modelis ir kodėl jis supaprastina tikrovę', 'sukuria skaičiuoklės modelį ir keičia parametrus', 'atlieka atsitiktinę simuliaciją ir interpretuoja rezultatus'], mistakes: ['Modelį laiko tikslia tikrove.', 'Iš vieno simuliacijos paleidimo daro galutines išvadas.', 'Formulėje naudoja ne tą langelį iš ankstesnės eilutės.'], hook: 'Metame monetą 10 kartų – ar tikrai bus 5 herbai? O jei 1000 kartų?', act: 'Žuvų populiacijos modelis skaičiuoklėje: rasti, kiek žuvų galima sugauti, kad populiacija nenyktų.' },
+  g8g: { area: 'C', goals: ['paaiškina mokymosi iš pavyzdžių principą', 'išvardija DI modelio kūrimo etapus', 'atpažįsta DI klaidas ir šališkumą bei atsakingai naudoja DI'], mistakes: ['Mano, kad DI „žino“ tiesą.', 'Įveda asmens duomenis į pokalbių robotus.', 'DI sukurtą darbą pateikia kaip savo.'], hook: 'Paprašykite pokalbių roboto (prie klasės) šaltinio apie jūsų mokyklą ir patikrinkite, ar jis egzistuoja.', act: 'Teachable Machine: išmokyti modelį atpažinti 3 gestus ir išbandyti, kada jis klysta.' },
+  // ---------- 9 klasė ----------
+  g9a: { area: 'A', goals: ['palygina rastrinę ir vektorinę grafiką ir parenka formatą', 'apskaičiuoja vaizdo dydį ir paaiškina raišką', 'redaguoja vaizdą naudodami sluoksnius ir kompozicijos principus'], mistakes: ['Logotipą kuria rastriniu formatu ir didina.', 'Didina mažą nuotrauką ir tikisi geros kokybės.', 'Painioja RGB ir CMYK.'], hook: 'Padidinkite logotipą JPG ir SVG formatu 10 kartų – kas nutiko?', act: 'Sukurti vektorinį mokyklos būrelio logotipą ir eksportuoti dviem formatais.' },
+  g9b: { area: 'B', goals: ['parašo C++ programą su kintamaisiais, įvestimi ir išvestimi', 'naudoja aritmetinius veiksmus, sveikųjų dalybą ir liekaną', 'naudoja sąlygų grandinę if – else if – else su loginiais operatoriais'], mistakes: ['Rašo = vietoj ==.', 'Gauna sveikąją dalybą ten, kur reikia realiosios.', 'Rašo 7 <= a <= 17 vietoj dviejų palyginimų.'], hook: 'Ta pati užduotis (bilieto kaina) blokais ir C++ – kas panašu, kas skiriasi?', act: 'Užduotys P24–P26, P35–P37, P44 svetainėje (be failų).' },
+  g9c: { area: 'D', goals: ['paaiškina operacinės sistemos užduotis', 'skiria programinės įrangos licencijų rūšis', 'pagal poreikius parenka kompiuterio parametrus'], mistakes: ['Nemokamą programą laiko atvirojo kodo.', 'Užstrigusią programą „gydo“ išjungdami kompiuterį iš lizdo.', 'Renkasi kompiuterį tik pagal kainą.'], hook: 'Užduočių tvarkytuvėje parodykite, kuri programa „valgo“ daugiausia atminties.', act: 'Kompiuterio parinkimo užduotis trims „klientams“ (dizaineriui, mokiniui, žaidėjui) su argumentais.' },
+  g9d: { area: 'E', goals: ['planuoja komandinį darbą užduočių lentoje', 'naudoja bendradarbiavimo įrankius pagal paskirtį', 'įsirengia ergonomišką darbo vietą'], mistakes: ['Neskiria atsakingų ir terminų.', 'Visą bendravimą veda viename pokalbyje.', 'Ignoruoja laikyseną.'], hook: 'Paklauskite: kodėl grupiniame darbe vieni dirba už visus? Kaip tai pakeisti?', act: 'Kanban lentoje suplanuoti mini projektą ir pasiskirstyti vaidmenis.' },
+  g9e: { area: 'C', goals: ['paaiškina lentelės, įrašo, lauko ir rakto sąvokas', 'parašo paprastas SQL užklausas su WHERE ir ORDER BY', 'paaiškina, kaip duomenys keliauja internetu (IP, DNS, paketai)'], mistakes: ['Pirminiu raktu renkasi vardą.', 'Painioja IP adresą ir domeną.', 'Mano, kad visas failas siunčiamas vienu gabalu.'], hook: 'Kaip biblioteka per sekundę suranda knygą tarp 50 000? (duomenų bazė)', act: 'Popierinė „duomenų bazė“ iš klasės duomenų ir užklausų vykdymas rankomis; SQL užklausos internetiniame redaktoriuje.' },
+  g9f: { area: 'B', goals: ['parašo for ir while ciklus', 'skaičiuoja sumą, sandaugą ir kiekį cikle', 'seka ciklo vykdymą lentele ir randa „vieno per daug“ klaidas'], mistakes: ['Kabliataškis po for antraštės.', 'Suma be pradinės reikšmės 0.', 'Painioja < ir <=.'], hook: 'Kiek kartų reikia dalyti 1000 iš 2, kol gausime mažiau nei 1? Kaip tai patikrinti neskaičiuojant ranka?', act: 'Užduotys P38 ir P43 svetainėje; poroms – sekimo lentelės varžybos.' },
+  g9g: { area: 'A', goals: ['pasirenka diagramos tipą pagal tikslą', 'atpažįsta klaidinančias diagramas', 'sukuria infografiką laikydamiesi dizaino principų ir nurodydami šaltinį'], mistakes: ['Laiko kitimui rodyti renkasi skritulinę diagramą.', 'Ašį pradeda ne nuo nulio lyginant aukščius.', 'Infografike per daug teksto.'], hook: 'Parodykite dvi diagramas apie tą patį – viena „įrodo“ didžiulį augimą. Kas pasikeitė?', act: 'Infografikas iš atvirųjų duomenų (data.gov.lt) apie savo savivaldybę.' },
+  // ---------- 10 klasė ----------
+  g10a: { area: 'B', goals: ['naudoja ciklus kaupimui ir maksimumo paieškai', 'rašo funkcijas, grąžinančias reikšmę, ir procedūras su parametrais-nuorodomis', 'skaito duomenis iš failo ir rašo rezultatus'], mistakes: ['Maksimumą pradeda nuo 0.', 'Tikisi, kad parametras be & pakeis originalą.', 'Naudoja while (!fin.eof()).'], hook: 'Pasikartojantis kodas trijose vietose – kaip jį parašyti vieną kartą?', act: 'Užduotys P27–P29, P39, P40 svetainėje.' },
+  g10b: { area: 'B', goals: ['realizuoja išrinkimo ir burbulo rikiavimą', 'realizuoja dvejetainę paiešką ir paaiškina jos sąlygą', 'rikiuoja pagal kelis kriterijus ir naudoja sort su lyginimo funkcija'], mistakes: ['Dvejetainę paiešką taiko nesurikiuotam masyvui.', 'Lyginimo funkcijoje grąžina true lygiems elementams (>=).', 'Vidinio ciklo ribos – išeina už masyvo.'], hook: '„Atspėk skaičių nuo 1 iki 1000“ – kiek daugiausiai klausimų reikia? (10)', act: 'Mokiniai su kortelėmis „gyvai“ atlieka burbulo ir išrinkimo rikiavimą; užduotys P30, P31.' },
+  g10c: { area: 'C', goals: ['paaiškina DI modelių veikimo principą ir ribas', 'paaiškina šifravimo, maišos funkcijos ir skaitmeninio parašo paskirtį', 'kritiškai vertina DI atsakymus'], mistakes: ['Mano, kad maišos funkciją galima „iššifruoti“.', 'Painioja viešąjį ir privatųjį raktus.', 'DI atsakymus laiko patikrintais faktais.'], hook: 'Pakeiskite vieną raidę tekste ir parodykite, kaip visiškai pasikeičia jo SHA-256 atspaudas.', act: 'Poromis: „užklausų laboratorija“ – ta pati užduotis su bloga ir gera užklausa, rezultatų palyginimas.' },
+  g10d: { area: 'A', goals: ['sukuria tinklalapį su HTML struktūra ir CSS stiliumi', 'taiko prieinamumo principus', 'planuoja ir dokumentuoja nedidelį programinį projektą'], mistakes: ['Paveikslams nerašo alt.', 'Stilius rašo kiekvienoje žymoje atskirai.', 'Nepalikę laiko testavimui.'], hook: 'Paspauskite F12 bet kuriame tinklalapyje – po šiuo vaizdu slepiasi HTML.', act: 'Asmeninis 2–3 puslapių tinklalapis apie pomėgį su bendru stiliaus failu.' },
+  g10e: { area: 'F', goals: ['skiria licencijų rūšis ir taiko Creative Commons žymas', 'paaiškina BDAR principus ir asmens teises', 'vertina technologijų poveikį aplinkai ir apžvelgia IT profesijas'], mistakes: ['Mano, kad kas internete – tas nemokama.', 'Nemokamą programą laiko atvirojo kodo.', 'BDAR laiko tik įmonių problema.'], hook: 'Kas valdo jūsų nuotrauką, įkeltą į socialinį tinklą? Perskaitykime naudojimosi sąlygas.', act: 'Grupės nagrinėja po vieną IT profesiją ir pristato ją 2 minučių kalba.' },
+  g10f: { area: 'B', goals: ['aprašo ir užpildo masyvą, naudoja indeksus', 'realizuoja paiešką, apvertimą, poslinkį ir dažnių masyvą', 'apdoroja eilutes ir simbolius (length, substr, find, s[i])'], mistakes: ['Išeina už masyvo ribų (i <= n).', 'Apverčiant eina iki galo, o ne iki pusės.', 'Painioja \'a\' ir "a".'], hook: 'Kaip suskaičiuoti, kiek kartų pasitaikė kiekvienas pažymys, neaprašant 10 kintamųjų?', act: 'Užduotys P41 ir P42 svetainėje.' },
+  g10g: { area: 'F', goals: ['paaiškina konfidencialumo, vientisumo ir prieinamumo sąvokas', 'atpažįsta socialinės inžinerijos atakas', 'taiko apsaugos priemones: slaptažodžių tvarkyklę, 2FA, atnaujinimus, 3–2–1 kopijas'], mistakes: ['Mano, kad sukčiai atakuoja tik įmones.', 'Naudoja tą patį slaptažodį keliose paskyrose.', 'Atideda atnaujinimus.'], hook: 'Patikrinkite (anonimiškai) haveibeenpwned.com: ar mokytojo testinis el. paštas yra nutekėjusių sąraše?', act: 'Grupės gauna atakos scenarijų ir sudaro reagavimo planą.' },
+  // ---------- VBE I dalis ----------
+  i0: { area: 'B', goals: ['žino egzamino struktūrą, trukmę ir vertinimą', 'atpažįsta visus I dalies klausimų tipus', 'taiko laiko planavimo strategiją'], mistakes: ['„Du iš šešių“ klausimuose pažymi tris variantus.', 'Neatsižvelgia į atsakymo formatą (skirtukai).', 'Užstringa ties vienu klausimu.'], hook: 'Parodykite NŠA pavyzdinės užduoties pirmą puslapį – ką jau atpažįstate?', act: 'Mini bandomasis testas (15 min.) ir laiko analizė.' },
+  i1: { area: 'A', goals: ['skaičiuoja vaizdo, garso ir vaizdo įrašo dydžius', 'parenka failų formatus pagal paskirtį', 'taiko maketavimo ir prieinamumo principus'], mistakes: ['Bitai ir baitai.', 'Spalvų gylis vs. spalvų skaičius (2^n).', 'Kilobaitai 1000 vs 1024 – tikrinti sąlygą.'], hook: 'Kiek vietos užimtų 1 minutė neglaudinto Full HD vaizdo?', act: 'Skaičiavimo užduočių estafetė grupėmis.' },
+  i2: { area: 'B', goals: ['seka C++ kodo vykdymą lentele', 'atpažįsta algoritmų savybes ir blokinių schemų elementus', 'papildo trūkstamas kodo dalis'], mistakes: ['Neatkreipia dėmesio į sveikųjų dalybą.', 'x++ ir ++x skirtumas reiškinyje.', 'Painioja < ir <= ribas.'], hook: 'Kodas iš 6 eilučių – kas pirmas be kompiuterio pasakys rezultatą?', act: 'Sekimo lentelių varžybos ir patikrinimas svetainėje (vykdymo lentelės).' },
+  i3: { area: 'C', goals: ['skaičiuoja vidurkį, medianą, modą, normalizuoja duomenis', 'interpretuoja R² ir tendencijas', 'paaiškina mašininio mokymosi etapus ir klasifikavimą'], mistakes: ['Painioja medianą ir vidurkį.', 'Iš koreliacijos daro priežasties išvadą.', 'R² laiko procentiniu augimu.'], hook: 'Ledų pardavimai ir skendimai koreliuoja – ar ledai pavojingi?', act: 'Normalizavimo ir statistinių rodiklių užduočių rinkinys poromis.' },
+  i4: { area: 'D', goals: ['skaido URL ir paaiškina DNS, IP', 'verčia skaičius tarp sistemų', 'sistemingai sprendžia technines problemas'], mistakes: ['Painioja DNS ir DHCP.', 'Šešioliktainės raidžių reikšmės.', 'Intranetas vs internetas.'], hook: 'Kas vyksta per 200 ms nuo Enter paspaudimo iki puslapio?', act: 'Tinklo kelio schemą nubraižyti ir paaiškinti grupėms.' },
+  i5: { area: 'E', goals: ['skiria sinchronines ir asinchronines priemones', 'tinkamai suteikia prieigos teises', 'laikosi netiketo ir valdo skaitmeninę tapatybę'], mistakes: ['Suteikia redagavimo teises vietoj komentavimo.', 'Neatsižvelgia į adresatą.', 'Asmenybę ir skaitmeninę tapatybę tapatina.'], hook: 'Ką apie jus pasakytų darbdavys, paieškojęs jūsų vardo internete?', act: 'Laiškų taisymo dirbtuvės: 5 netinkami laiškai → taisyklingi.' },
+  i6: { area: 'F', goals: ['paaiškina šifravimą raktais ir 2FA', 'taiko BDAR sąvokas (tiesioginiai ir netiesioginiai duomenys, teisės)', 'reaguoja į incidentus'], mistakes: ['Užšifruoja siuntėjo, o ne gavėjo viešuoju raktu.', 'Netiesioginių duomenų neatpažįsta.', 'Incidento veiksmų tvarka.'], hook: 'Jūsų paskyra nulaužta – ką darote per pirmas 10 minučių?', act: 'Incidentų scenarijai grupėms su vertinimu pagal veiksmų tvarką.' },
+  // ---------- VBE II dalis ----------
+  ii1: { area: 'C', goals: ['taiko algoritmą (filtrą, sprendimų medį) duomenims', 'formuluoja argumentuotus atvirus atsakymus pagal kriterijus', 'vertina technologijų proporcingumą'], mistakes: ['Atsakymas be pagrindimo („taip, nes gerai“).', 'Įvardija privalumą be paaiškinimo.', 'Netikrina visų taisyklių kiekvienam objektui.'], hook: 'Du atsakymai į tą patį klausimą – kuris gaus 2 taškus ir kodėl?', act: 'Mokiniai vertina vienas kito atsakymus pagal vertinimo instrukciją.' },
+  ii2: { area: 'C', goals: ['atlieka skaičiavimus su sąlyginėmis funkcijomis', 'kuria suvestines, filtrus, diagramas su tendencijos linija', 'formuluoja išvadas, remdamiesi R²'], mistakes: ['Nefiksuoja nuorodų ($).', 'Suvestinėje pasirenka Count vietoj Sum.', 'Išvadoje nemini R² reikšmės.'], hook: 'Atverkite praktinę darbo knygą „Valgykla“ – per 40 minučių iki pirmų 10 taškų.', act: 'Darbo knygos „Valgykla“ ir „Oro stotys“ (atsisiunčiamos temoje).' },
+  ii3: { area: 'B', goals: ['skaito .txt ir .csv failus su tuščiais laukais', 'apdoroja eilutes (getline, stringstream, stoi)', 'rašo rezultatus nurodytu formatu'], mistakes: ['Skaito CSV su >>.', 'Pamiršta \\r.', 'Formatas ne tas (skirtukai, tikslumas).'], hook: 'Kodėl fin >> neveiks su „Vilniaus m. sav.;;Vilnius“?', act: 'Šios temos programavimo užduotys svetainėje (sąrašas – pamokų planuose).' },
+  ii4: { area: 'B', goals: ['naudoja struktūras ir jų masyvus', 'rašo funkcijas su parametrais-nuorodomis', 'grupuoja duomenis vienu ir dviem lygiais'], mistakes: ['Globalūs kintamieji.', 'Grupavimas be paieškos funkcijos – dublikatai.', 'const & nebuvimas didelėms struktūroms.'], hook: 'Kaip suskaičiuoti gyvūnų sumas kiekvienoje savivaldybėje per vieną duomenų perėjimą?', act: 'Šios temos programavimo užduotys svetainėje (sąrašas – pamokų planuose).' },
+  ii5: { area: 'B', goals: ['rikiuoja pagal kelis kriterijus', 'šalina ir įterpia elementus', 'taiko dvejetainę paiešką'], mistakes: ['Šalina eidami nuo pradžios ir praleidžia elementus.', 'Lyginimo funkcijoje >=.', 'Vidurkį skaičiuoja iš atrinktų.'], hook: 'Šalinti visus nulius iš {0,0,5,0}: kas nutiks, jei eisime nuo pradžios?', act: 'Šios temos programavimo užduotys svetainėje (sąrašas – pamokų planuose).' },
+  ii6: { area: 'B', goals: ['išsprendžia pilną 30 taškų užduotį per 90–120 min.', 'struktūruoja programą funkcijomis pagal vertinimo instrukciją', 'testuoja programą su kraštiniais atvejais'], mistakes: ['Rašo visą programą main funkcijoje.', 'Neišbando su pateiktu pavyzdžiu iki galo.', 'Praranda taškus už formatą ir kodo stilių.'], hook: 'Paskaitykite vertinimo instrukciją: kur lengviausiai „uždirbami“ taškai?', act: 'Bandomasis egzaminas: viena užduotis iš P21–P23 su vertinimu pagal lentelę.' }
+};
+
+// ===== Mokytojui: teminis planas, teorija dėstymui, pamokų planai =====
+const PLAN_PARTS = ['g5', 'g6', 'g7', 'g8', 'g9', 'g10', 1, 2];
+const planOK = () => !(typeof CFG !== 'undefined' && CFG && CFG.supabaseUrl) || (PROF && PROF.role === 'teacher');
+const planSet = () => { P.plan ||= {}; P.plan.les ||= {}; P.plan.hw ||= {}; P.plan.start ||= (new Date().getMonth() >= 6 ? new Date().getFullYear() : new Date().getFullYear() - 1) + '-09-01'; P.plan.weeks ||= 34; return P.plan; };
+const planHW = p => planSet().hw[p] || (PART[p].grade ? 1 : 2);
+const planMods = p => MODS.filter(m => String(m.part) === String(p));
+function planSecs(m) {
+  const parts = m.theory.replace('<div id="sheetHere"></div>', '').split(/(?=<h3[\s>])/i).map(s => s.trim()).filter(Boolean);
+  let secs = parts.map(s => { const t = /^<h3[^>]*>([\s\S]*?)<\/h3>/i.exec(s); return { t: t ? t[1].replace(/<[^>]+>/g, '') : 'Įvadas', h: s }; });
+  if (secs.length > 1 && !/^<h3/i.test(secs[0].h)) { secs[1].h = secs[0].h + secs[1].h; secs = secs.slice(1); }
+  // to paties pavadinimo poskyriai (papildymai) sujungiami
+  const out = []; secs.forEach(x => { const o = out.find(y => y.t.trim().toLowerCase() === x.t.trim().toLowerCase()); if (o) o.h += x.h.replace(/^<h3[^>]*>[\s\S]*?<\/h3>/i, ''); else out.push(x); });
+  return out;
+}
+const planRawLes = m => Math.max(2, Math.min(8, Math.ceil(planSecs(m).length / 2) + 1));
+// numatytieji pamokų skaičiai pritaikomi, kad tilptų į mokslo metus
+function planDefMap(p) {
+  const S = planSet(), ms = MODS.filter(m => String(m.part) === String(p)), mp = {};
+  ms.forEach(m => mp[m.id] = planRawLes(m));
+  const fixed = id => S.les[id] >= 1, tot = () => ms.reduce((s, m) => s + (fixed(m.id) ? S.les[m.id] : mp[m.id]), 0), avail = S.weeks * (S.hw[p] || (PART[p].grade ? 1 : 2));
+  for (let g = 0; g < 200 && tot() > avail; g++) { const c = ms.filter(m => !fixed(m.id) && mp[m.id] > 2).sort((a, b) => mp[b.id] - mp[a.id])[0]; if (!c) break; mp[c.id]--; }
+  return mp;
+}
+const planDefLes = m => planDefMap(m.part)[m.id];
+const planLesN = m => { const v = planSet().les[m.id]; return v >= 1 ? v : planDefLes(m); };
+const planTok = s => new Set((s.toLowerCase().replace(/<[^>]+>/g, ' ').match(/[a-ząčęėįšųūž0-9+#]{5,}/g) || []).map(w => w.slice(0, 6)));
+// Pamokos: turinio pamokos su potemėmis + paskutinė – įtvirtinimas
+function planLessons(m) {
+  const secs = planSecs(m), L = planLesN(m), nc = Math.max(1, L - (L >= 2 ? 1 : 0)), out = [];
+  for (let i = 0; i < nc; i++) { const a = Math.floor(i * secs.length / nc), b = Math.floor((i + 1) * secs.length / nc); out.push({ secs: secs.slice(a, Math.max(b, a + 1)), qs: [], review: false }); }
+  if (L >= 2) out.push({ secs: [], qs: [], review: true });
+  const toks = out.map(l => planTok(l.secs.map(s => s.h).join(' ')));
+  const cap = Math.ceil(m.qs.length / nc) + 1;
+  m.qs.forEach((q, qi) => {
+    const qt = planTok([q.q, q.e || '', q.ctx || '', q.code || '', q.blocks || ''].join(' '));
+    const sc = toks.slice(0, nc).map((t, i) => { let s = 0; qt.forEach(w => { if (t.has(w)) s++; }); return [s, -((qi + i) % nc), i]; }).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+    const pick = sc.find(x => out[x[2]].qs.length < cap) || sc[0];
+    out[pick[2]].qs.push(q);
+  });
+  // kiekvienai turinio pamokai – bent du klausimai, jei jų užtenka
+  for (let g = 0; g < 100; g++) {
+    const c = out.slice(0, nc), lo = c.reduce((a, b) => b.qs.length < a.qs.length ? b : a), hi = c.reduce((a, b) => b.qs.length > a.qs.length ? b : a);
+    if (lo.qs.length >= 2 || hi.qs.length <= Math.max(2, lo.qs.length + 1)) break; lo.qs.push(hi.qs.pop());
+  }
+  return out;
+}
+function planAns(q) {
+  if (q.t === 'mc') return q.a[q.c]; if (q.t === 'multi') return q.c.map(i => q.a[i]).join('; ');
+  if (q.t === 'in') return q.ans[0]; if (q.t === 'ord') return q.items.join(' → ');
+  if (q.t === 'match') return q.pairs.map(p => p[0] + ' – ' + p[1]).join('; ');
+  if (q.t === 'open') return q.model; return '';
+}
+const planTerms = html => [...new Set((html.match(/<b>([^<]{2,40})<\/b>/g) || []).map(x => x.replace(/<\/?b>/g, '').replace(/[.:,]$/, '')))].slice(0, 12);
+const planDate = (k, p) => { const st = new Date(planSet().start + 'T12:00:00'); const w = Math.floor(k / planHW(p)); st.setDate(st.getDate() + 7 * w); return { w: w + 1, d: st.toISOString().slice(5, 10).replace('-', '.') }; };
+const planDeny = () => { main.innerHTML = `<section class="thead"><h1>Pamokų planai</h1><p class="lede">Šis skyrius skirtas mokytojams. Prisijunkite mokytojo paskyra.</p></section>`; };
+function planDoc(title, html) {
+  const doc = `<html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}table{border-collapse:collapse;width:100%;margin:6pt 0}td,th{border:1px solid #888;padding:4pt;vertical-align:top;text-align:left}th{background:#eee}h1{font-size:16pt}h2{font-size:14pt}h3{font-size:12pt}pre{font-family:Consolas,monospace;font-size:9.5pt;background:#f4f4f4;padding:4pt}.np{display:none}</style></head><body>${html}</body></html>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + doc], { type: 'application/msword' }));
+  a.download = title.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '_') + '.doc'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------- Rodyklė ----------
+function planIndex() {
+  if (!planOK()) return planDeny(); planSet();
+  main.innerHTML = `<section class="thead"><p class="kicker">Mokytojui</p><h1>Pamokų planai</h1><p class="lede">Kiekvienai klasei – teminis planas, kiekvienai temai – teorija dėstymui ir kiekvienos pamokos planas. Pamokų skaičių, valandas per savaitę ir mokslo metų pradžią galite keisti – planas persiskaičiuoja. Viską galima atsispausdinti arba atsisiųsti Word dokumentu ir redaguoti.</p></section>
+  <div class="gradegrid">${PLAN_PARTS.map(p => { const ms = planMods(p), L = ms.reduce((s, m) => s + planLesN(m), 0); return `<a class="ncard" href="#planai-${p}"><span class="nk">${esc(PART[p].short)}</span><b>${esc(PART[p].name)}</b><span>${ms.length} ${plur(ms.length, 'tema', 'temos', 'temų')} · ${L} ${plur(L, 'pamoka', 'pamokos', 'pamokų')} · ${planHW(p)} val./sav.</span><span class="go">Teminis planas →</span></a>`; }).join('')}</div>
+  <div class="st"><h3>Kaip naudotis</h3><ol><li><b>Teminis planas</b> – visų klasės temų pamokos su savaitėmis ir datomis. Keiskite pamokų skaičių temai – kitos pamokos pasislenka.</li><li><b>Temos planas</b> – tikslai ir pasiekimai, motyvacija, dažnos mokinių klaidos, teorija dėstymui su pagrindinėmis sąvokomis, klausimai klasei su atsakymais ir kiekvienos pamokos eiga (45 min.).</li><li>Klausimus ir užduotis iš planų galite priskirti klasei per <a href="#uzd-naujas">naujos užduoties</a> langą arba <a href="#uzd-generuoti">sugeneruoti kontrolinį</a>.</li></ol><p class="muted">BP sritys: ${Object.entries(BP_AREAS).map(([k, v]) => `${k} – ${esc(v)}`).join('; ')}. Valandų skaičius pagal nutylėjimą: 5–10 kl. – 1 val./sav., 11–12 kl. – 2 val./sav.; pasitikslinkite pagal savo mokyklos ugdymo planą.</p></div>`;
+}
+
+// ---------- Teminis planas ----------
+function planPartHTML(p, forDoc) {
+  const ms = planMods(p); let k = 0; const rows = [];
+  ms.forEach((m, mi) => {
+    const ls = planLessons(m), meta = PM[m.id] || {};
+    ls.forEach((l, li) => {
+      const dt = planDate(k, p); k++;
+      const ptema = l.review ? 'Įtvirtinimas, apibendrinimas ir pasiekimų patikrinimas' : l.secs.map(s => s.t).join('; ');
+      const vert = l.review ? 'Apibendrinamasis: kontrolinis (generuojamas svetainėje)' : `Formuojamasis: ${l.qs.length} ${plur(l.qs.length, 'klausimas', 'klausimai', 'klausimų')} svetainėje`;
+      rows.push(`<tr>${li === 0 ? `<td rowspan="${ls.length}"><b>${mi + 1}. ${esc(m.title)}</b>${meta.area ? `<br><small>${meta.area} – ${esc(BP_AREAS[meta.area])}</small>` : ''}${forDoc ? '' : `<br><label class="np plles">Pamokų: <input type="number" min="1" max="20" value="${ls.length}" data-les="${m.id}"></label><br><a class="np" href="#planas-${m.id}">Temos planas →</a>`}</td>` : ''}<td>${k}</td><td>${dt.w} sav.<br><small>${dt.d}</small></td><td>${forDoc ? esc(ptema) : `<a href="#planas-${m.id}-${li + 1}">${esc(ptema)}</a>`}</td>${li === 0 ? `<td rowspan="${ls.length}"><ul>${(meta.goals || m.sum).map(g => `<li>${esc(g)}</li>`).join('')}</ul></td>` : ''}<td>${esc(vert)}</td></tr>`);
+    });
+  });
+  const avail = planSet().weeks * planHW(p);
+  return { k, avail, html: `<table class="plantbl"><thead><tr><th>Tema</th><th>Nr.</th><th>Laikas</th><th>Pamokos tema</th><th>Mokiniai gebės</th><th>Vertinimas</th></tr></thead><tbody>${rows.join('')}</tbody></table>` };
+}
+function planPart(p) {
+  if (!planOK()) return planDeny(); const S = planSet(); if (!PART[p]) return planIndex();
+  const T = planPartHTML(p);
+  main.innerHTML = `<section class="thead"><p class="kicker"><a href="#planai">Pamokų planai</a></p><h1>Teminis planas: ${esc(PART[p].name)}</h1><p class="lede">${planMods(p).length} temos, ${T.k} pamokos. Spustelėję pamokos temą atversite jos planą.</p></section>
+  <div class="np plancfg"><label>Valandų per savaitę <input type="number" id="phw" min="1" max="6" value="${planHW(p)}"></label><label>Mokslo metų pradžia <input type="date" id="pst" value="${S.start}"></label><label>Savaičių <input type="number" id="pwk" min="10" max="40" value="${S.weeks}"></label>
+  <span class="${T.k > T.avail ? 'badt' : 'okt'}">Suplanuota ${T.k} iš ${T.avail} galimų pamokų${T.k > T.avail ? ' – per daug, sumažinkite pamokų skaičių kai kurioms temoms' : T.avail - T.k > 0 ? ` (rezervas: ${T.avail - T.k})` : ''}</span></div>
+  <div class="row np"><button type="button" class="pri" id="pdoc">Atsisiųsti Word (.doc)</button><button type="button" id="pprint">Spausdinti</button><button type="button" id="preset">Atkurti numatytuosius pamokų skaičius</button></div>
+  <div class="tblw">${T.html}</div>`;
+  const re = () => { save(); planPart(p); };
+  document.getElementById('phw').onchange = e => { S.hw[p] = Math.max(1, +e.target.value || 1); re(); };
+  document.getElementById('pst').onchange = e => { if (e.target.value) S.start = e.target.value; re(); };
+  document.getElementById('pwk').onchange = e => { S.weeks = Math.max(10, +e.target.value || 34); re(); };
+  main.querySelectorAll('[data-les]').forEach(i => i.onchange = () => { S.les[i.dataset.les] = Math.max(1, Math.min(20, +i.value || 1)); re(); });
+  document.getElementById('preset').onclick = () => { planMods(p).forEach(m => delete S.les[m.id]); re(); };
+  document.getElementById('pprint').onclick = () => print();
+  document.getElementById('pdoc').onclick = () => { const D = planPartHTML(p, true); planDoc(`Teminis planas ${PART[p].name}`, `<h1>Informatika. Teminis planas – ${esc(PART[p].name)}</h1><p>${planHW(p)} val./sav., ${D.k} pamokos. Mokslo metų pradžia ${S.start}.</p>${D.html}`); };
+}
+
+// ---------- Temos planas: teorija dėstymui ir pamokų planai ----------
+function planLessonHTML(m, l, i, n, forDoc) {
+  const meta = PM[m.id] || {}, tasks = mTasks(m), num = i + 1;
+  const tema = l.review ? 'Įtvirtinimas, apibendrinimas ir pasiekimų patikrinimas' : l.secs.map(s => s.t).join('; ');
+  const prac = l.review ? [] : l.qs.slice(0, Math.min(4, Math.max(1, l.qs.length - 1))), exit = l.review || l.qs.length < 2 ? null : l.qs[prac.length];
+  const keyPts = l.secs.flatMap(s => planTerms(s.h)).slice(0, 8);
+  const kk = prac.length || 1, need = Math.ceil(kk * 0.7);
+  const uzd = l.review ? `Mokiniai, pakartoję temos „${m.title}“ svarbiausius dalykus, savarankiškai atliks kontrolinį darbą ir surinks ne mažiau kaip pusę taškų (patenkinamas lygis).` : `Išnagrinėję ${l.secs.length > 1 ? 'potemes' : 'potemę'} „${tema}“, mokiniai paaiškins pagrindines sąvokas savais žodžiais ir ne mažiau kaip ${need} iš ${kk} praktinių klausimų atsakys teisingai.`;
+  const qli = (q, ans) => `<li>${esc(q.q)}${q.code ? `<pre>${esc(q.code)}</pre>` : ''}${ans ? `<br><b>Atsakymas:</b> ${esc(planAns(q))}` : ''}</li>`;
+  const rows = l.review ? [
+    ['Įvadas', '5 min.', 'Primenama temos tikslai, aptariami klausimai, kurie mokiniams kėlė daugiausia sunkumų (mokytojo skydelyje – „Sunkiausi klausimai“).', 'Įsivertina, ką jau moka, užsirašo neaiškius klausimus.', 'Mokytojo skydelis'],
+    ['Kartojimas', '10 min.', `Trumpai kartojama: ${(meta.goals || m.sum).map(esc).join('; ')}. Aptariamos dažnos klaidos.`, 'Atsako į klausimus, taiso klaidas poromis.', 'Teorijos santrauka'],
+    ['Patikrinimas', '25 min.', 'Mokiniams priskiriamas sugeneruotas kontrolinis (A/B variantai, laiko limitas).', 'Savarankiškai atlieka kontrolinį svetainėje.', '<a href="#uzd-generuoti">Sugeneruoti kontrolinį</a>'],
+    ['Refleksija', '5 min.', 'Aptariami rezultatai, kas sekėsi ir kas ne.', 'Įsivertina pagal tikslus, peržiūri savo klaidas skiltyje „Klaidos“.', 'Skiltis „Klaidos“']
+  ] : [
+    ['Įvadas ir motyvacija', '5 min.', i === 0 && meta.hook ? esc(meta.hook) : `Trumpai pakartojama ankstesnė pamoka, iškeliamas probleminis klausimas: kur kasdienybėje susiduriame su „${esc(l.secs[0]?.t || m.title)}“?`, 'Atsako, spėja, pasidalija patirtimi.', ''],
+    ['Naujos medžiagos aiškinimas', '15 min.', `Aiškinama: ${l.secs.map(s => `<i>${esc(s.t)}</i>`).join(', ')}.${keyPts.length ? ` Pagrindinės sąvokos: ${keyPts.map(esc).join(', ')}.` : ''} Aiškinant naudojami teorijos pavyzdžiai ir lentelės, mokiniams užduodami tikrinamieji klausimai.`, 'Klauso, užsirašo sąvokas, atsakinėja į klausimus.', forDoc ? 'Svetainės teorija' : `<a href="#${m.id}">Svetainės teorija</a>`],
+    ['Praktinė veikla', '18 min.', i === 0 && meta.act ? esc(meta.act) : `Mokiniai atlieka praktinius klausimus${tasks.length && i === n - 2 ? ' ir programavimo užduotis' : ''}; mokytojas konsultuoja, stebi dažnas klaidas.`, `Atlieka ${prac.length ? prac.length + ' ' + plur(prac.length, 'klausimą', 'klausimus', 'klausimų') : 'užduotis'} svetainėje, aptaria poromis.`, 'Klausimai svetainėje'],
+    ['Apibendrinimas ir refleksija', '7 min.', `Apibendrinama svarbiausia mintis: „${esc(m.sum[i % m.sum.length])}“.${exit ? ' „Išėjimo bilietas“ – vienas klausimas (žr. žemiau).' : ''}`, 'Atsako į išėjimo bilietą, įsivertina (šviesoforas: žalia / geltona / raudona).', '']
+  ];
+  return `<article class="lplan" id="pl-${num}"><h3>${num} pamoka. ${esc(tema)}</h3>
+  <table><tbody><tr><th>Tema</th><td>${esc(m.title)}${meta.area ? ` (BP sritis: ${meta.area} – ${esc(BP_AREAS[meta.area])})` : ''}</td></tr><tr><th>Klasė, trukmė</th><td>${esc(PART[m.part].name)}, 45 min.</td></tr><tr><th>Uždavinys</th><td>${esc(uzd)}</td></tr><tr><th>Priemonės</th><td>Kompiuteriai su naršykle, svetainė, projektorius${/g[5-8][bf]|g6f/.test(m.id) ? ', Scratch' : ''}${/g9b|g9f|g10a|g10b|g10f|ii3|ii4|ii5|ii6/.test(m.id) ? ', C++ aplinka (CodeBlocks ar kt.)' : ''}${/g7a|g8e|ii2/.test(m.id) ? ', skaičiuoklė' : ''}</td></tr></tbody></table>
+  <h4>Pamokos eiga</h4><table><thead><tr><th>Etapas</th><th>Laikas</th><th>Mokytojo veikla</th><th>Mokinių veikla</th><th>Priemonės</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  ${prac.length ? `<h4>Praktiniai klausimai (su atsakymais mokytojui)</h4><ol>${prac.map(q => qli(q, true)).join('')}</ol>` : ''}
+  ${exit ? `<h4>Išėjimo bilietas</h4><ul>${qli(exit, true)}</ul>` : ''}
+  ${tasks.length && (l.review || i === n - 2) ? `<h4>Programavimo užduotys</h4><ul>${tasks.map(t => `<li><b>${t.id}</b> ${esc(t.title)}${t.io === 'con' || /^g\d/.test(t.mod) ? ' (galima be failų)' : ''}</li>`).join('')}</ul>` : ''}
+  <h4>Diferencijavimas</h4><ul><li><b>Greičiau dirbantiems:</b> ${tasks.length ? 'programavimo užduotys, ' : ''}treniruoklis ir sunkesni temos klausimai.</li><li><b>Reikia pagalbos:</b> darbas poromis, teorijos potemė su pavyzdžiais, klaidų peržiūra skiltyje „Klaidos“.</li></ul>
+  <h4>Namų darbai</h4><p>${l.review ? 'Peržiūrėti kontrolinio klaidas ir pataisyti jas skiltyje „Klaidos“.' : (l.qs.length - prac.length - (exit ? 1 : 0) > 0 ? `Priskirkite svetainėje „Namų darbą“ iš likusių šios pamokos klausimų (${l.qs.length - prac.length - (exit ? 1 : 0)}) arba visų temos klausimų atsitiktinio rinkinio.` : 'Perskaityti pamokos potemes svetainėje ir išspręsti treniruoklio ar temos klausimus, kurie dar neišspręsti.')}</p></article>`;
+}
+function planTheoryHTML(m, ls, forDoc) {
+  const meta = PM[m.id] || {};
+  return `<section class="pteach"><h2>Teorija dėstymui</h2>
+  ${ls.filter(l => !l.review).map((l, i) => `<div class="ptl"><h3>${i + 1} pamokai</h3>${l.secs.map(s => { const tm = planTerms(s.h); return forDoc ? `<h4>${esc(s.t)}</h4>${s.h.replace(/^<h3[^>]*>[\s\S]*?<\/h3>/i, '')}` : `<details><summary>${esc(s.t)}${tm.length ? ` <small>· ${tm.slice(0, 5).map(esc).join(', ')}</small>` : ''}</summary><div class="prose">${s.h.replace(/^<h3[^>]*>[\s\S]*?<\/h3>/i, '')}</div></details>`; }).join('')}</div>`).join('')}
+  ${meta.mistakes ? `<h3>Dažnos mokinių klaidos</h3><ul>${meta.mistakes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  ${m.qs.length ? `<h3>Klausimai aptarti klasėje</h3><ol>${m.qs.filter(q => q.t !== 'open').slice(0, 6).map(q => `<li>${esc(q.q)}${q.code ? `<pre>${esc(q.code)}</pre>` : ''}<br><b>Atsakymas:</b> ${esc(planAns(q))}${q.e ? `<br><small>${esc(q.e)}</small>` : ''}</li>`).join('')}</ol>` : ''}</section>`;
+}
+function planModule(arg) {
+  if (!planOK()) return planDeny();
+  const [id, ln] = arg.split('-'); const m = MODS.find(x => x.id === id); if (!m) return planIndex();
+  const ls = planLessons(m), meta = PM[m.id] || {};
+  const head = `<h1>${esc(m.title)}</h1><p class="lede">${esc(PART[m.part].name)} · ${ls.length} ${plur(ls.length, 'pamoka', 'pamokos', 'pamokų')}${meta.area ? ` · BP sritis ${meta.area} – ${esc(BP_AREAS[meta.area])}` : ''}</p>`;
+  const goals = `<div class="st"><h3>Mokiniai gebės</h3><ul>${(meta.goals || m.sum).map(g => `<li>${esc(g)}</li>`).join('')}</ul>${meta.hook ? `<p><b>Motyvacija temos pradžiai:</b> ${esc(meta.hook)}</p>` : ''}${meta.act ? `<p><b>Pagrindinė praktinė veikla:</b> ${esc(meta.act)}</p>` : ''}</div>`;
+  main.innerHTML = `<section class="thead"><p class="kicker"><a href="#planai">Pamokų planai</a> · <a href="#planai-${m.part}">Teminis planas: ${esc(PART[m.part].short)}</a></p>${head}</section>
+  <div class="row np"><button type="button" class="pri" id="mdoc">Atsisiųsti Word (.doc)</button><button type="button" id="mprint">Spausdinti</button><a class="btn" href="#${m.id}">Temos puslapis mokiniams</a></div>
+  ${goals}<nav class="np plnav">Pamokų planai: ${ls.map((l, i) => `<a href="#planas-${m.id}-${i + 1}">${i + 1}</a>`).join(' ')}</nav>
+  ${planTheoryHTML(m, ls)}<section><h2>Pamokų planai</h2>${ls.map((l, i) => planLessonHTML(m, l, i, ls.length)).join('')}</section>`;
+  document.getElementById('mprint').onclick = () => { main.querySelectorAll('details').forEach(d => d.open = true); print(); };
+  document.getElementById('mdoc').onclick = () => planDoc(`Pamoku planai ${m.title}`, `<h1>${esc(m.title)}</h1><p>${esc(PART[m.part].name)}</p>${goals}${planTheoryHTML(m, ls, true)}<h2>Pamokų planai</h2>${ls.map((l, i) => planLessonHTML(m, l, i, ls.length, true)).join('')}`);
+  if (ln) { const el = document.getElementById('pl-' + ln); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 50); }
+}
+
+// ===== Tolesnio darbo planas po kontrolinio: klasei ir kiekvienam mokiniui =====
+const LVL = [['nepasiektas', 'Nepasiektas slenkstinis lygis', 'bad'], ['slenkstinis', 'Slenkstinis lygis', 'warn'], ['patenkinamas', 'Patenkinamas lygis', 'mid'], ['pagrindinis', 'Pagrindinis lygis', 'ok'], ['aukstesnysis', 'Aukštesnysis lygis', 'top']];
+const lvlOf = g => g <= 3 ? 0 : g === 4 ? 1 : g <= 6 ? 2 : g <= 8 ? 3 : 4;
+const ppPct = (ok, n) => n ? Math.round(ok / n * 100) : 0;
+const PP_LES = new Map();
+function ppLessonOf(qid) {
+  const e = QBYID.get(qid); if (!e) return null; const m = e.m;
+  if (!PP_LES.has(m.id)) { const mp = new Map(); try { planLessons(m).forEach((l, i) => l.qs.forEach(q => mp.set(q, { li: i, t: l.secs.map(s => s.t).join('; ') || m.title }))); } catch (er) {} PP_LES.set(m.id, mp); }
+  return PP_LES.get(m.id).get(e.q) || null;
+}
+// Vieno mokinio rezultatų suskaidymas pagal temas ir potemes
+function ppStudent(r, asg) {
+  const o = asg.opts || {}, sc = r.sc, g = gradeOf(sc.got, sc.max, o.scale);
+  const subs = {}, mods = {}, failQ = [], failG = new Set(), tasks = [];
+  sc.M.qs.forEach((x, i) => {
+    if (!x || x.missing || sc.per[i] == null) return; const ok = !!sc.per[i];
+    const mid = MODS.some(m => m.id === x.m) ? x.m : ''; const mt = mid ? MODS.find(m => m.id === mid).title : (x.m || 'Klausimų bankas');
+    const ls = !x.gen && !x.bank ? ppLessonOf(x.id) : null; const key = (mid || x.m || 'bank') + '|' + (ls ? ls.li : 'x');
+    const s = subs[key] ||= { key, mid, mt, li: ls ? ls.li : null, t: ls ? ls.t : mt, ok: 0, n: 0 }; s.n++; if (ok) s.ok++;
+    const md = mods[mid || x.m || 'bank'] ||= { mid, t: mt, ok: 0, n: 0 }; md.n++; if (ok) md.ok++;
+    if (!ok) { if (x.gen) failG.add(x.id.slice(2)); else if (!x.bank && x.q.t !== 'open') failQ.push(x.id); }
+  });
+  sc.M.tasks.forEach((x, j) => { if (x && sc.tper[j]) tasks.push({ t: x.t, g: sc.tper[j].g, pts: x.pts }); });
+  const S = Object.values(subs);
+  return { r, g, lv: lvlOf(g), pct: pctOf(sc.got, sc.max), subs: S, mods: Object.values(mods), weak: S.filter(s => s.ok / s.n < 0.6).sort((a, b) => a.ok / a.n - b.ok / b.n), strong: S.filter(s => s.ok / s.n >= 0.8), failQ, failG: [...failG], tasks };
+}
+// Pakartojimo rinkinys: neteisingi klausimai + kiti tos pačios potemės klausimai + tie patys generatoriai
+function ppItems(st, max) {
+  max = max || 12; const ids = new Set(), it = [];
+  st.failQ.forEach(id => { if (ids.size < max && !ids.has(id)) { ids.add(id); it.push({ t: 'q', id }); } });
+  st.weak.forEach(w => { if (!w.mid || w.li == null) return; const m = MODS.find(x => x.id === w.mid); let extra = 0;
+    try { planLessons(m)[w.li].qs.filter(q => gradable(q) && !ids.has(q.qid)).forEach(q => { if (extra < 2 && ids.size < max) { ids.add(q.qid); it.push({ t: 'q', id: q.qid }); extra++; } }); } catch (e) {} });
+  st.failG.forEach(gid => { if (QGEN_BY[gid]) it.push({ t: 'gq', g: gid, n: 2 }); });
+  st.tasks.filter(x => x.g < x.pts).forEach(x => it.push({ t: 'p', id: x.t.id, pts: x.pts }));
+  return it;
+}
+function ppComment(st) {
+  const first = st.r.p.display_name.split(/\s+/)[0];
+  const good = st.strong.slice(0, 2).map(s => `„${s.t}“`).join(' ir '), bad = st.weak.slice(0, 2).map(s => `„${s.t}“`).join(' ir ');
+  const open = ['Reikia daugiau pastangų, bet tai įveikiama.', 'Pradžia yra – dabar svarbu užtaisyti spragas.', 'Neblogas darbas.', 'Geras darbas!', 'Puikus darbas!'][st.lv];
+  return `${first}, ${open[0].toLowerCase() + open.slice(1)}${good ? ` Gerai sekėsi: ${good}.` : ''}${bad ? ` Dar reikia pasitreniruoti: ${bad} – perskaityk šias potemes ir išspręsk pakartojimo užduotį.` : ' Spragų beveik nėra – pabandyk sudėtingesnių užduočių.'}${st.failQ.length ? ' Savo klaidas gali peržiūrėti skiltyje „Klaidos“.' : ''}`;
+}
+function ppAdvice(st) {
+  const A = [], link = s => s.mid ? `<a href="#${s.mid}">${esc(s.t)}</a>${s.li != null ? ` <small>(<a href="#planas-${s.mid}-${s.li + 1}">pamokos planas</a>)</small>` : ''}` : esc(s.t);
+  if (st.lv <= 1) A.push('<b>Individualus pokalbis</b> (5–10 min.): aptarti, kas buvo neaišku, susitarti dėl pakartotinio atsiskaitymo po 1–2 savaičių (mygtukas „Leisti perlaikyti“).');
+  if (st.weak.length) A.push(`<b>Pakartoti teoriją:</b> ${st.weak.slice(0, 4).map(link).join('; ')}.`);
+  if (st.failQ.length || st.failG.length) A.push(`<b>Pakartojimo užduotis</b> iš ${st.failQ.length} neteisingai atsakytų ir panašių klausimų – sukurkite mygtuku žemiau. Mokinys savo klaidas mato ir skiltyje „Klaidos“.`);
+  const tr = [...new Set(st.weak.filter(s => s.mid).flatMap(s => QGEN.filter(g => g.mods.includes(s.mid)).map(g => g.title)))];
+  if (tr.length) A.push(`<b>Treniruoklis</b> (be galo naujų uždavinių): ${tr.slice(0, 4).map(esc).join(', ')}.`);
+  st.tasks.filter(x => x.g < x.pts).forEach(x => A.push(`<b>Programavimo užduotis ${x.t.id}</b> („${esc(x.t.title)}“) – gauta ${x.g} iš ${x.pts} tšk.: išspręsti iki galo svetainėje; po 3 bandymų atsivers pavyzdinis sprendimas su paaiškinimais.`));
+  if (st.lv === 2) A.push('<b>Darbas poromis</b> su pagrindinio ar aukštesniojo lygio klasės draugu per pakartojimo pamoką.');
+  if (st.lv === 3) A.push('<b>Įtvirtinimas:</b> išsprendęs pakartojimo užduotį, pereiti prie sunkesnių temos klausimų ir užduočių.');
+  if (st.lv === 4) A.push('<b>Gilinimas:</b> sudėtingesnės programavimo užduotys ar kita tema; gali būti konsultantas klasės draugui per pakartojimo pamoką.');
+  if (!A.length) A.push('Tęsti pagal teminį planą.');
+  return A;
+}
+function ppStudentHTML(st, i, forDoc) {
+  const L = LVL[st.lv];
+  return `<div class="ppst"><h4>${esc(st.r.p.display_name)} <span class="lv lv-${L[2]}">${L[1]}</span></h4>
+  <p>${st.r.sc.got} / ${st.r.sc.max} tšk. (${st.pct} %), pažymys <b>${st.g}</b>.</p>
+  ${st.strong.length ? `<p><b>Sekasi:</b> ${st.strong.map(s => `${esc(s.t)} (${s.ok}/${s.n})`).join('; ')}</p>` : ''}
+  ${st.weak.length ? `<p><b>Spragos:</b> ${st.weak.map(s => `${esc(s.t)} (${s.ok}/${s.n})`).join('; ')}</p>` : '<p><b>Spragų nerasta.</b></p>'}
+  <p><b>Ką daryti toliau:</b></p><ol>${ppAdvice(st).map(a => `<li>${a}</li>`).join('')}</ol>
+  <p><b>Komentaro mokiniui juodraštis:</b> <i>${esc(ppComment(st))}</i></p>
+  ${forDoc ? '' : `<div class="row np">${ppItems(st).length ? `<button type="button" class="sm" data-ppmk="${i}">Sukurti pakartojimo užduotį šiam mokiniui</button>` : ''}<button type="button" class="sm" data-ppcm="${i}">Įrašyti komentarą</button></div>`}</div>`;
+}
+function ppClass(sts, asg) {
+  const subs = {}; sts.forEach(st => st.subs.forEach(s => { const z = subs[s.key] ||= { ...s, ok: 0, n: 0, who: [] }; z.ok += s.ok; z.n += s.n; if (s.ok / s.n < 0.6) z.who.push(st.r.p.display_name); }));
+  const S = Object.values(subs).sort((a, b) => a.ok / a.n - b.ok / b.n);
+  const lv = [0, 0, 0, 0, 0]; sts.forEach(s => lv[s.lv]++);
+  const grp = [[0, 1], [2], [3, 4]].map(ls => sts.filter(s => ls.includes(s.lv)));
+  return { S, lv, grp };
+}
+function ppClassHTML(sts, asg, hard, forDoc) {
+  const C = ppClass(sts, asg), stat = p => p < 60 ? ['Pakartoti visai klasei', 'badt'] : p < 80 ? ['Įtvirtinti grupėse', 'warnt'] : ['Išmokta', 'okt'];
+  const reteach = C.S.filter(s => s.ok / s.n < 0.6), firm = C.S.filter(s => s.ok / s.n >= 0.6 && s.ok / s.n < 0.8);
+  const link = s => forDoc || !s.mid ? esc(s.t) : `<a href="#planas-${s.mid}${s.li != null ? '-' + (s.li + 1) : ''}">${esc(s.t)}</a>`;
+  const names = a => a.length ? a.map(s => esc(s.r.p.display_name)).join(', ') : '<span class="muted">–</span>';
+  return `<h3>Pasiekimų lygiai</h3><table><thead><tr>${LVL.map(l => `<th>${l[1]}</th>`).join('')}</tr></thead><tbody><tr>${C.lv.map(n => `<td class="num">${n}</td>`).join('')}</tr></tbody></table>
+  <h3>Potemės pagal rezultatus</h3><table><thead><tr><th>Potemė</th><th>Tema</th><th>Teisingai</th><th>Ką daryti</th><th>Nepavyko</th></tr></thead><tbody>${C.S.map(s => { const p = ppPct(s.ok, s.n), [t, c] = stat(p); return `<tr><td>${link(s)}</td><td>${esc(s.mt)}</td><td class="num">${p} %</td><td><span class="${c}">${t}</span></td><td><small>${s.who.map(esc).join(', ')}</small></td></tr>`; }).join('')}</tbody></table>
+  <h3>Mokinių grupės kitai pamokai</h3><table><thead><tr><th>Grupė</th><th>Mokiniai</th><th>Veikla</th></tr></thead><tbody>
+  <tr><td><b>Pagalbos</b><br><small>nepasiektas, slenkstinis</small></td><td>${names(C.grp[0])}</td><td>Darbas su mokytoju: pakartoti teoriją, kartu išspręsti 2–3 pavyzdžius, tada pakartojimo užduotis. Pakartotinis atsiskaitymas po 1–2 savaičių.</td></tr>
+  <tr><td><b>Įtvirtinimo</b><br><small>patenkinamas</small></td><td>${names(C.grp[1])}</td><td>Darbas poromis su stipresniu mokiniu, savo klaidų taisymas skiltyje „Klaidos“, pakartojimo užduotis, treniruoklis.</td></tr>
+  <tr><td><b>Gilinimo</b><br><small>pagrindinis, aukštesnysis</small></td><td>${names(C.grp[2])}</td><td>Spragų užtaisymas (jei yra), sudėtingesnės užduotys, konsultanto vaidmuo porose.</td></tr></tbody></table>
+  <h3>Pakartojimo pamokos planas (45 min.)</h3><table><thead><tr><th>Etapas</th><th>Laikas</th><th>Veikla</th></tr></thead><tbody>
+  <tr><td>Rezultatų aptarimas</td><td>5 min.</td><td>Bendrai aptarti rezultatus (be pavardžių), mokiniai įsivertina pagal savo pažymį ir spragas.</td></tr>
+  <tr><td>Dažniausios klaidos</td><td>10 min.</td><td>${hard.length ? `Kartu išspręsti ir paaiškinti: ${hard.slice(0, 3).map(z => `„${esc(z.q.q.slice(0, 80))}${z.q.q.length > 80 ? '…' : ''}“ (atsakymas: ${esc(String(planAns(z.q)).slice(0, 60))}; teisingai ${z.ok}/${z.n})`).join('; ')}.` : 'Aptarti klausimus, kuriuose klysta daugiausia mokinių.'}</td></tr>
+  <tr><td>Pakartojimas</td><td>10 min.</td><td>${reteach.length ? `Trumpai iš naujo paaiškinti: ${reteach.slice(0, 3).map(link).join('; ')}.` : 'Visos potemės išmoktos bent 60 % – pakartojimo visai klasei nereikia.'}</td></tr>
+  <tr><td>Diferencijuotas darbas</td><td>15 min.</td><td>Grupės dirba pagal lentelę aukščiau; pagalbos grupė – su mokytoju${firm.length ? `; įtvirtinti: ${firm.slice(0, 3).map(link).join('; ')}` : ''}.</td></tr>
+  <tr><td>Patikra ir refleksija</td><td>5 min.</td><td>Vienas išėjimo bilieto klausimas iš silpniausios potemės; mokiniai įvertina, ar dabar supranta geriau.</td></tr></tbody></table>`;
+}
+async function ppCreate(asg, ids, items, title, btn) {
+  if (!items.length) return;
+  if (btn) btn.disabled = true;
+  const s = new Date(), d = new Date(Date.now() + 7 * 864e5); d.setHours(23, 59, 0, 0);
+  const o = asg.opts || {};
+  const { data, error } = await SB.from('assignments').insert({ class_id: asg.class_id, teacher_id: ME.id, kind: 'namu', title, items,
+    opts: { shuffle: false, hide: false, scale: o.scale || DEF_SCALE, variants: 0, only: ids && ids.length ? ids : null, from: asg.id }, starts_at: s.toISOString(), due_at: d.toISOString(), time_limit: null, single_attempt: false }).select('id').single();
+  if (btn) btn.disabled = false;
+  if (error) { alert(ERRLT(error.message)); return; }
+  location.hash = 'uzd-' + data.id;
+}
+function ppMerge(sts) { const it = [], seen = new Set(); sts.forEach(st => ppItems(st, 8).forEach(x => { const k = JSON.stringify(x); if (!seen.has(k)) { seen.add(k); it.push(x); } })); return it.slice(0, 20); }
+function ppRender(box, asg, rows, hard) {
+  const sts = rows.filter(r => r.sc && !r.sc.pend).map(r => ppStudent(r, asg));
+  const pending = rows.filter(r => r.sc && r.sc.pend).length;
+  if (!sts.length) { box.innerHTML = pending ? `<p class="muted">Tolesnio darbo planas atsiras, kai įvertinsite atviruosius klausimus (${pending}).</p>` : ''; return; }
+  const help = sts.filter(s => s.lv <= 2);
+  box.innerHTML = `<h2>Tolesnio darbo planas</h2><p class="lede">Sudaryta pagal ${sts.length} ${plur(sts.length, 'pateiktą darbą', 'pateiktus darbus', 'pateiktų darbų')}${pending ? ` (dar ${pending} laukia atvirųjų klausimų įvertinimo)` : ''}. Pasiekimų lygiai nustatyti pagal pažymį: iki 3 – nepasiektas, 4 – slenkstinis, 5–6 – patenkinamas, 7–8 – pagrindinis, 9–10 – aukštesnysis.</p>
+  <div class="row np"><button type="button" class="pri" id="ppall"${ppMerge(help).length ? '' : ' disabled'}>Sukurti pakartojimo užduotį pagalbos ir įtvirtinimo grupėms (${help.length})</button><button type="button" id="ppdoc">Atsisiųsti planą (Word)</button></div>
+  <div class="st ppbox">${ppClassHTML(sts, asg, hard)}</div>
+  <details class="ppdet" open><summary><b>Individualūs planai</b> (${sts.length})</summary>${sts.sort((a, b) => a.lv - b.lv || a.pct - b.pct).map((st, i) => ppStudentHTML(st, i)).join('')}</details>`;
+  const pa = box.querySelector('#ppall'); if (pa) pa.onclick = () => ppCreate(asg, help.map(s => s.r.p.id), ppMerge(help), `Pakartojimas: ${asg.title}`, pa);
+  box.querySelector('#ppdoc').onclick = () => planDoc(`Tolesnio darbo planas ${asg.title}`, `<h1>Tolesnio darbo planas: ${esc(asg.title)}</h1>${ppClassHTML(sts, asg, hard, true)}<h2>Individualūs planai</h2>${sts.map((st, i) => ppStudentHTML(st, i, true)).join('')}`);
+  box.querySelectorAll('[data-ppmk]').forEach(b => b.onclick = () => { const st = sts[+b.dataset.ppmk]; ppCreate(asg, [st.r.p.id], ppItems(st), `Pakartojimas: ${asg.title} (${st.r.p.display_name})`, b); });
+  box.querySelectorAll('[data-ppcm]').forEach(b => b.onclick = async () => {
+    const st = sts[+b.dataset.ppcm]; const txt = ppComment(st); b.disabled = true;
+    const { error } = await SB.rpc('teacher_grade', { a: asg.id, student: st.r.p.id, grades: st.r.s.tgrades || {}, cmt: txt });
+    b.disabled = false; b.textContent = error ? 'Nepavyko: ' + ERRLT(error.message) : 'Komentaras įrašytas ✓';
+  });
+}
+
 function route() {
   const h = location.hash.slice(1) || 'pradzia'; const m = MODS.find(x => x.id === h);
   if (EX && !EX.done && h !== PART[EX.p].ex) { clearInterval(TIMER); EX = null; }
   if (typeof assignLeave === 'function') assignLeave(h);
   renderNav(h);
-  if (m) modPage(m); else if (h === 'zemesnes') gradesPage(); else if (/^k(5|6|7|8|9|10)$/.test(h)) partPage('g' + h.slice(1)); else if (h === 'k11') partPage(1); else if (h === 'k12') partPage(2); else if (h === 'egz1') examPage(1); else if (h === 'egz2') examPage(2); else if (h === 'pazanga') progress(); else if (h === 'ikelti') reviewPage(); else if (h === 'prisijungti') { if (!route.fromLogin) loginPage.mode = loginPage.mode || 'in'; loginPage(); } else if (h === 'paskyra') accountPage(); else if (h === 'mokytojas') teacherPage(); else if (h === 'privatumas') privacyPage(); else if (h === 'uzduotys') assignListPage(); else if (h === 'klaidos') mistakesPage(); else if (h === 'treniruoklis') trainerPage(); else if (/^treniruoklis-g?[0-9a-z]+$/.test(h)) trainerPage(h.slice(13)); else if (h === 'bankas') bankPage(); else if (h === 'uzd-naujas') assignNewPage(); else if (h === 'uzd-generuoti') assignGenPage(); else if (/^spausdinti-[0-9a-z-]+$/i.test(h)) printPage(h.slice(11)); else if (/^uzd-[0-9a-z-]+$/i.test(h)) assignPage(h.slice(4)); else home();
+  if (m) modPage(m); else if (h === 'zemesnes') gradesPage(); else if (/^k(5|6|7|8|9|10)$/.test(h)) partPage('g' + h.slice(1)); else if (h === 'k11') partPage(1); else if (h === 'k12') partPage(2); else if (h === 'egz1') examPage(1); else if (h === 'egz2') examPage(2); else if (h === 'pazanga') progress(); else if (h === 'ikelti') reviewPage(); else if (h === 'prisijungti') { if (!route.fromLogin) loginPage.mode = loginPage.mode || 'in'; loginPage(); } else if (h === 'paskyra') accountPage(); else if (h === 'mokytojas') teacherPage(); else if (h === 'privatumas') privacyPage(); else if (h === 'uzduotys') assignListPage(); else if (h === 'klaidos') mistakesPage(); else if (h === 'planai') planIndex(); else if (/^planai-(g?\d+)$/.test(h)) planPart(h.slice(7)); else if (/^planas-/.test(h)) planModule(h.slice(7)); else if (h === 'treniruoklis') trainerPage(); else if (/^treniruoklis-g?[0-9a-z]+$/.test(h)) trainerPage(h.slice(13)); else if (h === 'bankas') bankPage(); else if (h === 'uzd-naujas') assignNewPage(); else if (h === 'uzd-generuoti') assignGenPage(); else if (/^spausdinti-[0-9a-z-]+$/i.test(h)) printPage(h.slice(11)); else if (/^uzd-[0-9a-z-]+$/i.test(h)) assignPage(h.slice(4)); else home();
   document.title = m ? `${m.short} – Informatikos VBE` : 'Informatikos VBE';
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
