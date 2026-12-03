@@ -165,6 +165,7 @@ body.present header.top,body.present #nav,body.present footer{display:none}body.
 .pteach details{border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;margin:6px 0;background:var(--bg)}.pteach summary{cursor:pointer;font-weight:600}
 .lplan{border:1.5px solid var(--line);border-radius:14px;padding:16px 20px;margin:16px 0;background:var(--bg)}.lplan table{width:100%;font-size:15px}.lplan th{width:auto;text-align:left;vertical-align:top}.lplan pre{white-space:pre-wrap;background:var(--plane);padding:6px 10px;border-radius:6px;font-size:13px}
 @media print{.np,#nav,header.top,footer,.tlink{display:none!important}.lplan{break-inside:avoid-page;border:none;padding:0}.pteach details{border:none}}
+.whyl{margin:4px 0 8px;padding-left:20px}.whyl li{margin:3px 0}.whyo{margin:6px 0}.whyo summary{cursor:pointer;color:var(--pri);font-weight:600}
 .ioswitch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.ioswitch>span{font-weight:600;margin-right:4px}
 .ioswitch button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
 .ioswitch button.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,var(--bg));color:var(--pri);font-weight:700}
@@ -2403,7 +2404,6 @@ MODS.push({
 addQ('g5a', [
   { t: 'mc', q: 'Paieškai įrašei frazę kabutėse: "Lietuvos upės". Ką tai reiškia?', a: ['Ieškoti tik paveikslėlių', 'Ieškoti puslapių, kur šie žodžiai yra būtent tokia tvarka', 'Neieškoti šių žodžių', 'Ieškoti tik lietuviškų puslapių'], c: 1, e: 'Kabutės liepia ieškoti tikslios frazės.' },
   { t: 'mc', q: 'Kas yra aplankas (katalogas)?', a: ['Programa piešti', 'Vieta, kurioje laikomi failai ir kiti aplankai', 'Failo plėtinys', 'Spausdintuvas'], c: 1, e: 'Aplankai padeda failus sutvarkyti, kaip stalčiai.' },
-  { t: 'mc', q: 'Kuris failo vardas aiškiausias?', a: ['naujas (3).docx', 'aaa.docx', 'gamta_projektas_2026-10.docx', 'dokumentas.docx'], c: 2, e: 'Iš vardo aišku, kas tai ir kada sukurta.' },
   { t: 'multi', q: 'Kurie du požymiai rodo, kad šaltinis patikimas?', a: ['Nurodytas autorius ar įstaiga', 'Daug iššokančių reklamų', 'Informacija sutampa su kitais patikimais šaltiniais', 'Antraštė parašyta didžiosiomis raidėmis', 'Puslapis prašo įvesti slaptažodį', 'Tekste daug klaidų'], c: [0, 2], e: 'Žinomas autorius ir sutapimas su kitais šaltiniais – geri ženklai.' },
   { t: 'in', q: 'Aplanke „Mokykla“ yra aplankai „Matematika“ ir „Istorija“. „Matematikoje“ – 3 failai, „Istorijoje“ – 4, o pačiame „Mokykla“ aplanke – dar 2 failai. Kiek iš viso failų?', ans: ['9'], e: '3 + 4 + 2 = 9.' }
 ]);
@@ -6694,6 +6694,335 @@ const S = {
 };
 MODS.forEach(m => m.qs.forEach((q, i) => { const k = m.id + ':' + i; if (W[k]) q.w = W[k]; if (S[k]) Object.assign(q, S[k]); }));
 
+// ===== Kodėl klaidingas variantas netinka (1 dalis): VBE I–II dalis =====
+// WQ(temos id, klausimo pradžia, [paaiškinimas kiekvienam variantui; null – teisingas])
+const WQL = [];
+const WQ = (m, q, w) => WQL.push([m, q, w]);
+WQ('i0', 'Kurie du teiginiai apie VBE I dalį', [null, 'Programa į failą rašoma II dalyje, o I dalis – kompiuterinis testas.', null, 'I dalies atsakymai vertinami automatiškai ir centralizuotai, ne mokytojo pamokoje.', '180 minučių trunka II dalis; I dalis – 90 minučių.', 'Struktūriniai klausimai (įvadas ir keli susiję klausimai) I dalyje yra.']);
+WQ('i1', 'Kuris garso formatas naudoja suspaudimą su nuostoliais', ['WAV paprastai saugo garsą visai be suspaudimo – failas didelis, bet kokybė nepakitusi.', null, 'FLAC suspaudžia be nuostolių: atkūrus gaunamas tiksliai toks pat garsas.', 'MP3 kaip tik ir yra glaudinimo su nuostoliais pavyzdys.']);
+WQ('i1', 'Ką reiškia spausdinimo raiška 300 dpi', [null, 'dpi matuoja tankį (taškai colyje), o ne bendrą taškų kiekį vaizde.', 'Spalvų skaičių nusako spalvų gylis (bitai taškui), ne dpi.', 'Kadrai per sekundę (fps) susiję su vaizdo įrašais, ne su spausdinimu.']);
+WQ('i1', 'Mokyklai kuriamas logotipas', [null, 'Nuotraukoms su daug atspalvių tinka rastrinė grafika, o ne vektorinė.', null, 'Atskirus pikselius redaguoti galima rastriniame vaizde; vektoriniame keičiamos figūros.', 'Ekrane abiejų rūšių vaizdai atrodo panašiai – privalumas atsiranda tik didinant.', 'Vektoriniam failui atidaryti taip pat reikia programos (naršyklės, redaktoriaus).']);
+WQ('i1', 'Kurie du teiginiai apie infografiką', [null, 'Infografike tekstas būna – trumpas, glaustas, kartu su vaizdais.', null, 'Infografikas dažniausiai yra statiškas paveikslas; animacija nebūtina.', 'Infografikai kuriami apie bet kokią temą: istoriją, sveikatą, aplinką.', 'Per daug spalvų blaško; geriau 2–3 pagrindinės spalvos.']);
+WQ('i1', 'Kurį maketavimo principą jis pažeidžia', [null, 'Apie svetimų kūrinių naudojimą sąlygoje nieko nėra – problema yra tekste ir spalvose.', 'Failo formatas neturi įtakos tam, kaip lengvai skaitomos skaidrės.', 'Glaudinimas mažina failo dydį, bet nesusijęs su šriftais ir spalvomis.']);
+WQ('i1', 'Kuri diagrama tinkamiausia parodyti, kaip pasiskirstę klasės mokinių ūgiai', ['Skritulinė rodo dalis iš visumos, bet intervalų tvarkos ir pasiskirstymo formos ji neparodo.', null, 'Linijinė tinka kitimui laike, o čia lyginami intervalai.', 'Taškinė rodo dviejų dydžių ryšį, o čia tik vienas dydis – ūgis.']);
+WQ('i2', 'Kuo užpildyti tuščias vietas A ir B', [null, 'Su j < n kreipinys a[j + 1] išeitų už masyvo ribų, o < rikiuotų mažėjimo tvarka.', 'Su j < i pirmame perėjime (i = 0) vidinis ciklas nevyktų visai.', 'Sukeičiant lygius elementus tvarka nepasikeistų – nesurikiuoti liktų.']);
+WQ('i2', 'Kas yra baigtinumas kaip algoritmo savybė', ['Tai universalumas (masiškumas), ne baigtinumas.', null, 'Tai aiškumas (apibrėžtumas).', 'Tai rezultatyvumas.']);
+WQ('i3', 'Klasės mokinių kišenpinigių duomenyse', ['Vienas labai didelis skaičius „patraukia“ vidurkį aukštyn, todėl jis nebeatspindi tipinės sumos.', null, 'Didžiausia reikšmė – kaip tik ta išskirtinė suma, ji tipinės neparodo.', 'Suma parodo visų pinigų kiekį, o ne tai, kiek turi įprastas mokinys.']);
+WQ('i3', 'Koreliacijos koeficientas tarp dviejų dydžių lygus', ['Ryšio nėra, kai koeficientas arti 0, o −0,9 yra arti −1.', null, 'Ženklas minusas reiškia neigiamą ryšį, o 0,9 pagal modulį – stiprų.', 'Koreliacija rodo, kad dydžiai kinta kartu, bet neįrodo, kad vienas sukelia kitą.']);
+WQ('i3', 'Kas yra duomenų valymas', ['Valoma prieš analizę, kad rezultatai būtų teisingi; ištrinti nebūtina.', null, 'Šifravimas saugo duomenis nuo pašalinių, bet jų klaidų netaiso.', 'Perkėlimas į debesį pakeičia saugojimo vietą, bet ne duomenų kokybę.']);
+WQ('i3', 'Kurie du pavyzdžiai yra klasifikavimas', [null, 'Kainos prognozė eurais – skaičiaus numatymas (regresija), ne kategorijos.', null, 'Temperatūra – skaičius, todėl tai irgi regresija.', 'Grupavimas be žymų – klasterizavimas: kategorijos iš anksto nežinomos.', 'Sudėtis – paprastas skaičiavimas, ne mašininis mokymasis.']);
+WQ('i3', 'Ką rodo asociacijos taisyklė „duona → pienas“', ['60 % skaičiuojama tik tarp krepšelių su duona, o ne tarp visų pirkėjų.', null, 'Taisyklė rodo, kad prekės perkamos kartu, bet ne tai, kad viena sukelia kitos pirkimą.', 'Apie kainas taisyklė nieko nesako.']);
+WQ('i3', 'Kodėl modelio tikrinimui naudojami kiti duomenys', ['Greitis čia nesvarbus – svarbu sąžiningai įvertinti tikslumą.', null, 'Mokymo duomenys neištrinami – jie tiesiog netinka tikrinti, nes modelis juos jau „matė“.', 'BDAR reglamentuoja asmens duomenų apsaugą, ne modelių tikrinimą.']);
+WQ('i3', 'R² = 0,02 tiesinei tendencijai', ['Stiprų ryšį rodytų R² arti 1, o 0,02 – beveik 0.', null, 'Mažas R² reiškia, kad tiesė netinka duomenims, o ne kad duomenys klaidingi.', 'R² nėra augimo procentas – jis rodo, kiek tendencija paaiškina duomenis.']);
+WQ('i4', 'Kam reikalinga DNS sistema', ['Šifruoja HTTPS/TLS, o ne DNS.', null, 'DNS – interneto paslauga, su elektra nesusijusi.', 'Atsargines kopijas daro kitos sistemos.']);
+WQ('i4', 'Ką reiškia HTTPS adreso pradžioje', ['Šifravimas puslapio nepagreitina – jis apsaugo duomenis.', null, 'HTTPS naudoja bet kokios svetainės, ne tik valstybinės.', 'Reklamų buvimas nuo protokolo nepriklauso.']);
+WQ('i4', 'Kaip vadinamas vidinis organizacijos tinklas', ['Internetas viešas – juo naudojasi visas pasaulis.', null, 'Ekstranetas – intranetas, į kurį leidžiama prisijungti ir partneriams iš išorės.', 'Debesis – nutolusių serverių paslaugos, nebūtinai vienos organizacijos.']);
+WQ('i4', 'Kurį darbą atlieka DNS', ['Ryšį šifruoja TLS (HTTPS), ne DNS.', null, 'IP adresus vietiniame tinkle skirsto DHCP – dažna painiava.', 'Slaptažodžiai DNS sistemoje nesaugomi.']);
+WQ('i4', 'Kurie du įrenginiai yra kompiuterių tinklo įranga', [null, 'Skaitytuvas – įvesties įrenginys dokumentams nuskaityti.', null, 'Projektorius – išvesties įrenginys vaizdui rodyti.', 'Mikrofonas – garso įvesties įrenginys.', 'Kasetė – spausdintuvo eksploatacinė medžiaga.']);
+WQ('i4', 'Kada išėjime bus 1?', ['Taip veikia ARBA (OR) elementas.', null, 'Kai abu įėjimai 0, IR elemento išėjimas 0.', 'Jei bent vienas įėjimas 0, išėjimas 0.']);
+WQ('i5', 'Kam skirtas laiško laukas BCC', ['Svarbumas žymimas atskira vėliavėle, ne BCC lauku.', null, 'Priedai pridedami sąvaržėlės mygtuku.', 'BCC laiško neužšifruoja – tik paslepia adresus.']);
+WQ('i5', 'Kodėl rašant laišką mokytojui reikia užpildyti temą', ['Laišką be temos dažniausiai galima išsiųsti, bet jis atrodo neaiškiai ir gali būti praleistas.', null, 'Tema priedo dydžio nekeičia.', 'Tema su šifravimu nesusijusi.']);
+WQ('i5', 'Keli mokiniai kartu rašo bendrą dokumentą', ['Rašybos tikrinimas randa klaidas, bet nerodo, kas ką keitė.', null, 'Numeracija tik sunumeruoja puslapius.', 'Spausdinimo peržiūra rodo, kaip atrodys popieriuje.']);
+WQ('i5', 'Klasės pokalbių grupėje vienas mokinys nuolat tyčiojasi', ['Atsakant tuo pačiu konfliktas tik paaštrėja.', 'Ištrynus pokalbį neliks įrodymų, o patyčios tęsis.', null, 'Viešinant pokalbį gali būti pažeistas privatumas ir pakenkta dar labiau.']);
+WQ('i5', 'Paveikslėlis turi Creative Commons licenciją CC BY', ['CC BY leidžia naudoti nemokamai.', null, 'Licencija reikalauja nurodyti autorių – „nieko“ nepakanka.', 'Leidimas jau suteiktas licencija, raštiško nereikia.']);
+WQ('i5', 'Kuris elgesys vaizdo pamokoje', ['Įjungtas mikrofonas perduoda triukšmą ir trukdo kitiems.', null, 'Didžiosios raidės suprantamos kaip šaukimas.', 'Išeiti nepasakius – nemandagu, mokytojas nežino, kas atsitiko.']);
+WQ('i5', 'Kurios dvi priemonės yra asinchroninės', [null, 'Vaizdo skambutis vyksta realiu laiku – tai sinchroninė priemonė.', null, 'Telefonu kalbamasi tuo pačiu metu – sinchroniškai.', 'Tiesioginė transliacija vyksta realiu laiku.', 'Pamoka klasėje vyksta visiems tuo pačiu metu.']);
+WQ('i5', 'Kokias teises suteikti klasės draugui', ['Savininkas galėtų net ištrinti dokumentą.', 'Redaguodamas jis galėtų keisti tavo tekstą, o reikia tik pastabų.', null, 'Be teisių jis negalės net atidaryti dokumento.']);
+WQ('i5', 'Kas yra skaitmeninė tapatybė', ['Serijos numeris identifikuoja įrenginį, o ne žmogų.', null, 'Asmens kodas – tik vienas duomuo, ne visa skaitmeninė tapatybė.', 'IP adresas identifikuoja ryšį ar įrenginį, o ne visą žmogaus veiklą.']);
+WQ('i5', 'Kuris el. laiško fragmentas atitinka netiketą', ['Didžiosios raidės ir šauktukai – lyg šauktum.', null, 'Nėra kreipinio, rašoma be lietuviškų raidžių ir nemandagiai.', 'Laiškas be teksto neaiškus – gavėjas nežino, kas siunčiama ir kodėl.']);
+WQ('i6', 'Kurie duomenys yra asmens duomenys', [null, null, 'Svetainės adresas apibūdina mokyklą, o ne konkretų žmogų.', null, 'Bendras gyventojų skaičius – statistika, pagal ją žmogaus neatpažinsi.']);
+WQ('i6', 'Kuris požymis labiausiai rodo, kad laiškas yra sukčiavimas', ['Vardą sukčiai lengvai sužino, o tikri laiškai irgi kreipiasi vardu.', null, 'Laiško ilgis apie sukčiavimą nieko nesako.', 'Sukčiai siunčia bet kuriuo metu.']);
+WQ('i6', 'Kodėl tas pats slaptažodis neturėtų būti naudojamas', ['Įsiminti lengviau – būtent todėl taip daroma, bet tai pavojinga.', null, 'Svetainės nežino, kokį slaptažodį naudoji kitur.', 'Prisijungimo greitis nuo to nepriklauso.']);
+WQ('i6', 'Ką sako atsarginių kopijų taisyklė', ['Taisyklė apie kopijas, ne apie slaptažodžius.', null, 'Taisyklė nurodo kopijų kiekį ir vietą, o ne dažnumą.', 'Antivirusinės programos – kita apsaugos priemonė.']);
+WQ('i6', 'Kaip saugiau naudotis viešu kavinės Wi-Fi', ['Atvirame tinkle srautą gali stebėti kiti – svarbiems veiksmams reikia papildomos apsaugos.', null, 'Ugniasienė saugo nuo nepageidaujamų jungčių – išjungus pavojus didėja.', 'Bendrinant failus visiems, juos gali pasiekti bet kas tinkle.']);
+WQ('i6', 'Kuriuo raktu Ona turi užšifruoti žinutę', ['Savo privačiuoju Ona pasirašo; tokią žinutę perskaitytų bet kas su jos viešuoju raktu.', null, 'Jono privatųjį raktą turi tik Jonas – Ona jo neturi.', 'Savo viešuoju užšifruotą žinutę iššifruotų tik pati Ona.']);
+WQ('i6', 'Kurie du duomenys yra netiesioginiai asmens duomenys', [null, 'Vardas ir pavardė tiesiogiai įvardija žmogų.', null, 'Asmens kodas tiesiogiai identifikuoja žmogų.', 'Paso numeris tiesiogiai identifikuoja žmogų.', 'Veido nuotrauka – tiesioginis (biometrinis) duomuo.']);
+WQ('i6', 'Kurią teisę BDAR suteikia asmeniui', ['BDAR saugo kitų žmonių duomenis – jų gauti negalima.', null, 'BDAR, priešingai, riboja, ką galima skelbti apie kitus.', 'Mokesčiai su BDAR nesusiję.']);
+WQ('i6', 'Kam reikalingas elektroninis laiko žymuo', ['Spalvos su laiko žymeniu nesusijusios.', null, 'Laiko žymuo failo nesumažina.', 'Laikrodį sinchronizuoja kitos paslaugos.']);
+WQ('i6', 'Kas yra socialinė inžinerija', ['Tinklų projektavimas – techninė veikla, ne apgaulė.', null, 'Pavadinime yra žodis „socialinė“, bet tai ne socialinių tinklų kūrimas.', 'Testavimas ieško klaidų programose, o ne apgaudinėja žmones.']);
+WQ('i6', 'Kuris taisyklingos laikysenos prie kompiuterio', ['Žiūrint žemyn vargsta kaklas.', null, 'Per arti ekrano vargsta akys.', 'Sulenkti riešai sukelia skausmą ir sausgyslių uždegimą.']);
+WQ('ii2', 'Langelyje F2 yra formulė =C2/$C$10', ['$C$10 su $ ženklais – absoliuti nuoroda, ji nesikeičia kopijuojant.', null, 'Santykinė nuoroda C2 kopijuojant žemyn tampa C3.', 'Kopijuojant žemyn keičiasi eilutė, o ne stulpelis (C nekeičia raidės).']);
+WQ('ii2', 'Tendencijos linijos R² = 0,0037', ['Patikimą tendenciją rodytų R² arti 1.', null, 'R² – ne augimo procentas, o tai, kaip gerai tiesė atitinka duomenis.', 'Spalva tendencijos patikimumui įtakos neturi.']);
+WQ('ii2', 'Kuris diagramos tipas tinkamiausias parodyti dviejų dydžių', ['Skritulinė rodo dalis iš visumos, ne dviejų dydžių ryšį.', null, 'Plokštuminė rodo kitimą laike.', 'Histograma rodo vieno dydžio pasiskirstymą.']);
+WQ('ii2', 'Kokiu įrankiu galima suskleisti kelias eilutes', [null, 'Sort tik keičia eilučių tvarką.', 'Sąlyginis formatavimas keičia spalvas, eilučių nepaslepia.', 'Sulieti langeliai sujungia kelis langelius į vieną – duomenys gali dingti.']);
+WQ('ii2', 'Reikia palikti tik eilutes, kurių pavadinime yra žodis', ['Equals paliktų tik tas eilutes, kurių pavadinimas lygiai „gaminiai“.', null, 'Begins With rastų tik pavadinimus, kurie prasideda šiuo žodžiu.', 'Top 10 atrenka didžiausias skaitines reikšmes, o ne tekstą.']);
+WQ('ii2', 'Suvestinėje lentelėje reikia susumuoti tik vasaros', ['Ištrynus pradinius duomenis prarandama informacija – to daryti negalima.', null, 'Diagrama vizualizuoja, bet sumos neapskaičiuoja.', 'SUM be sąlygų susumuotų visas kategorijas.']);
+WQ('ii3', 'Kuri komanda nuskaito visą eilutę su tarpais', ['>> nuskaito tik iki pirmo tarpo.', null, 'get nuskaito vieną simbolį, ne visą eilutę.', 'cin skaito iš klaviatūros, o ne iš failo fd.']);
+WQ('ii3', 'Programa nuskaito skaičių fd >> n; ir iškart getline', ['Jei failas būtų tuščias, nebūtų nuskaitytas ir n.', null, 'getline puikiai veikia su failais – problema su likusiu eilutės pabaigos simboliu.', 'Skaičiaus dydis eilutės skaitymui įtakos neturi.']);
+WQ('ii3', 'Kaip atidaryti failą Rezultatai.txt rašymui', ['ifstream skirtas skaitymui.', null, 'Tai tik tekstas su failo vardu – failas neatidaromas.', 'fstream be vardo ir režimo neatidaro jokio failo.']);
+WQ('ii3', 'Kaip į jau užpildytą rezultatų failą pridėti eilučių', ['Be ios::app failas atidaromas iš naujo ir senas turinys ištrinamas.', null, 'ifstream skirtas skaitymui, ne rašymui.', 'clear() tik nunulina srauto klaidų būseną.']);
+WQ('ii4', 'Kodėl didelį struktūrų vektorių funkcijai verta perduoti', ['const kaip tik neleidžia keisti vektoriaus.', null, 'Programa kompiliuotųsi ir perduodant reikšme – tik lėčiau.', 'Perdavimo būdas rikiavimui įtakos neturi.']);
+WQ('ii4', 'Kuri lyginimo funkcija surikiuos mokinius pagal taškus mažėjančiai', ['Lygių taškų mokinių tvarka liktų atsitiktinė – vardai nepalyginami.', null, 'Kai abi sąlygos sujungtos su &&, rikiuojama neteisingai: vienos poros gali būti „nelyginamos“.', 'Ši funkcija rikiuoja taškus didėjančiai, o vardus – atvirkščiai abėcėlei.']);
+WQ('ii4', 'Kuri funkcijos antraštė tinka funkcijai, kuri suskaičiuoja', ['int grąžina tik vieną reikšmę, o reikia dviejų.', null, 'Be & pakeisti suma ir rusys liktų tik funkcijos viduje.', 'Funkcija be parametrų negauna duomenų.']);
+WQ('ii4', 'Kodėl vertintojai skiria tašką už „kodo stilių“', ['Ilgis – ne kokybė; geras kodas būna glaustas.', null, 'Spalvas rodo redaktorius, jos nesusijusios su kodu.', 'Kintamųjų vardai gali būti lietuviški – svarbu, kad prasmingi.']);
+WQ('ii5', 'Masyve 1000 nesurikiuotų skaičių', ['Apie 10 palyginimų reikėtų dvejetainei paieškai, bet ji veikia tik surikiuotame masyve.', 'Tiek reikia vidutiniškai, o klausiama blogiausio atvejo.', null, 'Tiek būtų, jei lygintume kiekvieną elementą su kiekvienu.']);
+WQ('ii5', 'Kodėl šalinant elementus iš vektoriaus cikle patogu eiti nuo galo', ['Greitis toks pat – svarbu teisingumas.', null, 'erase veikia bet kurioje vietoje.', 'Egzaminas nereikalauja konkretaus būdo – tik teisingo rezultato.']);
+
+// ===== Kodėl klaidingas variantas netinka (2 dalis): 5–6 klasės =====
+WQ('g5a', 'Kuri paieškos užklausa geriausiai tinka norint sužinoti, kiek gyventojų', ['Paieškos sistemai nereikia mandagių žodžių – „labas“, „norėčiau“ tik trukdo. Užtenka raktažodžių.', null, 'Vienas žodis „Kaunas“ duos daug rezultatų apie viską – istoriją, orus, renginius.', 'Žodis „žmonės“ per bendras – neaišku, apie kokį miestą klausiama.']);
+WQ('g5a', 'Kuris požymis rodo, kad informacija gali būti nepatikima', ['Autorius ir data – kaip tik patikimumo ženklai.', 'Jei informacija sutampa su enciklopedija, ji greičiausiai teisinga.', null, 'Muziejaus puslapis – patikimas šaltinis.']);
+WQ('g5a', 'Radai gražią nuotrauką internete', ['Ne viskas internete nemokama – nuotraukas saugo autorių teisės.', null, 'Pakeitus spalvas nuotrauka vis tiek lieka autoriaus kūrinys.', 'Ištrinti autoriaus vardą – neleistina ir nesąžininga.']);
+WQ('g5a', 'Kaip vadinamas svetimo darbo pateikimas kaip savo', ['Citata – tai kito žodžiai kabutėse SU nuoroda į autorių. Tai sąžininga.', null, 'Licencija – leidimas naudoti kūrinį.', 'Šaltinis – vieta, iš kur paimta informacija.']);
+WQ('g5a', 'Kuris failo pavadinimas tvarkingiausias', ['„naujas (3)“ nieko nesako apie turinį.', '„aaa“ nieko nesako – vėliau nerasi.', null, '„dokumentas“ per bendras – tokių bus daug.']);
+WQ('g5a', 'Ką reiškia žodis „Remiama“', ['Už reklamą sumokėta – ji nebūtinai patikimiausia ar geriausia.', null, 'Valstybės puslapiai žymimi ne taip – „Remiama“ reiškia reklamą.', '„Remiama“ reiškia reklamą, o ne mokyklos svetainę.']);
+WQ('g5a', 'Paieškai įrašei frazę kabutėse', ['Paveikslėlių ieškoma skirtuke „Vaizdai“.', null, 'Atvirkščiai – kabutės liepia rasti būtent šią frazę.', 'Kalba nustatoma kitur – kabutės to nedaro.']);
+WQ('g5a', 'Kas yra aplankas (katalogas)', ['Piešimo programa – tai programa, ne aplankas.', null, 'Plėtinys – failo vardo pabaiga, pvz., .docx.', 'Spausdintuvas – įrenginys.']);
+WQ('g5a', 'Kurie du požymiai rodo, kad šaltinis patikimas', [null, 'Daug reklamų – dažnai ženklas, kad svetainė siekia uždarbio, ne tikslios informacijos.', null, 'Didžiosios raidės antraštėje – šauksmas dėmesiui, ne patikimumas.', 'Prašymas įvesti slaptažodį gali būti sukčiavimas.', 'Daug klaidų rodo nerūpestingą autorių.']);
+WQ('g5b', 'Kas yra algoritmas?', ['Kompiuterio dalys – procesorius, atmintis, o algoritmas – veiksmų seka.', null, 'Žaidimas – programa; algoritmas – veiksmų aprašas, net be kompiuterio.', 'Programų parduotuvė su algoritmu nesusijusi.']);
+WQ('g5b', 'Kuris žingsnis netinka algoritmui', ['200 ml – tiksliai nurodytas kiekis.', 'Trys minutės – tiksliai nurodytas laikas.', null, 'Išjungti virdulį – aiškus veiksmas.']);
+WQ('g5b', 'Kokią figūrą nupieš veikėjas? kai paspaudžiama žalia vėliavėlė / nuleisti pieštuką / kartoti 3', ['Kvadratui reikia 4 kraštinių ir posūkių po 90°.', null, 'Linija gautųsi be posūkių.', 'Apskritimui reikėtų labai daug mažų žingsnių ir mažų posūkių.']);
+WQ('g5b', 'Nuo kurio bloko prasideda programa', ['„eiti 10 žingsnių“ – veiksmas, kuris vykdomas tik po įvykio.', null, '„kartoti 10“ – valdymo blokas programos viduje.', '„sakyti“ – veiksmas, ne pradžia.']);
+WQ('g5b', 'Kuo skiriasi blokai „kartoti 10“ ir „visada“', ['Skiriasi kartojimų skaičius.', null, '„visada“ kartoja be galo, ne vieną kartą.', '„kartoti 10“ veikia su bet kokiais blokais.']);
+WQ('g5b', 'Kuris pavyzdys yra kasdienis algoritmas', ['Mėgstama spalva – faktas apie žmogų, ne veiksmų seka.', null, 'Oras – reiškinys, ne veiksmų seka.', 'Pavadinimas – žodis, ne veiksmų seka.']);
+WQ('g5b', 'Kokią figūrą nupieš veikėjas? kai paspaudžiama žalia vėliavėlė / nuleisti pieštuką / kartoti 4', ['Trikampiui reikia 3 kraštinių ir posūkių po 120°.', null, 'Šešiakampiui reikia 6 kraštinių ir posūkių po 60°.', 'Su posūkiais linija užsilenkia, todėl gaunama figūra.']);
+WQ('g5b', 'Programa neveikia taip, kaip tikėjaisi', ['Kompiliavimas – programos vertimas į mašinos kalbą.', null, 'Formatavimas keičia teksto išvaizdą.', 'Spausdinimas – išvedimas ant popieriaus.']);
+WQ('g5c', 'Kuris įtaisas yra įvesties?', ['Spausdintuvas išveda informaciją ant popieriaus.', 'Garsiakalbis išveda garsą.', null, 'Monitorius rodo vaizdą – išvesties įtaisas.']);
+WQ('g5c', 'Kuris įtaisas yra išvesties?', ['Mikrofonas įveda garsą į kompiuterį.', 'Pelė įveda judesius ir paspaudimus.', 'Kamera įveda vaizdą.', null]);
+WQ('g5c', 'Kodėl darbą reikia išsaugoti, prieš išjungiant', ['Išsaugojimas greičio nepakeičia.', null, 'Nuo virusų saugo antivirusinė programa, ne išsaugojimas.', 'Spausdintuvas su tuo nesusijęs.']);
+WQ('g5c', 'Kuris pavyzdys yra informacija, o ne vien duomenys', ['Vien skaičiai be paaiškinimo – duomenys.', 'Vardų sąrašas be konteksto – duomenys.', null, 'Data be paaiškinimo – duomuo.']);
+WQ('g5c', 'Kaip kompiuteris saugo raides, spalvas ir garsus', ['Paveikslai irgi saugomi skaičiais.', null, 'Garsai kompiuteryje virsta skaičiais.', 'Kompiuteris saugo elektroniniu būdu, ne popieriuje.']);
+WQ('g5c', 'Kurioje grandinėje kompiuterio darbas', ['Išvestis negali būti pirma – nėra ką išvesti.', null, 'Apdoroti galima tik tai, kas įvesta.', 'Rezultatą išvesti galima tik apdorojus duomenis.']);
+WQ('g5c', 'Kurie du įrenginiai yra įvesties įrenginiai', [null, 'Ausinės išveda garsą.', null, 'Monitorius rodo vaizdą – išvestis.', 'Spausdintuvas – išvestis ant popieriaus.', 'Garsiakalbis – garso išvestis.']);
+WQ('g5c', 'Kur laikomi failai, kai kompiuteris išjungiamas', ['RAM išjungus ištuštėja.', null, 'Procesorius skaičiuoja, bet failų nesaugo.', 'Monitorius tik rodo vaizdą.']);
+WQ('g5c', 'Kuo skiriasi duomenys ir informacija', ['Skiriasi: duomenys tampa informacija, kai juos suprantame.', null, 'Informacija gali būti ir tekstas, ir vaizdas.', 'Duomenys gali būti bet kur – ir kompiuteryje.']);
+WQ('g5c', 'Kuris yra kompiuterio „smegenys“', [null, 'Monitorius tik rodo rezultatus.', 'Klaviatūra – įvesties įrenginys.', 'Maitinimo blokas tiekia elektrą, bet neskaičiuoja.']);
+WQ('g5d', 'Kaip dažnai rekomenduojama daryti pertrauką', ['Trys valandos – per ilgai; akys ir nugara pavargsta daug anksčiau.', null, 'Kartą per dieną – per retai.', 'Be pertraukų pavargsta akys, skauda nugarą.']);
+WQ('g5d', 'Kuris el. pašto adresas užrašytas teisingai', ['Trūksta @ ženklo tarp vardo ir domeno.', 'Adrese gali būti tik vienas @.', null, 'Trūksta vardo prieš @ ir domeno po jo.']);
+WQ('g5d', 'Kas nėra asmens duomenys', ['Namų adresas leidžia surasti žmogų – tai asmens duomuo.', 'Telefono numeris priklauso konkrečiam žmogui.', null, 'Veido nuotrauka leidžia atpažinti žmogų.']);
+WQ('g5d', 'Draugas prašo tavo el. pašto slaptažodžio', ['Net draugui slaptažodžio nesakoma – jis galėtų netyčia juo pasidalinti.', null, 'Laiške parašytas slaptažodis gali būti perskaitytas kitų.', 'Kol nepakeisi, draugas galės prisijungti prie tavo paskyros.']);
+WQ('g5d', 'Nepažįstamasis žaidime kviečia susitikti', ['Internete sutiktas žmogus gali būti ne tas, kuo apsimeta.', 'Tylėti pavojinga – prašymas slėpti nuo tėvų yra įspėjamasis ženklas.', null, 'Adreso nepažįstamiems neduodame.']);
+WQ('g5d', 'Kuris laiškas mokytojai parašytas tinkamiausiai', ['Be temos, kreipinio ir parašo – nemandagu ir neaišku.', null, 'Didžiosios raidės ir šauktukai skamba kaip šauksmas.', 'Tuščias laiškas nieko nepasako.']);
+WQ('g5d', 'Kur turėtų būti kompiuterio ekranas', ['Žiūrint žemyn vargsta kaklas.', null, 'Per arti vargsta akys.', 'Žiūrint į šoną sukasi kaklas ir nugara.']);
+WQ('g5d', 'Kur saugiausia laikyti slaptažodžius', ['Lipnuką prie ekrano gali perskaityti bet kas.', null, 'Slaptažodžiais nesidalinama net su draugais.', 'Viešą įrašą mato visi.']);
+WQ('g5d', 'Gavai laišką: „Laimėjai telefoną', ['Nuoroda gali vesti į apgaulingą puslapį.', 'Persiuntus gali apgauti ir draugus.', null, 'Atsakius sukčiai sužinos, kad adresas veikia.']);
+WQ('g5d', 'Kas yra patyčios internete', ['Juokelis, kuris patinka visiems, nėra patyčios. Patyčios skaudina.', null, 'Žaidimas nėra patyčios.', 'Laiško siuntimas savaime nėra patyčios.']);
+WQ('g5d', 'Ką reiškia laukelis „Kopija“', [null, 'Laiškas neištrinamas.', 'Spausdinama atskira komanda.', 'Kopija laiško neužšifruoja.']);
+WQ('g6a', 'Kuri programa labiausiai tinka klasės pažymių vidurkiui', ['Teksto rengyklė skirta tekstui, ji vidurkio neapskaičiuos.', null, 'Piešimo programa skirta paveikslams.', 'Garso redaktorius skirtas garsui.']);
+WQ('g6a', 'Kas yra integruotas turinys', ['Integruotame turinyje sujungiamos kelios rūšys, ne vien tekstas.', null, 'Atsarginė kopija – failų kopija.', 'Spausdintas lapas – tik vienos rūšies turinys.']);
+WQ('g6a', 'Kuri skaidrė parengta geriausiai', ['Daug smulkaus teksto sunku perskaityti iš toli.', 'Geltonas tekstas ant balto fono beveik nematomas – mažas kontrastas.', null, 'Daug animacijų blaško ir trukdo suprasti.']);
+WQ('g6a', 'Kur pateiktyje geriausia nurodyti visus šaltinius', ['Šaltinius nurodyti būtina – kitaip tai plagiatas.', null, 'Fone tekstas sunkiai įskaitomas.', 'Pasakyti žodžiu nepakanka – žiūrovai negalės patikrinti.']);
+WQ('g6a', 'Kuris klausimas NEpadeda įsivertinti darbo', ['Šis klausimas padeda: ar padariau tai, ką reikėjo?', 'Šis klausimas padeda: ar nėra plagiato?', null, 'Šis klausimas padeda rasti klaidas.']);
+WQ('g6a', 'Kuris spalvų derinys pateiktyje įskaitomiausias', ['Šviesiai geltona ant baltos – per mažas kontrastas.', null, 'Raudona ant žalios – žmonėms, neskiriantiems spalvų, nesimato.', 'Pilka ant pilkos – kontrasto beveik nėra.']);
+WQ('g6a', 'Kiek teksto rekomenduojama vienoje pateikties skaidrėje', ['Viso rašinio niekas neperskaitys iš skaidrės.', null, 'Bent trumpa antraštė ir punktai padeda suprasti.', 'Daug teksto atitraukia dėmesį nuo kalbėtojo.']);
+WQ('g6a', 'Ką reiškia Creative Commons licencija CC BY', ['CC BY kaip tik leidžia naudoti.', null, 'CC BY kūrinys nemokamas.', 'Pasisavinti negalima – reikia nurodyti autorių.']);
+WQ('g6a', 'Kodėl pateiktyje svarbus kontrastas', ['Kontrastas svarbus ekrane, kai rodoma klasei.', null, 'Kontrastas failo dydžio nekeičia.', 'Be kontrasto tekstas neįskaitomas.']);
+WQ('g6b', 'Ką pasakys veikėjas, jei vartotojas atsakys 8', ['„Teisingai!“ būtų tik tada, jei atsakymas = 7.', null, 'Viena iš šakų visada įvykdoma.', 'Įvykdoma tik viena šaka: arba „jei“, arba „kitu atveju“.']);
+WQ('g6b', 'Kodėl naudinga kurti savo blokus', ['Atvirkščiai – programa tampa trumpesnė.', null, 'Programa veikia taip pat gerai.', 'Kompiuterio greitis nuo to nepriklauso.']);
+WQ('g6b', 'Kas yra programos testavimas', ['Ištrynimas – ne testavimas.', null, 'Spausdinimas nepatikrina, ar programa veikia.', 'Spalvos – išvaizda, ne veikimo tikrinimas.']);
+WQ('g6b', 'Ką daro šie blokai?', ['„visada“ kartoja „eiti 5 žingsnių“, todėl veikėjas juda.', null, 'Nėra bloko „slėpti“.', '„visada“ kartoja be galo, ne vieną kartą.']);
+WQ('g6b', 'Ką pasakys veikėjas, jei taškų yra 7', [null, '„Bandyk dar“ būtų, jei taškų ≤ 5.', 'Viena iš šakų visada įvykdoma.', 'Įvykdoma tik viena šaka.']);
+WQ('g6b', 'Kam naudojami savi (sukurti) blokai', ['Tikslas – trumpesnė programa.', null, 'Spalvą keičia išvaizdos blokai.', 'Kalbėti leidžia blokas „sakyti“.']);
+WQ('g6b', 'Kas yra kintamasis programoje', ['Kostiumas – veikėjo išvaizda.', null, 'Fonas – scenos paveikslas.', 'Garsas – atskiras išteklius.']);
+WQ('g6c', 'Kokia didžiausia reikšmė, kurią galima užkoduoti 3 bitais', ['3 – bitų skaičius, ne didžiausia reikšmė.', null, '8 – kiek iš viso yra reikšmių (0–7), bet didžiausia yra 7.', '9 netelpa į 3 bitus: 111₂ = 7.']);
+WQ('g6c', 'Kam reikalingas šifro raktas', ['Raktas failo nesumažina.', null, 'Raktas su greičiu nesusijęs.', 'Raktas spalvų nekeičia.']);
+WQ('g6c', 'Kam glaudinami (archyvuojami) failai', [null, 'Glaudinimas spalvų nekeičia.', 'Paprastas glaudinimas failų neužšifruoja (nebent nustatytas slaptažodis).', 'Archyvą galima išskleisti ir atidaryti.']);
+WQ('g6d', 'Ką reiškia, kad failas saugomas debesyje', ['USB atmintukas – fizinė laikmena, ne debesis.', null, 'Spausdinimas – kita veikla.', 'Debesyje failas neištrinamas, o saugomas.']);
+WQ('g6d', 'Kuri funkcija leidžia bendrame dokumente atkurti', ['Rašybos tikrinimas ankstesnių variantų neatkuria.', null, 'Šriftas – išvaizda, ne versijos.', 'Spausdinimas versijų neatkuria.']);
+WQ('g6d', 'Gavai žinutę: „Sveikiname! Laimėjai', ['Nuoroda gali vesti į sukčių puslapį.', 'Persiuntus draugai gali būti apgauti.', null, 'Slaptažodžio niekada nesiunčiame.']);
+WQ('g6d', 'Iš kur saugiausia siųstis programėles', ['Atsitiktinėse svetainėse gali būti kenkėjiškų programų.', null, 'Nežinomas priedas – dažnas virusų šaltinis.', 'Nuoroda be paaiškinimo gali būti ir iš nulaužtos draugo paskyros.']);
+WQ('g6d', 'Kuris slaptažodis saugiausias', ['123456 – vienas dažniausių slaptažodžių, atspėjamas iškart.', 'Vardas ir metai lengvai atspėjami.', null, '„slaptazodis“ – akivaizdus spėjimas.']);
+WQ('g6d', 'Kas yra debesų kompiuterija', ['Pavadinime yra žodis „debesis“, bet tai ne orai.', null, 'Lėktuvas su tuo nesusijęs.', 'Aušinimas – kompiuterio priežiūra.']);
+WQ('g6d', 'Kompiuteris staiga ėmė labai lėtai veikti', ['Kenkėjiška programa gali pakenkti failams – reikia veikti.', null, 'Įvedus slaptažodį į įtartiną langą, jis atsidurs sukčių rankose.', 'Problemą galima išspręsti – išmesti nereikia.']);
+WQ('g6d', 'Kodėl verta daryti atsargines failų kopijas', ['Kopijos greičio nepadidina.', null, 'Kopijos išvaizdos nekeičia.', 'Spausdintuvas su kopijomis nesusijęs.']);
+
+// ===== Kodėl klaidingas variantas netinka (3 dalis): 7–10 klasės =====
+WQ('g7a', 'Kuris užrašas yra langelio adresas', ['Adrese pirma rašoma stulpelio raidė, tik paskui eilutės numeris.', null, 'Dvitaškis naudojamas sričiai (A1:B3), o ne vienam langeliui.', '„=“ pradeda formulę, o ne adresą; be to, trūksta eilutės numerio.']);
+WQ('g7a', 'Kuri formulė teisingai sudeda langelius A1 ir A2', ['Be „=“ skaičiuoklė laikys tai tekstu ir nieko neskaičiuos.', null, 'Funkcija rašoma su = ir skliaustais: =SUM(A1:A2).', '„=“ turi būti pradžioje, ne gale.']);
+WQ('g7a', 'Langelyje D2 yra formulė =B2*C2', ['Formulė nukopijuota į kitą eilutę, todėl santykinės nuorodos keičiasi.', null, 'Kopijuojant žemyn keičiasi eilutės numeris, o ne stulpelio raidė.', 'Abi nuorodos santykinės, todėl pasikeičia abi, ne tik viena.']);
+WQ('g7a', 'Kuri diagrama tinka parodyti, kaip per mėnesį kito', ['Skritulinė rodo dalis iš visumos, o čia – kitimas laike.', null, 'Diagrama čia labai tinka – lengviau pamatyti pokyčius nei lentelėje.', 'Lentelėje sunkiau pamatyti tendenciją nei grafike.']);
+WQ('g7a', 'Kuri diagrama tinka parodyti, kokią dalį klasės mokinių', [null, 'Linijinė rodo kitimą laike, o čia dalys iš visumos.', 'Taškinė rodo dviejų dydžių ryšį.', 'Skritulinė tinka puikiai.']);
+WQ('g7a', 'Langelyje C1 yra formulė =A1*B1', ['Kopijuojant žemyn santykinės nuorodos pasikeičia.', null, 'Pasikeičia abi nuorodos, ne tik viena.', 'Formulė nuorodų į pačią save nekuria.']);
+WQ('g7a', 'Kam formulėje naudojamas ženklas $', ['Valiuta nustatoma langelio formatu, o $ formulėje reiškia absoliučią nuorodą.', null, 'Paryškinama mygtuku B, ne $ ženklu.', 'Sudėčiai naudojamas + arba SUM.']);
+WQ('g7b', 'Programa turėjo pasakyti 10, bet sako 12', ['5 kartai po 2 duoda 10 – kartojimų skaičius teisingas.', null, '„sakyti“ veikia – jis tik parodo neteisingą reikšmę.', 'Rezultatas kitoks nei laukta, vadinasi, klaida yra.']);
+WQ('g7b', 'Kas yra kintamasis?', ['Kostiumas – veikėjo išvaizda.', null, 'Klaida – kas kita; kintamasis yra normali programos dalis.', 'Garso efektas – išteklius, ne kintamasis.']);
+WQ('g7b', 'Kada geriau naudoti „kartoti kol“', ['Kai skaičius žinomas, paprasčiau „kartoti 10“.', null, 'Dažnai reikia kartoti, kol kas nors įvyks.', 'Su kintamaisiais ar be jų – svarbu, ar žinomas kartojimų skaičius.']);
+WQ('g7b', 'Kuris būdas padeda rasti klaidą programoje', ['Ištrynus prarasi viską, ką padarei.', null, 'Spalva su veikimu nesusijusi.', 'Nieko nekeičiant rezultatas bus toks pat.']);
+WQ('g7b', 'Kuo skiriasi „kartoti 10“ ir „kartoti, kol', ['Skiriasi: vienas kartoja nustatytą kartų skaičių, kitas – pagal sąlygą.', null, '„Kartoti, kol“ gali kartoti daug kartų arba nė karto.', '„Kartoti 10“ veikia su bet kokiais blokais.']);
+WQ('g7b', 'Programa niekada nesibaigia', ['Ekrano dydis programos veikimo nesustabdo.', null, 'Veikėjų skaičius ciklo nepadaro begaliniu.', 'Garsas su ciklu nesusijęs.']);
+WQ('g7c', 'Kiek bitų atitinka vienas šešioliktainis skaitmuo', ['2 bitais galima užrašyti tik 4 reikšmes (0–3).', null, '8 bitai – baitas, tai du šešioliktainiai skaitmenys (pvz., FF).', '16 – sistemos pagrindas, o ne bitų skaičius.']);
+WQ('g7c', 'Kodėl lietuviškoms raidėms ir jaustukams naudojamas Unicode', ['Greitis čia ne priežastis.', null, 'Atvirkščiai – Unicode turi visų kalbų rašmenis.', 'ASCII turi ir raides, ne tik skaičius.']);
+WQ('g7c', 'Kodėl kompiuteriai naudoja dvejetainę sistemą', ['Žmonėms patogesnė dešimtainė.', null, 'Dešimtainė sistema naudojama tūkstančius metų.', 'Spausdinimas su skaičiavimo sistema nesusijęs.']);
+WQ('g7d', 'Kuris įrenginys yra įvesties?', ['Projektorius rodo vaizdą – išvesties įrenginys.', 'Spausdintuvas išveda ant popieriaus.', null, 'Garsiakalbis išveda garsą.']);
+WQ('g7d', 'Kas yra OCR', ['OCR – programinė technologija, ne spausdintuvas.', null, 'OCR naudinga, ne kenkėjiška.', 'Glaudinimas mažina failų dydį – kita technologija.']);
+WQ('g7d', 'Kodėl svarbu atnaujinti programas', ['Kartais pasikeičia ir išvaizda, bet svarbiausia – saugumas.', null, 'Atnaujinimai dažnai užima daugiau vietos, ne mažiau.', 'Neatnaujintomis spragomis naudojasi įsilaužėliai.']);
+WQ('g7d', 'Kaip taupiai spausdinti', ['Spausdinant kelis kartus eikvojamas popierius ir dažai.', null, 'Spalvoti dažai brangesni – spausdink spalvotai tik kai reikia.', 'Be peržiūros dažnai išspausdinami nereikalingi puslapiai.']);
+WQ('g7d', 'Prisijungdamas prie e. paslaugos, gavai SMS kodą', ['Su kodu kitas žmogus prisijungs tavo vardu.', null, 'Sukčiai dažnai būna labai mandagūs – tai nieko nekeičia.', 'Išsiuntus kodas taip pat atsidurs svetimose rankose.']);
+WQ('g7d', 'Kuo skiriasi rašalinis ir lazerinis spausdintuvas', ['Skiriasi spausdinimo būdu.', null, 'Lazeriniai būna ir nespalvoti.', 'Abu jungiami prie kompiuterio.']);
+WQ('g7d', 'Kokia el. paslauga leidžia gyventojui deklaruoti', [null, 'Socialiniai tinklai valstybės paslaugų neteikia.', 'Žaidimų platforma su valstybės paslaugomis nesusijusi.', 'Paieškos sistema tik suranda puslapius.']);
+WQ('g7d', 'Kas yra skenavimo raiška', [null, 'Popieriaus spalva nuo skaitytuvo nepriklauso.', 'Greitis matuojamas lapais per minutę.', 'Failo vardą renkiesi pats.']);
+WQ('g7d', 'Kas yra išpirkos reikalaujanti programa', ['Ji ne žaidimas – ji užrakina failus.', null, 'Antivirusinė programa kaip tik saugo nuo jos.', 'Tvarkyklė leidžia valdyti įrenginį.']);
+WQ('g8a', 'Kuris šaltinis pirminis', ['Tinklaraštis perpasakoja tyrimą – tai antrinis šaltinis.', null, 'Perpasakojimas – antrinis ir dar gali iškraipyti.', 'Komentaras – nuomonė, ne pirminiai duomenys.']);
+WQ('g8a', 'Antraštė skelbia: „Mokslininkai įrodė', ['Dalindamasis nepatikrinta žinia gali skleisti melą.', null, 'Žodis „mokslininkai“ nieko neįrodo – reikia patikrinti, kas ir kaip tyrė.', 'Pirmiausia patikrink, ar žinia teisinga.']);
+WQ('g8a', 'Kokias teises suteiksi mokytojui, kuris turi tik palikti pastabas', ['Redaguodamas jis galėtų keisti tavo tekstą.', null, 'Ištrinti teisės niekam neduodama, kai reikia tik pastabų.', 'Be teisių mokytojas negalės net pamatyti darbo.']);
+WQ('g8a', 'Kas yra refleksija po pristatymo', ['Spausdinimas – ne apmąstymas.', null, 'Ištrynus nebus iš ko mokytis.', 'Plojimai – auditorijos reakcija, ne savęs įvertinimas.']);
+WQ('g8a', 'Grupės draugas ištrynė tavo pastraipą', ['Nereikia – versijų istorija ją saugo.', null, 'Debesyje kiekvienas pakeitimas išsaugomas.', 'Perkrovimas dokumento neatkurs.']);
+WQ('g8a', 'Kaip patikrinti, ar nuotrauka socialiniame tinkle', ['„Patiktukai“ nerodo tiesos – dažnai išplinta būtent klaidinga informacija.', null, 'Spalvos nieko nesako apie kilmę.', 'Draugas gali irgi nežinoti.']);
+WQ('g8a', 'Kas yra dezinformacija', ['Netyčinė klaida – misinformacija.', null, 'Reklama siekia parduoti, bet nebūtinai meluoja.', 'Moksliniai duomenys – patikrinta informacija.']);
+WQ('g8a', 'Kodėl debesyje bendrinamą failą verta bendrinti', ['Greitis nuo to nepriklauso.', null, 'Failas neištrinamas – tik mažiau apsaugotas.', 'Svarbu – prieigos teisės saugo privatumą.']);
+WQ('g8a', 'Kurie du patarimai padeda geram žodiniam pristatymui', [null, 'Skaitant nuo skaidrių prarandamas ryšys su klausytojais.', null, 'Per greita kalba sunkiai suprantama.', 'Kontaktas su klausytojais būtinas.', 'Daug animacijų blaško.']);
+WQ('g8b', 'Kada sąlyga „amžius > 12 ir amžius < 18“', ['12 > 12 – netiesa, todėl visa sąlyga klaidinga.', null, '18 < 18 – netiesa.', '20 < 18 – netiesa.']);
+WQ('g8b', 'Kada sąlyga „lyja arba sninga“', ['„arba“ užtenka vienos teisingos dalies.', null, 'Ji teisinga, kai bent viena dalis teisinga.', 'Kai abi dalys klaidingos, „arba“ klaidinga.']);
+WQ('g8b', 'Kuris rezultato pateikimas aiškiausias', ['Vien skaičius – neaišku, ką jis reiškia.', null, 'x – neaiškus pavadinimas.', '??? nieko nepasako.']);
+WQ('g8b', 'Kam naudojamas sąrašas (masyvas)', [null, 'Kostiumą keičia išvaizdos blokai.', 'Garsą groja garso blokai.', 'Piešia pieštuko blokai.']);
+WQ('g8b', 'Kas yra loginė operacija „ir“', ['Taip veikia „arba“.', null, '„ir“ gali būti klaidinga.', 'Taip veikia „ne“.']);
+WQ('g8c', 'Kuris šifras yra perstatymo', ['Poslinkis per 3 – keitimo šifras: raidės pakeičiamos kitomis.', null, 'Raidės pakeičiamos kitais ženklais – keitimo šifras.', 'Keitimas simboliais – keitimo šifras.']);
+WQ('g8c', 'Kodėl Cezario šifras nesaugus', ['Šifro ilgis su saugumu nesusijęs.', null, 'Jį iššifruoti lengva – kaip tik todėl nesaugus.', 'Jis veikia su raidėmis.']);
+WQ('g8c', 'Taškinėje diagramoje taškai kyla', ['Jei taškai išsidėstę tvarkingai aukštyn, ryšys yra.', null, 'Neigiamas ryšys – taškai leidžiasi.', 'Tai normalus vaizdas, ne klaida.']);
+WQ('g8c', 'Vasarą daugiau parduodama ledų', ['Koreliacija nerodo priežasties.', null, 'Nudegimai ledų pirkimo neskatina – abu lemia karštis.', 'Duomenys gali būti teisingi; klaida – išvadoje.']);
+WQ('g8c', 'Kuo skiriasi glaudinimas be nuostolių ir su nuostoliais', ['Skiriasi tuo, ar atkuriama tiksliai.', null, 'Su nuostoliais failas paprastai mažesnis.', 'Be nuostolių glaudinami tekstai, programos, PNG paveikslai.']);
+WQ('g8c', 'Kokį sąryšį turi lentelės „Klasės“ ir „Mokiniai“', ['Vienas su vienu būtų, jei klasėje būtų tik vienas mokinys.', null, 'Daugelis su daugeliu būtų, jei mokinys galėtų būti keliose klasėse.', 'Ryšys yra – mokinys priklauso klasei.']);
+WQ('g8d', 'Grupė rašo bendrą projekto aprašą', ['Atskiri laiškai – sunku sujungti į vieną tekstą.', null, 'Balso žinutės netinka tekstui rašyti.', 'Popierius – negali dirbti kartu nuotoliu.']);
+WQ('g8d', 'Ką reiškia tekstas, parašytas DIDŽIOSIOMIS RAIDĖMIS', ['Didžiosios raidės suprantamos priešingai – kaip šaukimas.', null, 'Klausimas žymimas klaustuku.', 'Juoką žymi jaustukai.']);
+WQ('g8d', 'Draugas pokalbyje atsiuntė asmeninę nuotrauką', ['Juokinga tau gali būti skaudu jam.', null, 'Ne visada – reikia leidimo.', 'Draugas vis tiek atpažįstamas iš nuotraukos.']);
+WQ('g8d', 'Ką sako taisyklė 20–20–20', ['Taisyklė apie akių poilsį, ne dienotvarkę.', null, 'Pritūpimai sveika, bet taisyklė apie akis.', 'Programų skaičius čia nesvarbus.']);
+WQ('g8d', 'Ką daryti su sugedusiu senu telefonu', ['Elektronikoje yra pavojingų medžiagų – į bendrą dėžę negalima.', null, 'Užkastos medžiagos teršia dirvožemį.', 'Deginant išsiskiria nuodingos dujos.']);
+WQ('g8d', 'Kuri priemonė geriausia aptarti projekto planą', [null, 'Po savaitės – per lėtai aptarimui.', 'Plakatas netinka diskusijai nuotoliu.', 'Atskiros SMS – visi negirdi vieni kitų.']);
+WQ('g8d', 'Kodėl prieš skelbiant nuotrauką su draugu', ['Reikia – tai jo privatumas.', null, 'Patiktukai nesvarbu, svarbu draugo sutikimas.', 'Ryškumas su leidimu nesusijęs.']);
+WQ('g8d', 'Ką daryti, jei grupės pokalbyje kažkas tyčiojasi', ['Prisijungdamas tampi patyčių dalyviu.', null, 'Ištrynus paskyrą patyčios nesibaigs.', 'Tylėjimas leidžia patyčioms tęstis.']);
+WQ('g8d', 'Kas padeda sumažinti akių nuovargį', [null, 'Tamsoje akys vargsta labiau.', 'Per ryškus ekranas vargina akis.', 'Mirksėti būtina – kitaip akys išsausėja.']);
+WQ('g9a', 'Kuris formatas vektorinis', ['JPG – rastrinis nuotraukų formatas.', 'PNG – rastrinis formatas.', null, 'BMP – rastrinis, dažniausiai nesuglaudintas.']);
+WQ('g9a', 'Kodėl logotipą geriau kurti vektorine grafika', ['Spalvos nuo grafikos rūšies nepriklauso.', null, 'Vektorinis failas dažniausiai užima mažiau vietos.', 'Įstatymas to nereikalauja.']);
+WQ('g9a', 'Kuris spalvų modelis naudojamas spausdinant', ['RGB – ekranams (šviesos spalvos).', null, 'HEX – tik RGB spalvos užrašymo būdas.', 'ASCII – raidžių kodavimas.']);
+WQ('g9a', 'Reikia ekrano kopijos su smulkiu tekstu', ['JPG glaudina su nuostoliais – aplink raides atsiranda „purvo“.', null, 'Tik 16 spalvų – tekstas ir vaizdas bus iškraipyti.', 'MP3 – garso formatas.']);
+WQ('g9a', 'Kokia spalva užrašyta kodu #FF0000', ['Žalia būtų #00FF00.', null, 'Mėlyna būtų #0000FF.', 'Balta būtų #FFFFFF.']);
+WQ('g9a', 'Kuri spalva gaunama RGB modelyje sumaišius raudoną ir žalią', ['Ruda – tamsesnė spalva, o čia abi komponentės ryškiausios.', null, 'Violetinė = raudona + mėlyna.', 'Baltai reikia visų trijų po 255.']);
+WQ('g9a', 'Kuo skiriasi RGB ir CMYK spalvų modeliai', ['Skiriasi paskirtimi ir veikimu.', null, 'CMYK spausdina spalvotai.', 'Atvirkščiai – RGB ekranams.']);
+WQ('g9a', 'Kas yra sluoksniai grafikos programoje', ['Formatas – failo tipas.', null, 'Šriftai – teksto išvaizda.', 'Paletė – spalvų rinkinys.']);
+WQ('g9b', 'Kurio tipo kintamajame saugotum mokinio ūgį', ['int saugo tik sveikuosius – 1.72 taptų 1.', null, 'bool saugo tik true arba false.', 'char saugo vieną simbolį.']);
+WQ('g9b', 'Kuri eilutė tikrina, ar a lygus 5', ['= priskiria: a tampa 5, o sąlyga visada teisinga.', null, ':= C++ kalboje nėra.', 'Tokios sintaksės C++ nėra.']);
+WQ('g9b', 'Kurį tipą rinktis kintamajam, saugančiam kainą', ['int neišsaugos centų.', null, 'bool – tik taip/ne.', 'char – vienas simbolis.']);
+WQ('g9c', 'Kuri kompiuterio dalis vykdo programų komandas', ['RAM laiko duomenis, bet nevykdo komandų.', null, 'Diskas saugo failus.', 'Monitorius rodo vaizdą.']);
+WQ('g9c', 'Kuri atmintis išsivalo išjungus', ['SSD saugo duomenis ir be elektros.', 'HDD saugo duomenis ir be elektros.', null, 'USB atmintukas išlaiko duomenis.']);
+WQ('g9c', 'Kas yra operacinė sistema?', ['Žaidimas – taikomoji programa.', null, 'Antivirusinė – taikomoji programa, veikianti OS aplinkoje.', 'OS – programa, ne fizinė dalis.']);
+WQ('g9c', 'Kuri programinė įranga yra atvirojo kodo', ['Word – komercinė programa uždaru kodu.', null, 'Photoshop – komercinė programa uždaru kodu.', 'Windows – komercinė operacinė sistema.']);
+WQ('g9c', 'Kam reikalinga tvarkyklė', ['Glaudina archyvavimo programos.', null, 'Virusus naikina antivirusinės programos.', 'Tvarkyklė interneto nepagreitina.']);
+WQ('g9c', 'Kuri programa yra atvirojo kodo operacinė sistema', [null, 'Excel – skaičiuoklė, ne OS, ir uždaro kodo.', 'Photoshop – grafikos programa.', 'Chrome – naršyklė, ne operacinė sistema.']);
+WQ('g9c', 'Kodėl svarbu atnaujinti operacinę sistemą', ['Fonas – smulkmena; esmė – saugumas.', null, 'Atnaujinimas kompiuterio nepadaro sunkesnio.', 'Labai svarbu – spragomis naudojasi įsilaužėliai.']);
+WQ('g9d', 'Kuri priemonė yra asinchroninė', ['Vaizdo skambutis vyksta realiu laiku.', 'Telefonu kalbamasi tuo pačiu metu.', null, 'Pamoka gyvai – sinchroninė.']);
+WQ('g9d', 'Grupės nariai gyvena skirtingose laiko juostose', ['Kai kam tai būtų naktis.', null, 'Skambučiai irgi reikalauja būti tuo pačiu metu.', 'Be priemonių darbas nesiderins.']);
+WQ('g9d', 'Kas turi būti užduočių lentoje prie kiekvienos', ['Vien spalva nepasako, kas atsakingas.', null, 'Paveikslėlis nepadeda planuoti.', 'Be informacijos lenta nenaudinga.']);
+WQ('g9d', 'Koks rekomenduojamas atstumas nuo akių iki ekrano', ['Per arti – vargsta akys.', null, 'Per toli – sunku įskaityti.', 'Atstumas svarbus akių sveikatai.']);
+WQ('g9d', 'Iš kur turėtų kristi šviesa dirbant', ['Šviesa į akis akina.', null, 'Iš už nugaros – atspindžiai ekrane.', 'Tamsoje vargsta akys.']);
+WQ('g9d', 'Kuris bendravimas yra sinchroninis', ['El. laiškas skaitomas vėliau – asinchroninis.', 'Komentaras atsakomas vėliau – asinchroninis.', null, 'Forumas – asinchroninis.']);
+WQ('g9d', 'Kas yra versijų istorija bendrame dokumente', ['Spausdinimas – kita funkcija.', null, 'Šriftas – išvaizda.', 'Rašybos tikrinimas ieško klaidų.']);
+WQ('g9d', 'Kokio aukščio turėtų būti kėdė', ['Per žema – keliai aukščiau klubų, kenčia nugara.', null, 'Per aukšta – kojos kabo.', 'Kėdės aukštis svarbus laikysenai.']);
+WQ('g9d', 'Kuri priemonė padeda komandai planuoti užduotis', [null, 'Skaičiuotuvas skaičiuoja.', 'Piešimo programa – piešiniams.', 'Grotuvas – garsui.']);
+WQ('g10a', 'Kuri eilutė atidaro failą Rezultatai.txt rašymui', ['ifstream – skaitymui.', null, 'cin skaito iš klaviatūros.', 'Tai tik tekstas – failas neatidaromas.']);
+WQ('g10a', 'Kas atsitiks su šiuo ciklu', ['Kad išvestų 01234, cikle reikia i++.', null, 'Išves – ir be galo daug nulių.', 'Kodas sintaksiškai teisingas.']);
+WQ('g10a', 'Kuri eilutė atidaro failą skaitymui', ['ofstream – rašymui; failas būtų ištrintas.', null, 'cin skaito iš klaviatūros.', 'C++ tokios komandos be srauto objekto nėra.']);
+WQ('g10b', 'Kuriai paieškai būtinas surikiuotas masyvas', ['Tiesinė paieška tikrina visus iš eilės – tvarka nesvarbi.', null, 'Tiesinei tvarka nesvarbi.', 'Dvejetainei surikiuotas būtinas.']);
+WQ('g10b', 'Apie kiek žingsnių prireiks dvejetainei paieškai', ['Tiek prireiktų tiesinei paieškai blogiausiu atveju.', 'Tiek vidutiniškai reikėtų tiesinei paieškai.', null, 'Vieno žingsnio užtenka tik tada, kai ieškomas iškart yra viduryje.']);
+WQ('g10b', 'Kaip veikia išrinkimo rikiavimas', ['Taip veikia burbulo rikiavimas.', null, 'Rikiavimas tvarko, ne maišo.', 'Rikiavimas elementų netrina.']);
+WQ('g10b', 'Kodėl dvejetainė paieška veikia tik surikiuotame', ['Tai algoritmo, ne kalbos reikalavimas.', null, 'Ilgis nesvarbus.', 'Nesurikiuotame atmetama pusė gali turėti ieškomą elementą.']);
+WQ('g10c', 'Kuo mašininis mokymasis skiriasi nuo tradicinio', ['Skiriasi iš esmės: taisyklės ne parašomos, o išmokstamos iš duomenų.', null, 'Mokymuisi kaip tik reikia daug skaičiavimo galios.', 'Modelis klysta – jo atsakymus reikia tikrinti.']);
+WQ('g10c', 'Kas keičiama mokant neuroninį tinklą', ['Neuronai neturi spalvų – tai skaičiai.', null, 'Aparatinė įranga mokant nesikeičia.', 'Duomenys lieka tie patys; keičiasi modelio parametrai.']);
+WQ('g10c', 'Modelis mokytas tik vienos šalies', ['Šifravimas slepia duomenis – su atpažinimu nesusijęs.', null, 'Glaudinimas mažina failų dydį.', 'Asimetrija – kitas terminas (pvz., šifravime).']);
+WQ('g10c', 'Kuriame šifravime naudojami viešasis', ['Simetriniame naudojamas vienas bendras raktas.', null, 'Cezario šifras turi tik poslinkį – vieną raktą.', 'RLE – glaudinimo, ne šifravimo būdas.']);
+WQ('g10c', 'Draugas tau nori atsiųsti slaptą žinutę', ['Jo privačiuoju raktu užšifruotą žinutę galėtų atrakinti bet kas su jo viešuoju raktu.', null, 'Tavo privataus rakto draugas neturi ir neturi turėti.', 'Ne – tik tavo viešuoju, kad atrakinti galėtum tik tu.']);
+WQ('g10c', 'Kuris DI naudojimas mokykloje netinkamas', ['Paaiškinimas ir patikrinimas – atsakingas naudojimas.', null, 'Rašybos tikrinimas – įprasta pagalba.', 'Idėjų generavimas tinka, jei darbą atlieki pats.']);
+WQ('g10c', 'Kas yra prižiūrimasis mokymasis', ['Čia kalbama apie modelį, ne apie mokinius.', null, 'Be duomenų modelis nieko neišmoks.', 'Tai tradicinis programavimas.']);
+WQ('g10c', 'Kuo skiriasi simetrinis ir asimetrinis', ['Skiriasi raktų skaičiumi ir paskirtimi.', null, 'Atvirkščiai – asimetrinis lėtesnis.', 'Abu dirba su bet kokiais duomenimis.']);
+WQ('g10c', 'Kas yra DI „haliucinacija“', ['Ekrano mirgėjimas – techninė problema.', null, 'Virusas – kenkėjiška programa.', 'Greitis nesusijęs su teisingumu.']);
+WQ('g10c', 'Kodėl DI modelis gali būti šališkas', ['Kompiuteris nuomonės neturi – jis atkartoja duomenis.', null, 'Greitis neturi įtakos.', 'Gali – jei šališki duomenys.']);
+WQ('g10d', 'Kuri HTML žymė kuria nuorodą', ['<p> – pastraipa.', null, '<img> – paveikslas.', '<h1> – antraštė.']);
+WQ('g10d', 'Kam skirtas atributas alt', ['Dydis nurodomas width/height.', null, 'Spalva nustatoma CSS.', 'Nuoroda kuriama <a href>.']);
+WQ('g10d', 'Kas aprašo tinklalapio išvaizdą', ['HTML aprašo struktūrą ir turinį.', null, 'C++ – programavimo kalba programoms.', 'SQL – užklausoms duomenų bazėse.']);
+WQ('g10d', 'Kuris kintamojo vardas geriausiai dokumentuoja', ['x1 nieko nepasako apie turinį.', 'a – neaiškus vardas.', null, '„kintamasis“ nepasako, ką saugo.']);
+WQ('g10d', 'Kas yra dviejų veiksnių patvirtinimas', ['Du slaptažodžiai – tas pats veiksnys (tai, ką žinai).', null, 'Kompiuterių skaičius nesvarbu.', 'Antivirusinė saugo nuo virusų.']);
+WQ('g10d', 'Kurią žymą naudotum nuorodai', ['<img> – paveikslas.', null, '<p> – pastraipa.', '<h1> – antraštė.']);
+WQ('g10d', 'Kam skirtas CSS', ['Turinį ir struktūrą aprašo HTML.', null, 'Duomenų bazėms – SQL.', 'Serverį paleidžia kitos programos.']);
+WQ('g10d', 'Kodėl paveikslui HTML nurodomas alt', ['alt teksto nesimato, kol paveikslas rodomas.', null, 'Dydžio alt nekeičia.', 'Reikia – tai prieinamumo reikalavimas.']);
+WQ('g5e', 'Kuris klavišas ištrina simbolį, esantį prieš', ['Delete trina simbolį dešinėje.', null, 'Enter pradeda naują eilutę.', 'Shift rašo didžiąsias raides.']);
+WQ('g5e', 'Kokiu klavišų deriniu atšaukiamas', ['Ctrl + S įrašo failą.', null, 'Ctrl + V įklijuoja.', 'Ctrl + P spausdina.']);
+WQ('g5e', 'Kaip geriausia pradėti naują pastraipą', ['Tarpais sukurta „pastraipa“ subyrės pakeitus šriftą ar lapo plotį.', null, 'Shift naujos eilutės nepradeda.', 'Šrifto dydis pastraipų nekuria.']);
+WQ('g5e', 'Kaip vadinami maži taškeliai', ['Baitai – atminties vienetai.', null, 'Vektoriai – figūros iš formulių, ne taškai.', 'Šriftai – raidžių išvaizda.']);
+WQ('g5e', 'Užpildymo įrankiu nudažei apskritimo vidų', ['Spalvos „dydis“ neturi reikšmės.', null, 'Piešinio dydis neturi įtakos.', 'Formatas nekeičia užpildymo.']);
+WQ('g5e', 'Kuo skiriasi „Įrašyti“ ir „Įrašyti kaip“', ['Skiriasi: „Įrašyti kaip“ leidžia pakeisti vardą ar vietą.', null, '„Įrašyti“ failo netrina.', 'Spausdina komanda „Spausdinti“.']);
+WQ('g5e', 'Kuri lygiuotė dažniausiai naudojama dokumento antraštei', ['Kairėn lygiuojamas įprastas tekstas.', null, 'Dešinėn – datos, parašai.', 'Lygiuotė visada yra.']);
+WQ('g6e', 'Kuris apklausos klausimas parašytas geriausiai', ['Neiginys klausime painioja.', null, 'Klausimas peršasi atsakymą.', 'Per platus – atsakymų nesusisteminsi.']);
+WQ('g6e', 'Kuri diagrama geriausiai parodys, kaip savaitę kito', ['Skritulinė rodo dalis, o ne kitimą laike.', null, 'Diagrama čia padeda pamatyti pokytį.', 'Paveikslėlis neparodo skaičių.']);
+WQ('g6e', 'Kuri diagrama geriausiai parodys, kokia klasės dalis', [null, 'Linijinė rodo kitimą laike.', 'Taškinė rodo dviejų dydžių ryšį.', 'Diagrama čia labai tinka.']);
+WQ('g6e', 'Ką lentelėje paprastai reiškia viena eilutė', ['Požymis – stulpelis.', null, 'Diagrama – ne lentelės dalis.', 'Pavadinimas nėra eilutė.']);
+WQ('g6e', 'Kuri išvada pagrįsta duomenimis', ['„Daug“ – neaišku kiek.', null, 'Ne visiems – 6 nemėgsta.', 'Nuomonė, ne duomenys.']);
+WQ('g6e', 'Kurie du dalykai būtini aiškiai diagramai', [null, 'Daug spalvų blaško.', null, 'Animacija neprideda aiškumo.', 'Trimatis vaizdas iškraipo dydžius.', 'Mažą šriftą sunku perskaityti.']);
+WQ('g7e', 'Kodėl antraštėms verta naudoti stilius', ['Išvaizda gali būti tokia pati – esmė automatizavimas.', null, 'Dydis beveik nesikeičia.', 'Spausdinti galima ir be stilių.']);
+WQ('g7e', 'Pridėjai naują skyrių, bet turinyje', ['Ranka perrašytas turinys vėl pasens.', null, 'Skyrius reikalingas.', 'Šriftas turinio neatnaujina.']);
+WQ('g7e', 'Kur įterpiamas puslapio numeris', ['Pastraipoje jis būtų tik viename puslapyje.', null, 'Turinyje numeriai rodo skyrių puslapius.', 'Paveikslo pavadinimas – kas kita.']);
+WQ('g7e', 'Kokiu klavišų deriniu įterpiamas puslapio lūžis', [null, 'Shift + Tab mažina įtrauką.', 'Ctrl + B paryškina.', 'Alt + F4 uždaro langą!']);
+WQ('g7e', 'Kur rašomas paveikslo pavadinimas', ['Virš rašomas lentelės pavadinimas.', null, 'Sąraše nurodomas šaltinis, ne pavadinimas.', 'Antraštė – skyriaus pavadinimas.']);
+WQ('g7e', 'Kurie du dalykai būtini, kai darbe naudoji kito autoriaus', [null, 'Keli pakeisti žodžiai – vis tiek plagiatas.', null, 'Autoriaus ištrinti negalima.', 'Kopijuoti visą straipsnį – plagiatas.', 'Tai būtų melas.']);
+WQ('g8e', 'Surikiavai tik stulpelį „Pažymys“', ['Blogai – pažymiai priskirti ne tiems vardams.', null, 'Rikiavimas netrina.', 'Šriftas nesikeičia.']);
+WQ('g8e', 'Kuo filtras skiriasi nuo eilučių ištrynimo', ['Skiriasi – filtras nieko neištrina.', null, 'Filtras duomenų neperkelia.', 'Rikiavimas – kitas įrankis.']);
+WQ('g8e', 'Kurį įrankį naudosi, kad visi pažymiai, mažesni nei 5', ['Filtras paslepia, bet nespalvina.', null, 'Rikiavimas keičia tvarką.', 'Diagrama spalvų langeliams neuždeda.']);
+WQ('g9e', 'Kuris laukas geriausiai tinka mokinių lentelės pirminiu raktu', ['Vardai kartojasi.', 'Pavardės kartojasi.', null, 'Toje pačioje klasėje daug mokinių.']);
+WQ('g9e', 'Ką daro DNS', ['Šifruoja HTTPS/TLS.', null, 'Slaptažodžius saugo slaptažodžių tvarkyklė.', 'DNS nespausdina.']);
+WQ('g9e', 'Kuris IPv4 adresas užrašytas teisingai', ['300 > 255 – baitas tiek nesutalpina.', null, '256 > 255.', 'Trūksta ketvirtos dalies.']);
+WQ('g9e', 'Kaip vadinamas vietinis tinklas', ['WAN – platusis tinklas (pvz., internetas).', null, 'DNS – vardų sistema.', 'HTTP – protokolas.']);
+WQ('g9e', 'Kodėl duomenys internete siunčiami paketais', ['Grožis nesvarbu.', null, 'Paketai nešifruojami savaime.', 'DNS su paketais nesusijęs.']);
+WQ('g9e', 'Kuo HTTPS skiriasi nuo HTTP', ['Greitis ne esmė.', null, 'HTTP – tinklalapiams.', 'Skiriasi – šifravimu.']);
+WQ('g10e', 'Nuo kada kūrinį saugo autorių teisės', ['Registruoti nereikia.', null, 'Saugo iš karto.', 'Saugo ir neparduodamą.']);
+WQ('g10e', 'Ką leidžia atvirojo kodo licencija', ['Leidžia daugiau – ir keisti, ir platinti.', null, 'Leidžia daug.', 'Esmė ne pardavimas, o laisvė naudoti ir keisti.']);
+WQ('g10e', 'Kurios dvi teisės suteikiamos BDAR', [null, 'Kitų duomenų gauti negalima – tai jų privatumas.', null, 'Kito nuotraukoms reikia jo sutikimo.', 'BDAR – apie duomenis, ne mokėjimus.', 'Kito duomenis keisti negalima.']);
+WQ('g10e', 'Kuris veiksmas mažina skaitmeninių technologijų poveikį', ['Kasmet naujas telefonas – daugiau atliekų.', null, 'Įjungti įrenginiai naudoja elektrą.', 'Debesų saugyklos irgi naudoja energiją.']);
+WQ('g10e', 'Kokią teisinę galią turi kvalifikuotas', ['Turi – tokią pat kaip ranka rašytas.', null, 'Galioja visoje ES.', 'Galioja ir dokumentams.']);
+WQ('g10e', 'Mokykla nori įrengti kameras klasėse', [null, 'Spalvos – ne BDAR principas.', 'Greitis – ne BDAR principas.', 'Reklama su principais nesusijusi.']);
+WQ('g5f', 'Koks yra scenos centro taškas', [null, 'Tai viršutinis dešinysis kampas.', 'Tai taškas dešinėje viršuje, ne centras.', 'Tai apatinis kairysis kampas.']);
+WQ('g5f', 'Kuris blokas pastums veikėją 10 taškų aukštyn', ['x keičia padėtį į šonus.', null, '−10 pastums žemyn.', 'Žingsniai – kryptimi, kuria veikėjas žiūri.']);
+WQ('g5f', 'Kodėl animacijos cikle reikalingas blokas „laukti', ['Spalva nesikeičia nuo laukimo.', null, 'Programa nesustoja – tik trumpai palaukia.', 'Garsas – kiti blokai.']);
+WQ('g5f', 'Kaip padaryti, kad antras veikėjas prabiltų', ['Kostiumas – tik išvaizda.', null, 'Ištrynus pirmąjį nebus pokalbio.', 'Fonas nesusijęs.']);
+WQ('g5g', 'Pagal kurį požymį į vieną grupę pateks delfinas', ['Lapė gyvena sausumoje.', null, 'Nė vienas neturi sparnų.', 'Delfinas neturi kojų.']);
+WQ('g5g', 'Kas Veno diagramoje vaizduojama dviejų apskritimų', ['Tai, kas nepriklauso nė vienai, yra už apskritimų.', null, 'Tik pirmajai – pirmojo apskritimo dalis be sankirtos.', 'Pavadinimas rašomas virš diagramos.']);
+WQ('g5g', 'Kodėl surikiuotame sąraše lengviau rasti', ['Ilgis nesikeičia.', null, 'Paryškinimas su rikiavimu nesusijęs.', 'Ir ieškant popieriuje rikiavimas padeda.']);
+WQ('g6f', 'Kodėl žaidimo pradžioje reikia bloko „nustatyti taškai į 0“', ['Greitis nepasikeičia.', null, 'Fonas nesusijęs.', 'Reikia – kitaip taškai liks nuo ankstesnio žaidimo.']);
+WQ('g6f', 'Kurį bloką naudosi, kad obuolys pasirodytų', ['(0;0) – visada ta pati vieta.', null, 'Laikmatis matuoja laiką.', 'Kostiumas – išvaizda, ne vieta.']);
+WQ('g6f', 'Kokia gali būti bloko „atsitiktinis skaičius nuo 1 iki 6“', ['Gali būti ir 2, 3, 4, 5.', null, '0 nėra intervale.', '7 nėra intervale.']);
+WQ('g6f', 'Kam naudojamos veikėjo kopijos', [null, 'Dydį keičia „nustatyti dydį“.', 'Projektą išsaugo meniu.', 'Garsą keičia garso blokai.']);
+WQ('g6f', 'Kas įvyks, jei bloke „amžinai“ tikrinama sąlyga', ['Sąlyga netenkinama, todėl nesustos.', null, 'Klaidos nėra – sąlyga tiesiog klaidinga.', 'Fonas nesikeičia.']);
+WQ('g6g', 'Kas yra serveris', ['Mygtukas – naršyklės dalis.', null, 'Klaviatūra – įvesties įrenginys.', 'Antivirusinė – programa.']);
+WQ('g6g', 'Kurio adreso svetainė iš tikrųjų priklauso lrt.lt', ['Tikrasis domenas čia naujienos.info – lrt.lt tik priekyje.', null, 'lrt-lt.com – visai kitas domenas.', 'Tikrasis domenas lt-naujienos.net.']);
+WQ('g6g', 'Ką reiškia spynelė prie adreso', ['Ir sukčių svetainės turi spynelę.', null, 'Spynelė nesusijusi su kaina.', 'Kalba nesusijusi.']);
+WQ('g6g', 'Kas yra slapukas', ['Slapukas – ne programa ir nekenkia savaime.', null, 'Slaptažodis – kas kita.', 'Langas – naršyklės dalis.']);
+WQ('g6g', 'Ar privatusis naršyklės langas paslepia', ['Ne – svetainės vis tiek mato tavo IP ir veiksmus.', null, 'Garsas nesusijęs.', 'Diena nesvarbi.']);
+WQ('g6g', 'Kuo skiriasi internetas ir saitynas', ['Skiriasi – saitynas tik viena interneto paslauga.', null, 'Atvirkščiai – internetas platesnis.', 'Internetas apima daug paslaugų.']);
+WQ('g7f', 'Kas yra mikrovaldiklis', ['Pelė – įvesties įrenginys.', null, 'Monitorius – išvesties įrenginys.', 'Programa veikia mikrovaldiklyje, bet juo nėra.']);
+WQ('g7f', 'Kodėl jutiklių tikrinimas dedamas į bloką „amžinai“', ['Atvirkščiai – amžinai kartoja.', null, 'Garsas nesusijęs.', 'Nuolatinis tikrinimas bateriją net naudoja.']);
+WQ('g7f', 'Kuris jutiklis tinka žingsniamačiui', ['Šviesa žingsnių neparodo.', null, 'Temperatūra nesikeičia nuo žingsnių.', 'Kompasas rodo kryptį.']);
+WQ('g7f', 'Kas yra daiktų internetas', ['Parduotuvė – tik svetainė.', null, 'Žaidimas – programa.', 'Socialinis tinklas jungia žmones, ne įrenginius.']);
+WQ('g7g', 'Ką reiškia diskretizavimo dažnis 44,1 kHz', ['Hz – kartai per sekundę, ne trukmė.', null, 'Dydis priklauso ir nuo trukmės.', 'Garsiakalbis nesusijęs.']);
+WQ('g7g', 'Kodėl MP3 failas daug mažesnis', ['Trukmė tokia pati.', null, 'Garsas yra.', 'Mono padeda tik dvigubai.']);
+WQ('g7g', 'Kuri raiška vadinama Full HD', ['1280×720 – HD.', null, '3840×2160 – 4K.', '640×480 – senas standartas.']);
+WQ('g7g', 'Nori į mokyklos vaizdo įrašą įdėti populiarią dainą', ['Žinomumas nesuteikia teisės.', null, 'Pavadinimas nieko nekeičia.', 'Ir dalis saugoma autorių teisių.']);
+WQ('g8f', 'Kas yra modelis', ['Modelis supaprastina – visų smulkmenų nėra.', null, 'Modeliai būna įvairūs.', 'Paveikslas – tik viena forma.']);
+WQ('g8f', 'Programa 600 kartų meta kauliuką', ['Tai reikštų visada šešetą.', null, 'Per mažai – 6 yra 1/100 metimų.', '0 labai mažai tikėtina.']);
+WQ('g8f', 'Kodėl paleidus tą pačią simuliaciją du kartus', ['Programa veikia teisingai.', null, 'Kompiuteris nepavargsta.', 'Taip ir turi būti su atsitiktinumu.']);
+WQ('g8f', 'Kodėl metro schemoje stotys sujungtos', ['Grožis – ne esmė.', null, 'Kaina nesusijusi.', 'Bėgiai vingiuoja.']);
+WQ('g8f', 'Kaip patikrinti, ar modelis geras', [null, 'Vieno karto neužtenka.', 'Spalvos nieko nepatikrina.', 'Galima – lyginant su tikrove.']);
+WQ('g8g', 'Kuo mašininis mokymasis skiriasi nuo įprasto', ['Skiriasi – taisyklės išmokstamos.', null, 'Veikia bet kur.', 'Jam reikia daug duomenų.']);
+WQ('g8g', 'Modelis mokytas tik baltų kačių', ['Kitokių kačių jis nematė.', null, 'Greitis nepriklauso nuo duomenų spalvos.', 'Gali nutikti klaidų.']);
+WQ('g8g', 'Kurie du pavyzdžiai yra DI taikymas', [null, 'Skaičiuotuvas vykdo tikslias taisykles.', null, 'Jungiklis – paprastas mechanizmas.', 'Popierius – ne programa.', 'Žadintuvas tik skamba nustatytu laiku.']);
+WQ('g8g', 'Pokalbių robotas pateikė citatą', ['DI gali išgalvoti šaltinius.', null, 'Kompiuterio trinti nereikia.', 'Robotas gali „patvirtinti“ ir melą.']);
+WQ('g8g', 'Ką reiškia DI šališkumas', ['DI nuomonės neturi.', null, 'Greitis – kas kita.', 'Kaina – kas kita.']);
+WQ('g8g', 'Kuris DI naudojimas mokantis atsakingas', ['Tai nesąžininga.', null, 'Kitų nuotraukos – be jų sutikimo.', 'Asmeninių duomenų dalintis nereikia.']);
+WQ('g9f', 'Kurį ciklą tinkamiausia naudoti, kai skaičių reikia dalyti', ['Kartojimų skaičius iš anksto nežinomas.', null, 'Dalyti reikia kelis kartus – be ciklo neišeis.', 'Užtenka vieno ciklo.']);
+WQ('g9f', 'Kodėl ši programa niekada nesibaigs', ['Dydis nesvarbu – x nemažėja.', null, 'endl ciklo nestabdo.', 'Nebaigs – trūksta x--.']);
+WQ('g9f', 'Kokia klaida šioje programoje', ['Sąlyga i <= 10 teisinga.', null, 'i++ yra.', 'Klaida yra – suma neinicializuota.']);
+WQ('g9g', 'Stulpelinėje diagramoje ašis prasideda nuo 95', ['Problema yra – skirtumas iškreiptas.', null, 'Spalvos nesusijusios.', 'Legenda nepadės.']);
+WQ('g9g', 'Kodėl trimatė skritulinė diagrama gali klaidinti', ['Spalvos nesvarbu.', null, 'Spausdinti lengva.', 'Pavadinimą galima pridėti.']);
+WQ('g9g', 'Kurie du principai padeda sukurti aiškų infografiką', [null, 'Daug šriftų – chaosas.', null, 'Tarpai padeda skaityti.', 'Ilgi sakiniai neįskaitomi greitai.', 'Šaltinis būtinas.']);
+WQ('g9g', 'Nori parodyti, ar mokiniai, kurie daugiau miega', ['Skritulinė rodo dalis.', null, 'Stulpelinė lygina kategorijas.', 'Žemėlapis – vietoms.']);
+WQ('g9g', 'Ko būtinai reikia infografike su statistiniais', ['Animacija nebūtina.', null, 'Nuotrauka nebūtina.', 'Daug spalvų blaško.']);
+WQ('g9g', 'Piktogramų diagramoje vienas stiklinės', ['Dvigubai padidėja tik ilgis; plotas – 2·2.', null, '8 – jei būtų trimatis tūris.', 'Jis tikrai atrodo didesnis.']);
+WQ('g10f', 'Kas negerai šiame kode', ['a[5] neegzistuoja.', null, 'endl nebūtinas.', 'Masyvas tinkamas, klaida – sąlyga <=.']);
+WQ('g10f', 'Kuo skiriasi cin >> s ir getline', ['Skiriasi – cin sustoja prie tarpo.', null, 'getline skaito tekstą.', 'cin >> s skaito vieną žodį.']);
+WQ('g10g', 'Skambina „banko saugumo tarnyba“', ['Kodas – raktas į tavo paskyrą.', null, 'Ir pusė kodo padeda sukčiams.', 'Perskambins tie patys sukčiai.']);
+WQ('g10g', 'Kodėl tą patį slaptažodį naudoti keliose', ['Slaptažodis nesensta nuo naudojimo.', null, 'Svetainės to nežino.', 'Pavojinga.']);
+WQ('g10g', 'Kodėl svarbu diegti programų atnaujinimus', ['Dizainas – ne esmė.', null, 'Kompiuteris nesunkėja.', 'Svarbu – spragos.']);
+WQ('g10g', 'Ką reiškia taisyklė 3–2–1', ['Tai apie atsargines kopijas, ne slaptažodžius.', null, 'Kelios antivirusinės konfliktuoja.', 'Kopijų dažnis – kas kita.']);
+WQ('g10g', 'Kurie du ženklai rodo sukčiavimo laišką', [null, 'Asmeninis ir lauktas laiškas – ne sukčiavimo ženklas.', null, 'Mokytojos laiškas – įprastas.', 'E. dienynas – patikimas.', 'Užsakytas laiškas – laukiamas.']);
+
+// pritaikyti WQL paaiškinimus
+(() => { const all = MODS; WQL.forEach(([m, k, w]) => { const mod = all.find(x => x.id === m); if (!mod) return; const hs = q => q.q + (q.blocks ? ' ' + q.blocks.split('\n').map(s => s.trim()).join(' / ') : ''); const q = mod.qs.find(q => hs(q).startsWith(k) && (q.t === 'mc' || q.t === 'multi') && q.a.length === w.length && !q.w); if (q) q.w = w; }); })();
+
 // ===== C++ kodo paaiškinimas eilutė po eilutės ir vykdymo lentelė =====
 const cxHash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 const CX_LIB = { iostream: 'įvestis ir išvestis (cin, cout)', fstream: 'darbas su failais', vector: 'vektoriai (dinaminiai masyvai)', algorithm: 'algoritmai, pvz., sort', string: 'eilutės (string)', iomanip: 'išvedimo formatavimas (setprecision, setw)', sstream: 'eilutės skaidymas (stringstream)', cmath: 'matematinės funkcijos (sqrt, pow)', 'bits/stdc++.h': 'visos standartinės bibliotekos iš karto' };
@@ -6864,8 +7193,11 @@ function renderQ(box, q, num, opt) {
   let st = opt.saved ? JSON.parse(JSON.stringify(opt.saved.v ?? null)) : null;
   const done = opt.mode === 'practice' && opt.saved && opt.saved.v !== undefined;
   let body = '';
-  if (q.t === 'mc') body = `<div class="opts">${q.a.map((o, j) => `<button type="button" data-o="${j}">${esc(o)}</button>`).join('')}</div>`;
-  if (q.t === 'multi') body = `<div class="opts col">${q.a.map((o, j) => `<label class="ck"><input type="checkbox" data-o="${j}"> ${esc(o)}</label>`).join('')}</div>`;
+  // atsakymų variantų tvarka: sumaišoma kiekvieną kartą (variantai „Visi…“, „Nė vienas…“, „Abu…“ lieka gale)
+  const pin = o => /^(visi|visos|visa |nė vien|nei vien|abu |abi |abu$|abi$|jokie|jokio|nė vieno)/i.test(o.trim());
+  const ordO = (q.t === 'mc' || q.t === 'multi') ? (() => { const ix = q.a.map((_, j) => j); if (!opt.shuffle) return ix; const free = ix.filter(j => !pin(q.a[j])), fix = ix.filter(j => pin(q.a[j])); for (let k = free.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [free[k], free[r]] = [free[r], free[k]]; } return free.concat(fix); })() : [];
+  if (q.t === 'mc') body = `<div class="opts">${ordO.map(j => `<button type="button" data-o="${j}">${esc(q.a[j])}</button>`).join('')}</div>`;
+  if (q.t === 'multi') body = `<div class="opts col">${ordO.map(j => `<label class="ck"><input type="checkbox" data-o="${j}"> ${esc(q.a[j])}</label>`).join('')}</div>`;
   if (q.t === 'in') body = `<div class="row"><label class="grow" for="${id}">Atsakymas<input id="${id}" autocomplete="off" spellcheck="false"></label></div>`;
   if (q.t === 'ord') { if (!Array.isArray(st)) st = seeded(q.items.length, q.q); body = `<ol class="ord"></ol>`; }
   if (q.t === 'match') { const sh = seeded(q.pairs.length, q.q + 'm'); body = `<div class="match">${q.pairs.map((p, i) => `<label>${esc(p[0])}<select data-i="${i}"><option value="">— pasirink —</option>${sh.map(k => `<option value="${k}">${esc(q.pairs[k][1])}</option>`).join('')}</select></label>`).join('')}</div>`; }
@@ -6895,13 +7227,14 @@ function renderQ(box, q, num, opt) {
     if (q.t === 'in' && q.wa) { for (const k in q.wa) if (canon(k) === canon(st)) why = q.wa[k]; }
     if (q.t === 'in' && !why && st != null && /^-?[\d.,]+$/.test(String(st).trim()) && /^-?[\d.,]+$/.test(q.ans[0])) { const a = parseFloat(canon(st)), b = parseFloat(canon(q.ans[0])); if (!isNaN(a) && !isNaN(b)) why = a > b ? 'Tavo atsakymas per didelis – patikrink skaičiavimą žingsnis po žingsnio žemiau.' : 'Tavo atsakymas per mažas – patikrink skaičiavimą žingsnis po žingsnio žemiau.'; }
     let detail = '';
-    if (q.t === 'multi') { const extra = (st || []).filter(i => !q.c.includes(i)), miss = q.c.filter(i => !(st || []).includes(i)); detail = (extra.length ? `<p><b>Pažymėjai, bet tai neteisinga:</b> ${extra.map(i => esc(q.a[i])).join('; ')}</p>` : '') + (miss.length ? `<p><b>Pamiršai pažymėti:</b> ${miss.map(i => esc(q.a[i])).join('; ')}</p>` : ''); }
+    if (q.t === 'multi') { const extra = (st || []).filter(i => !q.c.includes(i)), miss = q.c.filter(i => !(st || []).includes(i)); detail = (extra.length ? `<p><b>Pažymėjai, bet tai neteisinga:</b></p><ul class="whyl">${extra.map(i => `<li><b>${esc(q.a[i])}</b>${q.w && q.w[i] ? ` – ${esc(q.w[i])}` : ''}</li>`).join('')}</ul>` : '') + (miss.length ? `<p><b>Pamiršai pažymėti:</b> ${miss.map(i => esc(q.a[i])).join('; ')}</p>` : ''); }
     if (q.t === 'ord') detail = `<div class="cmpord"><div><h4>Tavo tvarka</h4><ol>${(st || []).map((k, i) => `<li class="${k === i ? 'okt' : 'badt'}">${esc(q.items[k])}</li>`).join('')}</ol></div><div><h4>Teisinga tvarka</h4><ol>${q.items.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div></div>`;
     if (q.t === 'match') detail = `<ul class="mlist2">${q.pairs.map((p, i) => { const v = st?.[i]; const okp = v === i; return `<li class="${okp ? 'okt' : 'badt'}"><b>${esc(p[0])}</b> – ${okp ? esc(p[1]) : `pasirinkai „${v == null ? '—' : esc(q.pairs[v][1])}“, teisinga: „${esc(p[1])}“`}</li>`; }).join('')}</ul>`;
     fb.innerHTML = `<div class="fbx bad"><p class="fh">✗ Neteisingai</p>
       ${q.t === 'mc' || q.t === 'in' || q.t === 'multi' ? `<div class="ansrow"><div class="an mine"><span>Tavo atsakymas</span><b>${esc(mine)}</b></div><div class="an right"><span>Teisingas atsakymas</span><b>${esc(correctText(q))}</b></div></div>` : ''}
       ${detail}
       ${why ? `<p class="whyp"><b>Kodėl tavo atsakymas netinka?</b> ${esc(why)}</p>` : ''}
+      ${q.t === 'mc' && q.w && q.w.filter((x, j) => x && j !== st).length ? `<details class="whyo"><summary>Kodėl netinka kiti variantai</summary><ul class="whyl">${q.a.map((o, j) => j !== q.c && j !== st && q.w[j] ? `<li><b>${esc(o)}</b> – ${esc(q.w[j])}</li>` : '').join('')}</ul></details>` : ''}
       ${q.st ? `<div class="stp"><b>Kaip išspręsti žingsnis po žingsnio</b><ol>${q.st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
       ${q.e ? `<p><b>Svarbiausia:</b> ${esc(q.e)}</p>` : ''}
       ${codeHelpHTML(q, true)}
@@ -7054,8 +7387,10 @@ function modPage(m) {
   } else if (tab === 'qs') {
     pn.innerHTML = `${m.id === 'ii2' ? `<div class="stickysheet"><h4>Duomenų lentelė</h4>${sheetHTML()}</div>` : ''}${typeof trGens === 'function' && trGens(m.id).length ? `<a class="ncard trlink" href="#treniruoklis-${m.id}"><span class="nk">Treniruoklis</span><b>Be galo naujų uždavinių</b><span>${trGens(m.id).map(g => esc(g.title)).join(' · ')}</span><span class="go">Treniruotis →</span></a>` : ''}<div class="qtop"><span id="qsc">Teisingai: <b>${qOk(m)}</b> iš ${m.qs.length}</span><button id="qre">Spręsti iš naujo</button></div><div id="qlist"></div>`;
     const list = document.getElementById('qlist');
-    m.qs.forEach((q, i) => { const d = document.createElement('div'); d.className = 'qcard'; list.appendChild(d);
-      const mk = () => renderQ(d, q, i + 1, { mode: 'practice', saved: P.q[m.id]?.[i], onRetry() { if (P.q[m.id]) delete P.q[m.id][i]; save(); d.className = 'qcard'; delete d.dataset.locked; mk(); document.getElementById('qsc').innerHTML = `Teisingai: <b>${qOk(m)}</b> iš ${m.qs.length}`; d.scrollIntoView({ block: 'nearest' }); }, onTheory() { P.tab[m.id] = 'th'; save(); modPage(m); scrollTo(0, 0); }, onResult(ok, v) { (P.q[m.id] ||= {})[i] = { ok, v }; if (!ok && q.t !== 'open') rvAdd(q); save(); document.getElementById('qsc').innerHTML = `Teisingai: <b>${qOk(m)}</b> iš ${m.qs.length}`; main.querySelector('[data-k=qs] small').textContent = `${qOk(m)}/${m.qs.length}`; renderNav(m.id); } }); mk(); });
+    const sh = a => { for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; };
+    const idx = m.qs.map((_, i) => i), todoI = sh(idx.filter(i => P.q[m.id]?.[i]?.v === undefined)), doneI = sh(idx.filter(i => P.q[m.id]?.[i]?.v !== undefined));
+    todoI.concat(doneI).forEach((i, pos) => { const q = m.qs[i]; const d = document.createElement('div'); d.className = 'qcard'; list.appendChild(d);
+      const mk = () => renderQ(d, q, pos + 1, { mode: 'practice', shuffle: true, saved: P.q[m.id]?.[i], onRetry() { if (P.q[m.id]) delete P.q[m.id][i]; save(); d.className = 'qcard'; delete d.dataset.locked; mk(); document.getElementById('qsc').innerHTML = `Teisingai: <b>${qOk(m)}</b> iš ${m.qs.length}`; d.scrollIntoView({ block: 'nearest' }); }, onTheory() { P.tab[m.id] = 'th'; save(); modPage(m); scrollTo(0, 0); }, onResult(ok, v) { (P.q[m.id] ||= {})[i] = { ok, v }; if (!ok && q.t !== 'open') rvAdd(q); save(); document.getElementById('qsc').innerHTML = `Teisingai: <b>${qOk(m)}</b> iš ${m.qs.length}`; main.querySelector('[data-k=qs] small').textContent = `${qOk(m)}/${m.qs.length}`; renderNav(m.id); } }); mk(); });
     let armed = false; const rb = document.getElementById('qre');
     rb.onclick = () => { if (!armed) { armed = true; rb.textContent = 'Paspausk dar kartą – atsakymai bus išvalyti'; return; } delete P.q[m.id]; save(); renderNav(m.id); modPage(m); };
   } else {
@@ -7947,7 +8282,7 @@ async function assignNewPage() {
     <p class="muted">Po termino darbą pateikti dar galima, bet jis pažymimas kaip pavėluotas.</p></div>
    <div class="st"><h3>2. Taisyklės</h3>
     <label class="ck"><input type="checkbox" id="o1"> Tik vienas bandymas</label>
-    <label class="ck"><input type="checkbox" id="o2"> Kiekvienam mokiniui sumaišyti klausimų ir atsakymų variantų tvarką</label>
+    <label class="ck"><input type="checkbox" id="o2" checked> Kiekvienam mokiniui sumaišyti klausimų ir atsakymų variantų tvarką</label>
     <label class="ck"><input type="checkbox" id="o3"> Slėpti teisingus atsakymus, kol jų neatskleisiu (mokinys mato tik taškus)</label>
     <label>Variantai<select id="ovar"><option value="0">Kiekvienam mokiniui savas rinkinys</option><option value="2">Du variantai (A, B)</option><option value="3">Trys variantai (A, B, C)</option></select></label>
     <details><summary>Pažymių skalė</summary><p class="muted">Kiek procentų reikia pažymiui 10, 9, 8 … 2 (žemiau – 1).</p><input id="osc" value="${DEF_SCALE.join(', ')}"></details></div>
@@ -8091,7 +8426,7 @@ function mistakesPage() {
   const box = document.getElementById('rvl');
   if (!list.length) box.innerHTML = all.length ? '<p class="note">Šiandien kartoti nieko nereikia. Gali pakartoti visus klausimus iš karto arba grįžti rytoj.</p>' : '<p class="note">Kol kas klaidų nėra. Spręsk temų klausimus – klausimai, į kuriuos atsakysi neteisingai, atsiras čia.</p>';
   list.forEach(([id], k) => { const { q, m } = QBYID.get(id); const d = document.createElement('div'); d.className = 'qcard'; box.appendChild(d);
-    renderQ(d, q, k + 1, { mode: 'practice', onResult(ok) { const r = rvAnswer(q, ok); d.querySelector('.fb').insertAdjacentHTML('beforeend', `<p class="note">${esc(m.short)} · ${r.done ? '<b class="okt">Išmokta – daugiau nebekartosi.</b>' : ok ? `Kitas kartojimas po ${RV_GAPS[r.b]} d.` : 'Pakartosi rytoj.'}</p>`); renderNav('klaidos'); } }); });
+    renderQ(d, q, k + 1, { mode: 'practice', shuffle: true, onResult(ok) { const r = rvAnswer(q, ok); d.querySelector('.fb').insertAdjacentHTML('beforeend', `<p class="note">${esc(m.short)} · ${r.done ? '<b class="okt">Išmokta – daugiau nebekartosi.</b>' : ok ? `Kitas kartojimas po ${RV_GAPS[r.b]} d.` : 'Pakartosi rytoj.'}</p>`); renderNav('klaidos'); } }); });
   const t = document.getElementById('rvt'); if (t) t.onclick = () => { RVALL = !RVALL; mistakesPage(); };
 }
 
@@ -8345,7 +8680,7 @@ function trainerPage(mid) {
     const pool = gens.filter(g => sel.has(g.id)), g = pool[Math.floor(Math.random() * pool.length)];
     const q = g.make(prng(String(Math.random()))); const box = document.getElementById('trq'); box.innerHTML = '';
     const d = document.createElement('div'); d.className = 'qcard'; box.appendChild(d); k++;
-    renderQ(d, q, k, { mode: 'practice', onResult(ok) {
+    renderQ(d, q, k, { mode: 'practice', shuffle: true, onResult(ok) {
       st.n++; if (ok) { st.ok++; streak++; st.best = Math.max(st.best || 0, streak); } else streak = 0; save(); upd();
       d.querySelector('.fb').insertAdjacentHTML('beforeend', `<div class="row"><button type="button" class="pri trn">Kitas klausimas →</button></div>`);
       const b = d.querySelector('.trn'); b.onclick = next; b.focus();
@@ -8674,7 +9009,7 @@ async function ppCreate(asg, ids, items, title, btn) {
   const s = new Date(), d = new Date(Date.now() + 7 * 864e5); d.setHours(23, 59, 0, 0);
   const o = asg.opts || {};
   const { data, error } = await SB.from('assignments').insert({ class_id: asg.class_id, teacher_id: ME.id, kind: 'namu', title, items,
-    opts: { shuffle: false, hide: false, scale: o.scale || DEF_SCALE, variants: 0, only: ids && ids.length ? ids : null, from: asg.id }, starts_at: s.toISOString(), due_at: d.toISOString(), time_limit: null, single_attempt: false }).select('id').single();
+    opts: { shuffle: true, hide: false, scale: o.scale || DEF_SCALE, variants: 0, only: ids && ids.length ? ids : null, from: asg.id }, starts_at: s.toISOString(), due_at: d.toISOString(), time_limit: null, single_attempt: false }).select('id').single();
   if (btn) btn.disabled = false;
   if (error) { alert(ERRLT(error.message)); return; }
   location.hash = 'uzd-' + data.id;
@@ -8718,7 +9053,7 @@ async function lessonAssign(clsId, x, btn) {
   const items = lesItems(x); if (!items.length) return;
   btn.disabled = true; const s = new Date(), d = new Date(); d.setHours(23, 59, 0, 0); if (d - s < 3 * 36e5) d.setDate(d.getDate() + 1);
   const { error } = await SB.from('assignments').insert({ class_id: clsId, teacher_id: ME.id, kind: 'klases', title: `${x.i + 1} pamoka: ${lesTitle(x)}`.slice(0, 120), items,
-    opts: { shuffle: false, hide: false, scale: DEF_SCALE, variants: 0, lesson: x.m.id + '-' + (x.i + 1) }, starts_at: s.toISOString(), due_at: d.toISOString(), time_limit: null, single_attempt: false });
+    opts: { shuffle: true, hide: false, scale: DEF_SCALE, variants: 0, lesson: x.m.id + '-' + (x.i + 1) }, starts_at: s.toISOString(), due_at: d.toISOString(), time_limit: null, single_attempt: false });
   btn.disabled = false; btn.textContent = error ? 'Nepavyko: ' + ERRLT(error.message) : '✓ Priskirta – mokiniai mato skiltyje „Užduotys“';
 }
 // ---------- Kortelė mokytojo skydelyje ----------
