@@ -11994,7 +11994,7 @@ function axCloudAudio(t) {
   const pr = (async () => {
     const { data } = await SB.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) throw new Error('auth');
     const r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/tts', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, apikey: CFG.supabaseAnonKey }, body: JSON.stringify({ text: t, rate: AXT.rate, voice: P.ttsVoice || 'ona' }) });
-    if (!r.ok) throw new Error('http ' + r.status);
+    if (!r.ok) { let t = ''; try { t = (await r.text()).slice(0, 160); } catch (e) { } throw new Error('http ' + r.status + (t ? ' – ' + t : '')); }
     const bl = await r.blob(); if (!bl.size) throw new Error('empty');
     return await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(bl); });
   })();
