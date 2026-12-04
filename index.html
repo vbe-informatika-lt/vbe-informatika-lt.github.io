@@ -2,7 +2,7 @@
 <html lang="lt">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src blob:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src blob:; media-src 'self' blob: data:; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -819,6 +819,21 @@ body.wkopen{overflow:hidden}
 .fbx .axttsw{margin:6px 0 0}
 .axread{background:color-mix(in srgb,#facc15 35%,var(--bg))!important;outline:3px solid #facc15;outline-offset:2px;border-radius:6px;transition:background .2s}
 .axnote{font-size:13px;color:var(--mut);flex-basis:100%}
+.refl{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:22px 0 8px;background:color-mix(in srgb,var(--pri) 4%,var(--bg))}
+.refl h3{margin:0 0 4px}.rfs{border:0;padding:0;margin:10px 0}.rfs legend{font-weight:600;margin-bottom:6px}
+.rfsc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rfb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;min-height:0;height:auto;background:var(--bg)}
+.rfb span{font-size:30px;line-height:1}.rfb small{font-size:12.5px;color:var(--mut);text-align:center;font-weight:500}
+.rfb.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,var(--bg));box-shadow:0 0 0 2px var(--pri)}
+.rfl{display:block;margin:8px 0;font-weight:600}.rfl textarea{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;resize:vertical}
+.rfok{color:var(--ok);font-weight:600}
+@media(max-width:560px){.rfsc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rflist{list-style:none;padding:0;margin:6px 0}.rflist li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.rflist li p{margin:.15em 0}
+.rfface{font-size:24px;line-height:1}.rfneed{color:var(--ink)}
+.rfdist{display:flex;gap:14px;flex-wrap:wrap;font-size:20px;margin:6px 0}.rfdist b{font-size:16px}
+.rfdist.big{gap:22px;margin-top:24px}.rfdist.big span{display:flex;flex-direction:column;align-items:center;font-size:56px}.rfdist.big small{font-size:16px;color:var(--mut)}
+.rftech{border-left:4px solid var(--pri);padding:6px 12px;margin-top:8px;background:color-mix(in srgb,var(--pri) 5%,var(--bg));border-radius:0 10px 10px 0}
+.rfslide{font-size:24px;max-width:900px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -9176,11 +9191,12 @@ function modPage(m) {
       pn.innerHTML = `<div class="thwrap${secs.length > 1 ? '' : ' one'}">${secs.length > 1 ? `<nav class="subnav" aria-label="Potemės"><p class="ng">Potemės</p><ol>${secs.map((s, i) => `<li><button type="button" data-s="${i}" class="${i === k ? 'on' : ''}${P.tv[m.id].includes(i) ? ' seen' : ''}" aria-current="${i === k}"><span>${i + 1}</span>${esc(s.t)}</button></li>`).join('')}</ol></nav>` : ''}
       <div class="thmain">${k === 0 ? `<aside class="keybox"><h3>Svarbiausia</h3><ul>${m.sum.map(s => `<li>${esc(s)}</li>`).join('')}</ul></aside>` : ''}
       ${secs.length > 1 ? `<p class="subcount">${k + 1} potemė iš ${secs.length}</p>` : ''}${typeof axTheory === 'function' ? axTheory(secs[k].h) : `<article class="prose">${secs[k].h}</article>`}
-      <p class="thkeys">Potemes gali versti klaviatūros rodyklėmis <kbd>←</kbd> <kbd>→</kbd>.</p><div class="done-row">${k > 0 ? '<button type="button" id="sprev">← Atgal</button>' : ''}${!last ? `<button type="button" class="pri" id="snext">Toliau: ${esc(secs[k + 1].t)} →</button>` : `<button id="thd" class="${P.th[m.id] ? '' : 'pri'}">${P.th[m.id] ? 'Pažymėta kaip perskaityta ✓' : 'Perskaičiau ir supratau'}</button>${tabs[1] ? `<button id="nx">Toliau: ${tabs[1][1].toLowerCase()} →</button>` : ''}`}</div></div></div>`;
+      <p class="thkeys">Potemes gali versti klaviatūros rodyklėmis <kbd>←</kbd> <kbd>→</kbd>.</p><div class="done-row">${k > 0 ? '<button type="button" id="sprev">← Atgal</button>' : ''}${!last ? `<button type="button" class="pri" id="snext">Toliau: ${esc(secs[k + 1].t)} →</button>` : `<button id="thd" class="${P.th[m.id] ? '' : 'pri'}">${P.th[m.id] ? 'Pažymėta kaip perskaityta ✓' : 'Perskaičiau ir supratau'}</button>${tabs[1] ? `<button id="nx">Toliau: ${tabs[1][1].toLowerCase()} →</button>` : ''}`}</div>${last && typeof reflCardHTML === 'function' ? reflCardHTML(m) : ''}</div></div>`;
       pn.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { k = +b.dataset.s; draw(); pn.scrollIntoView({ block: 'start' }); });
       const sp = document.getElementById('sprev'); if (sp) sp.onclick = () => { k--; draw(); pn.scrollIntoView({ block: 'start' }); };
       const sn = document.getElementById('snext'); if (sn) sn.onclick = () => { k++; draw(); pn.scrollIntoView({ block: 'start' }); };
       TH = { el: pn.querySelector('.thwrap'), next() { if (!last) { k++; draw(); pn.scrollIntoView({ block: 'start' }); } else if (tabs[1]) { P.tab[m.id] = tabs[1][0]; save(); modPage(m); scrollTo(0, 0); } else { const n = modSeq(m).next; if (n) openMod(n); } }, prev() { if (k > 0) { k--; draw(); pn.scrollIntoView({ block: 'start' }); } else { const p = modSeq(m).prev; if (p) openMod(p, 999); } } };
+      if (last && typeof reflBind === 'function') reflBind(pn, m);
       const td = document.getElementById('thd'); if (td) td.onclick = () => { P.th[m.id] = !P.th[m.id]; save(); renderNav(m.id); draw(); main.querySelector('[data-k=th] small').textContent = P.th[m.id] ? '✓' : ''; };
       const nx = document.getElementById('nx'); if (nx) nx.onclick = () => { P.tab[m.id] = tabs[1][0]; save(); modPage(m); scrollTo(0, 0); };
       try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
@@ -9204,7 +9220,8 @@ function modPage(m) {
         <p class="muted">Su pakartotiniais bandymais dabar teisingai: ${okIn()} iš ${N}.</p></div></div>
         ${wrongI.length ? `<details class="qrw"><summary>Klausimai, kuriuose suklydai ar neatsakei (${wrongI.length})</summary><ol>${wrongI.map(i => `<li>${esc(m.qs[i].q)}</li>`).join('')}</ol></details>` : '<p class="okt">Visi klausimai atsakyti teisingai iš pirmo karto – puiku!</p>'}
         ${cg ? `<p class="qrcum">Kaupiamasis įvertinimas (${PART[m.part].short}): <b>${cg.avg.toFixed(1).replace('.', ',')}</b> · iš ${cg.n} baigt${cg.n === 1 ? 'o klausimyno' : 'ų klausimynų'} · <a href="#pazanga-${m.part}">visi įvertinimai →</a></p>` : ''}
-        <div class="row">${nx ? `<button type="button" class="pri" id="qrnext">${esc(nx.label)}</button>` : ''}<button type="button" id="qrrev">Peržiūrėti atsakymus</button><button type="button" id="qragain">Spręsti iš naujo</button></div></section>`;
+        <div class="row">${nx ? `<button type="button" class="pri" id="qrnext">${esc(nx.label)}</button>` : ''}<button type="button" id="qrrev">Peržiūrėti atsakymus</button><button type="button" id="qragain">Spręsti iš naujo</button></div></section>${typeof reflCardHTML === 'function' ? reflCardHTML(m) : ''}`;
+      if (typeof reflBind === 'function') reflBind(pn, m);
       if (nx) document.getElementById('qrnext').onclick = nx.go;
       document.getElementById('qrrev').onclick = () => { run.review = true; save(); modPage(m); };
       document.getElementById('qragain').onclick = restart;
@@ -9992,6 +10009,7 @@ function studentDetail(r, cp) {
   ${cp ? `<h4>${esc(PART[cp].name)}: temos</h4>${rowsHTML(main)}` : ''}
   ${others.length ? `<details class="dother"${cp ? '' : ' open'}><summary>${cp ? 'Kitos klasės' : 'Pažanga pagal klases'}: ${others.map(p => `${PART[p].grade ? PART[p].grade + ' kl.' : p === 1 ? '11 kl.' : '12 kl.'} ${pct(pr(p))}`).join(' · ')}</summary>${others.map(p => `<h5>${esc(PART[p].name)}</h5>${rowsHTML(pm(p).filter(m => masteryP(m, X) > 0))}`).join('')}</details>` : !cp ? '<p class="muted">Mokinys dar nepradėjo mokytis.</p>' : ''}
   ${vbe && (X.hist || []).length > 1 ? `<h4>Pasirengimo kitimas</h4>${histChart(X.hist)}` : ''}
+  ${typeof reflStudentHTML === 'function' ? reflStudentHTML(X) : ''}
   ${ex.length || sub.length ? `<div class="detg2">${ex.length ? `<div><h4>Bandomieji egzaminai</h4><ul>${ex.map(e => `<li>${fmtD(e.d)} – ${e.p === 1 ? 'I' : 'II'} dalis: <b>${e.got} / ${e.max}</b></li>`).join('')}</ul></div>` : ''}${sub.length ? `<div><h4>Pateikti darbai</h4><ul>${sub.map(s => `<li>${fmtD(s.d)} – ${esc(s.task)}: <b>${s.got} / ${s.max}</b></li>`).join('')}</ul></div>` : ''}</div>` : ''}
   <div class="row"><button type="button" class="sm" data-rm="${r.id}">Pašalinti iš klasės</button></div></div>`;
 }
@@ -11039,6 +11057,65 @@ function ppRender(box, asg, rows, hard) {
   });
 }
 
+// ===== Refleksija pamokos pabaigoje =====
+// Mokinys: trumpa forma temos puslapyje (savijauta 1–4, ką išmoko, kas neaišku). Mokytojas: refleksijos būdai pamokos plane ir mokinių atsakymai skydelyje.
+const REFL_S = [['😟', 'Nesupratau'], ['😐', 'Supratau dalį'], ['🙂', 'Beveik viską supratau'], ['😃', 'Supratau ir galiu paaiškinti kitam']];
+const REFL_T = [
+  { t: '3–2–1', d: 'Užrašykite 3 dalykus, kuriuos šiandien išmokote, 2 įdomius faktus ir 1 klausimą, kuris liko neaiškus.', n: 'Neaiškius klausimus surinkite ir atsakykite į juos kitos pamokos pradžioje.' },
+  { t: 'Šviesoforas', d: 'Parodykite spalvą: žalia – supratau ir galiu paaiškinti, geltona – supratau dalį, raudona – reikia pagalbos.', n: 'Raudonus ir geltonus kalbinkite pirmus kitą pamoką.' },
+  { t: 'Nebaigti sakiniai', d: 'Baikite du sakinius: „Šiandien išmokau…“ ir „Man dar neaišku…“.', n: 'Paprašykite kelių mokinių perskaityti savo sakinius garsiai.' },
+  { t: 'Supratimo skalė 1–4', d: 'Pirštais parodykite, kaip supratote temą: 1 – nesupratau, 4 – galiu paaiškinti kitam.', n: 'Paprašykite parodžiusių „4“ paaiškinti parodžiusiems „1–2“.' },
+  { t: 'Vienu žodžiu', d: 'Vienu žodžiu apibūdinkite šiandienos pamoką arba svarbiausią sąvoką.', n: 'Užrašykite žodžius lentoje – matysite, kas įsiminė.' },
+  { t: 'Paaiškink suolo draugui', d: 'Per minutę paaiškinkite suolo draugui svarbiausią pamokos idėją, tada pasikeiskite vaidmenimis.', n: 'Vaikščiokite tarp porų ir klausykite, kur paaiškinimai klaidingi.' },
+];
+const reflTech = i => REFL_T[i % REFL_T.length];
+const reflToday = () => new Date().toISOString().slice(0, 10);
+function reflList(X, mid) { return ((X.refl || {})[mid] || []).slice().sort((a, b) => b.d - a.d); }
+
+// ---------- Mokinio forma ----------
+function reflCardHTML(m) {
+  const last = reflList(P, m.id)[0], today = last && new Date(last.d).toISOString().slice(0, 10) === reflToday() ? last : null;
+  return `<section class="refl" aria-labelledby="rfh-${m.id}"><h3 id="rfh-${m.id}">🪞 Pamokos refleksija</h3>
+  <p class="muted">Kelios sekundės pabaigai. Jei prisijungta prie klasės, atsakymus matys tik mokytojas.</p>
+  <fieldset class="rfs"><legend>Kaip supratai šios pamokos temą?</legend><div class="rfsc">${REFL_S.map(([e, t], i) => `<button type="button" class="rfb${today && today.s === i + 1 ? ' on' : ''}" data-rs="${i + 1}" aria-pressed="${today && today.s === i + 1 ? 'true' : 'false'}"><span>${e}</span><small>${t}</small></button>`).join('')}</div></fieldset>
+  <label class="rfl">Ką šiandien išmokai? <textarea rows="2" maxlength="300" data-rf="a" placeholder="Pvz., kaip veikia dvejetainė paieška">${esc(today?.a || '')}</textarea></label>
+  <label class="rfl">Kas dar neaišku? <textarea rows="2" maxlength="300" data-rf="b" placeholder="Jei viskas aišku – palik tuščią">${esc(today?.b || '')}</textarea></label>
+  <div class="row"><button type="button" class="pri" data-rsave>Išsaugoti refleksiją</button><span class="rfok" aria-live="polite">${today ? 'Šiandienos refleksija išsaugota ✓' : ''}</span></div></section>`;
+}
+function reflBind(root, m) {
+  const box = root.querySelector('.refl'); if (!box) return;
+  let s = (reflList(P, m.id)[0] || {}).s; const last = reflList(P, m.id)[0]; if (!(last && new Date(last.d).toISOString().slice(0, 10) === reflToday())) s = 0;
+  box.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { s = +b.dataset.rs; box.querySelectorAll('[data-rs]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
+  box.querySelector('[data-rsave]').onclick = () => {
+    const ok = box.querySelector('.rfok');
+    if (!s) { ok.textContent = 'Pasirink, kaip supratai temą (😟–😃).'; return; }
+    const a = box.querySelector('[data-rf=a]').value.trim().slice(0, 300), bb = box.querySelector('[data-rf=b]').value.trim().slice(0, 300);
+    P.refl ||= {}; const L = (P.refl[m.id] ||= []); const i = L.findIndex(x => new Date(x.d).toISOString().slice(0, 10) === reflToday());
+    const rec = { d: Date.now(), s, a, b: bb }; if (i >= 0) L[i] = rec; else L.push(rec);
+    P.refl[m.id] = L.slice(-12); save(); ok.textContent = 'Ačiū! Refleksija išsaugota ✓';
+  };
+}
+
+// ---------- Mokytojui ----------
+const reflFace = s => (REFL_S[(s || 1) - 1] || REFL_S[0])[0];
+function reflRowsHTML(items) {
+  return `<ul class="rflist">${items.map(r => `<li><span class="rfface" title="${esc((REFL_S[r.s - 1] || [])[1] || '')}">${reflFace(r.s)}</span><div><small class="muted">${new Date(r.d).toLocaleDateString('lt-LT')}${r.mt ? ' · ' + esc(r.mt) : ''}</small>${r.a ? `<p><b>Išmoko:</b> ${esc(r.a)}</p>` : ''}${r.b ? `<p class="rfneed"><b>Neaišku:</b> ${esc(r.b)}</p>` : ''}${!r.a && !r.b ? '<p class="muted">Tik įsivertinimas.</p>' : ''}</div></li>`).join('')}</ul>`;
+}
+// Mokinio paskutinės refleksijos (visos temos)
+function reflStudentHTML(X) {
+  const all = Object.entries(X.refl || {}).flatMap(([mid, L]) => (L || []).map(r => ({ ...r, mt: (MODS.find(x => x.id === mid) || {}).short || (MODS.find(x => x.id === mid) || {}).title || mid }))).sort((a, b) => b.d - a.d).slice(0, 6);
+  return all.length ? `<h4>Paskutinės refleksijos</h4>${reflRowsHTML(all)}` : '';
+}
+// Klasės refleksijos temai
+function reflClassHTML(rows, m) {
+  const R = rows.map(r => ({ r, x: reflList(r.X, m.id)[0] })).filter(o => o.x);
+  if (!R.length) return '<h3>Refleksijos</h3><p class="muted">Mokiniai šios temos refleksijos dar nepildė.</p>';
+  const cnt = [1, 2, 3, 4].map(s => R.filter(o => o.x.s === s).length), need = R.filter(o => o.x.b);
+  return `<h3>Refleksijos (${R.length} iš ${rows.length})</h3><div class="rfdist">${cnt.map((c, i) => `<span title="${REFL_S[i][1]}">${REFL_S[i][0]} <b>${c}</b></span>`).join('')}</div>
+  ${R.filter(o => o.x.s <= 2).length ? `<p>Daugiausia pagalbos reikia: <b>${R.filter(o => o.x.s <= 2).map(o => esc(o.r.display_name)).join(', ')}</b>.</p>` : ''}
+  ${need.length ? `<h4>Kas mokiniams neaišku</h4><ul class="rflist">${need.map(o => `<li><span class="rfface">${reflFace(o.x.s)}</span><div><b>${esc(o.r.display_name)}:</b> ${esc(o.x.b)}</div></li>`).join('')}</ul>` : ''}`;
+}
+
 // ===== Paprastas mokytojo kelias: „Kita pamoka“, paprastas pamokos planas, rodymas klasei =====
 // Klasės lygis: iš pavadinimo (7A → 7 kl., 3A/IIIa → 11 kl., 4B/IV → 12 kl.) arba mokytojo pasirinkimas
 function clsPart(c) {
@@ -11109,7 +11186,7 @@ function lessonPage(arg) {
   ${step(1, 'Pradėkite', 5, `<p>${esc(i === 0 && meta.hook ? meta.hook : `Paklauskite: kur kasdienybėje susiduriame su „${l.secs[0]?.t || m.title}“?`)}</p>`)}
   ${step(2, 'Paaiškinkite', 15, `<p>Rodykite teoriją ekrane ir aptarkite pavyzdžius.${terms.length ? ` Svarbiausios sąvokos: <b>${terms.map(esc).join('</b>, <b>')}</b>.` : ''}</p><div class="row"><a class="btn pri" href="#rodyti-${id}">▶ Rodyti klasei</a><button type="button" id="lppt">⬇ Atsisiųsti PowerPoint (.pptx)</button></div><p class="muted small">Pristatymą galėsite redaguoti: teorija, schemos, klausimai su atsakymais, pastabos pranešėjui.</p>`)}
   ${step(3, 'Praktika', 18, `<p>${i === 0 && meta.act ? esc(meta.act) + ' ' : ''}Mokiniai sprendžia klausimus svetainėje – priskirkite juos vienu paspaudimu.</p><div class="row"><button type="button" class="pri" id="lasg">📝 Priskirti klausimus klasei</button></div>${prac.length ? `<details><summary>Klausimai ir atsakymai (${l.qs.length})</summary><ol>${l.qs.map(qa).join('')}</ol></details>` : ''}${tasks.length && i >= x.n - 2 ? `<p>Programavimo užduotys: ${tasks.map(t => `<a href="#${m.id}">${t.id}</a>`).join(', ')}.</p>` : ''}`)}
-  ${step(4, 'Užbaikite', 7, exit ? `<p>Išėjimo bilietas – vienas klausimas visai klasei:</p><ul class="nobul">${qa(exit)}</ul>` : `<p>Paprašykite mokinių vienu sakiniu pasakyti, ką išmoko.</p>`)}`}
+  ${step(4, 'Užbaikite ir reflektuokite', 7, `${exit ? `<p>Išėjimo bilietas – vienas klausimas visai klasei:</p><ul class="nobul">${qa(exit)}</ul>` : ''}${(t => `<div class="rftech"><p><b>🪞 Refleksija: ${t.t}.</b> ${t.d} <i>${t.n}</i></p><p class="muted small">Mokiniai refleksiją gali užpildyti ir svetainėje – temos teorijos pabaigoje arba po klausimyno. Atsakymus matysite mokinių sąraše („Detaliau“) ir klasės žemėlapyje paspaudę temą.</p></div>`)(reflTech(i))}`)}`}
   ${meta.mistakes && !l.review ? `<details class="st"><summary><b>Dažnos mokinių klaidos</b></summary><ul>${meta.mistakes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
   ${typeof senLessonHTML === 'function' ? senLessonHTML() : ''}
   <p class="muted np">Oficialiam dokumentui: <a href="#planas-${id}">išsamus pamokos planas</a> (galima atsisiųsti Word).</p>`;
@@ -11126,6 +11203,7 @@ function presentPage(arg) {
   const slides = [`<div class="slide title"><p class="kicker">${esc(m.title)}</p><h1>${esc(lesTitle(x))}</h1>${l.review ? `<ul>${((PM[m.id] || {}).goals || m.sum).map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : `<ul>${m.sum.slice(0, 3).map(s => `<li>${esc(s)}</li>`).join('')}</ul>`}</div>`]
     .concat(secs.map(s => `<div class="slide prose">${s.h}</div>`))
     .concat(qs.map((q, k) => `<div class="slide"><p class="kicker">Klausimas ${k + 1}</p><h2>${esc(q.q)}</h2>${q.ctx ? `<div class="qctx">${q.ctx}</div>` : ''}${q.code ? C(q.code) : ''}${q.blocks ? blocksHTML(q.blocks) : ''}${q.t === 'mc' || q.t === 'multi' ? `<ol type="A">${q.a.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : ''}<details class="ans"><summary>Rodyti atsakymą</summary><p><b>${esc(planAns(q))}</b></p>${q.e ? `<p>${esc(q.e)}</p>` : ''}</details></div>`));
+  if (!l.review && typeof reflTech === 'function') { const t = reflTech(i); slides.push(`<div class="slide"><p class="kicker">Pamokos pabaiga</p><h2>🪞 Refleksija: ${esc(t.t)}</h2><p class="rfslide">${esc(t.d)}</p><div class="rfdist big">${REFL_S.map(([e, n]) => `<span>${e}<small>${esc(n)}</small></span>`).join('')}</div></div>`); }
   let k = 0;
   main.innerHTML = `<div class="pres"><div class="pbar"><button type="button" id="px">✕ Baigti</button><span id="pc"></span><button type="button" id="pp">←</button><button type="button" id="pn" class="pri">→</button><button type="button" id="pdl" title="Atsisiųsti kaip PowerPoint">⬇ .pptx</button></div><div id="ps"></div></div>`;
   const draw = () => { document.getElementById('ps').innerHTML = slides[k]; document.getElementById('pc').textContent = `${k + 1} / ${slides.length}`; scrollTo(0, 0); };
@@ -11636,7 +11714,14 @@ async function lessonPptx(x, btn) {
       if (q.e) a.addText(q.e, { x: PX.x, y: PX.y + 2.5, w: PX.w, h: 2.6, fontFace: PXF, fontSize: 18, color: PXINK, valign: 'top', margin: 0 });
     });
 
-    // 4. Apibendrinimas
+    // 4. Refleksija
+    if (!l.review && typeof reflTech === 'function') {
+      const t = reflTech(i), r = p.addSlide({ masterName: 'VBE' }); head(r, 'Refleksija: ' + t.t); r.addNotes('Mokytojui: ' + t.n);
+      r.addText(t.d, { x: PX.x, y: PX.y, w: PX.w, h: 1.2, fontFace: PXF, fontSize: 22, color: PXINK, valign: 'top', margin: 0 });
+      REFL_S.forEach(([e, n], j) => { const cx = PX.x + j * (PX.w / 4); r.addShape('roundRect', { x: cx + 0.1, y: 3.1, w: PX.w / 4 - 0.2, h: 2.4, rectRadius: 0.15, fill: { color: pxMix(ac, 0.9 - j * 0.05) }, line: { type: 'none' } }); r.addText(e, { x: cx + 0.1, y: 3.25, w: PX.w / 4 - 0.2, h: 1.1, fontSize: 54, align: 'center', margin: 0 }); r.addText(`${j + 1}. ${n}`, { x: cx + 0.2, y: 4.4, w: PX.w / 4 - 0.4, h: 0.9, fontFace: PXF, fontSize: 16, color: PXINK, align: 'center', valign: 'top', margin: 0 }); });
+      r.addText([{ text: 'Šiandien išmokau… ', options: { bold: true } }, { text: '     Man dar neaišku…', options: { bold: true } }], { x: PX.x, y: 5.8, w: PX.w, h: 0.6, fontFace: PXF, fontSize: 20, color: ac, margin: 0 });
+    }
+    // 5. Apibendrinimas
     const e = p.addSlide({ masterName: 'VBE' }); head(e, 'Ką šiandien išmokome?');
     const pts = l.review ? ((PM[m.id] || {}).goals || m.sum) : l.secs.map(s => s.t).concat(m.sum.slice(0, 2));
     e.addText(pts.slice(0, 6).map((g, k, A) => ({ text: g, options: { bullet: { code: '2713' }, breakLine: k < A.length - 1 } })), { x: PX.x, y: PX.y, w: PX.w, h: 3.6, fontFace: PXF, fontSize: 22, color: PXINK, valign: 'top', margin: 0, paraSpaceAfter: 8 });
@@ -11746,6 +11831,7 @@ function wkStudentHTML(r, m) {
   ${R.groups.map(g => `<tr class="wkr-${g.lvl}"><td>${esc(g.t)}</td><td class="num">${g.an} / ${g.n}</td><td class="num">${g.an ? `${g.ok1} (${wkPct(g.ok1, g.an)} %)` : '–'}</td><td class="num">${g.okNow} / ${g.n}</td><td>${badge(g.lvl)}</td></tr>`).join('')}</tbody></table></div>
   ${R.code.n + R.th.n ? `<p class="muted">Kodo skaitymo klausimai: ${R.code.n ? `${R.code.ok} iš ${R.code.n} (${wkPct(R.code.ok, R.code.n)} %)` : 'neatsakyta'} · teorijos ir sąvokų: ${R.th.n ? `${R.th.ok} iš ${R.th.n} (${wkPct(R.th.ok, R.th.n)} %)` : 'neatsakyta'}.</p>` : ''}
   ${wrong.length ? `<details class="wkd" open><summary><b>Klaidos (${wrong.length})</b></summary><ol class="wkw">${wrong.map(s => `<li><p>${esc(s.q.q)}${s.w >= 2 ? ` <span class="wkb wk-weak">klydo ${s.w} k.</span>` : ''}${s.ok ? ' <span class="wkb wk-good">vėliau ištaisė</span>' : ''}</p>${s.q.code ? `<pre>${esc(s.q.code)}</pre>` : ''}<p class="wka">${s.v !== undefined && !s.ok ? `Mokinio atsakymas: <b>${esc(wkAns(s.q, s.v))}</b> · ` : ''}Teisingas: <b>${esc(correctText(s.q) || '–')}</b></p></li>`).join('')}</ol></details>` : ''}
+  ${(L => L.length ? `<h3>Mokinio refleksijos</h3>${reflRowsHTML(L.slice(0, 4))}` : '')(reflList(r.X, m.id))}
   <p class="muted small">Ataskaita sudaroma iš mokinio atsakymų svetainėje: „iš pirmo karto“ – kiek klausimų atsakyta teisingai pirmuoju bandymu. Silpnai – mažiau nei 60 %, vidutiniškai – 60–79 %.</p>`;
 }
 // Klasės ataskaita temai
@@ -11760,6 +11846,7 @@ function wkClassHTML(rows, m) {
   <h3>Pagal potemes</h3><div class="scroll"><table class="wkt"><thead><tr><th>Potemė</th><th>Klasė iš pirmo karto</th><th>Silpnai sekasi</th><th>Nepradėjo</th><th></th></tr></thead><tbody>
   ${gs.map((g, k) => `<tr class="wkr-${g.lvl}"><td>${esc(g.t)}</td><td class="num">${g.an ? `${wkPct(g.ok, g.an)} %` : '–'}</td><td>${g.weak.length ? g.weak.map(r => esc(r.display_name)).join(', ') : '–'}</td><td>${g.none.length ? `${g.none.length}` : '–'}</td><td>${g.weak.length ? `<button type="button" class="sm" data-wkg="${k}">Skirti kartojimą (${g.weak.length})</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
   ${qst.length ? `<h3>Dažniausiai klystama</h3><ol class="wkw">${qst.map(x => `<li><p>${esc(x.q.q)} <span class="wkb wk-weak">suklydo ${x.bad} iš ${x.n}</span></p>${x.q.code ? `<pre>${esc(x.q.code)}</pre>` : ''}<p class="wka">Teisingas: <b>${esc(correctText(x.q) || '–')}</b></p></li>`).join('')}</ol>` : ''}
+  ${reflClassHTML(rows, m)}
   <h3>Mokiniai</h3><div class="scroll"><table class="wkt"><thead><tr><th>Mokinys</th><th>Iš pirmo karto</th><th>Silpniausia potemė</th><th></th></tr></thead><tbody>
   ${RS.slice().sort((a, b) => (a.R.an ? a.R.ok1 / a.R.an : 2) - (b.R.an ? b.R.ok1 / b.R.an : 2)).map(x => { const w = x.R.groups.filter(g => g.an).sort((a, b) => a.ok1 / a.an - b.ok1 / b.an)[0]; return `<tr><td>${esc(x.r.display_name)}</td><td class="num">${x.R.an ? `${wkPct(x.R.ok1, x.R.an)} % (${x.R.ok1}/${x.R.an})` : 'nepradėjo'}</td><td>${w && w.lvl !== 'good' ? esc(w.t) : '–'}</td><td><button type="button" class="sm" data-wks="${x.r.id}">Ataskaita</button></td></tr>`; }).join('')}</tbody></table></div>`;
 }
@@ -11898,15 +11985,43 @@ function axParts(root) {
   });
   walk(root); return out;
 }
+// Debesų įgarsinimas (Azure balsai per Supabase funkciją „tts“). Jei funkcija neįdiegta – naudojamas naršyklės balsas.
+const AXC = { ok: null, cache: new Map(), au: null, player: null };
+const AXSIL = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+const axCloudOn = () => AXC.ok !== false && typeof SB !== 'undefined' && SB && typeof ME !== 'undefined' && ME && CFG && CFG.supabaseUrl;
+function axCloudAudio(t) {
+  const k = AXT.rate + '|' + (P.ttsVoice || 'ona') + '|' + t; if (AXC.cache.has(k)) return AXC.cache.get(k);
+  const pr = (async () => {
+    const { data } = await SB.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) throw new Error('auth');
+    const r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/tts', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, apikey: CFG.supabaseAnonKey }, body: JSON.stringify({ text: t, rate: AXT.rate, voice: P.ttsVoice || 'ona' }) });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const bl = await r.blob(); if (!bl.size) throw new Error('empty');
+    return await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(bl); });
+  })();
+  AXC.cache.set(k, pr); pr.catch(() => AXC.cache.delete(k)); return pr;
+}
 function axStop() {
+  if (AXC.au) { try { AXC.au.onended = AXC.au.onerror = null; AXC.au.pause(); } catch (e) { } AXC.au = null; }
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   AXT.q = []; if (AXT.el) AXT.el.classList.remove('axread'); AXT.el = null;
   document.querySelectorAll('.axtts[data-on]').forEach(b => { delete b.dataset.on; b.textContent = '🔊 Skaityti'; });
   AXT.btn = null;
 }
-function axNext() {
+async function axNext() {
   if (AXT.el) AXT.el.classList.remove('axread'); AXT.el = null;
-  const it = AXT.q.shift(); if (!it) { const b = AXT.btn; axStop(); return; }
+  const it = AXT.q.shift(); if (!it) { axStop(); return; }
+  if (axCloudOn()) {
+    const btn = AXT.btn;
+    try {
+      const url = await axCloudAudio(it.t); if (AXT.btn !== btn || !btn) return;
+      AXC.ok = true;
+      if (it.el && it.el.isConnected) { AXT.el = it.el; it.el.classList.add('axread'); const r = it.el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      const au = AXC.player || new Audio(); au.src = url; AXC.au = au; au.onended = () => { if (AXT.btn === btn) axNext(); }; au.onerror = () => { if (AXT.btn === btn) axNext(); };
+      if (AXT.q[0]) axCloudAudio(AXT.q[0].t).catch(() => { });
+      await au.play(); return;
+    } catch (e) { console.warn('Įgarsinimas per debesį nepavyko:', e && e.message || e); if (AXC.ok !== true) AXC.ok = false; if (AXT.btn !== btn) return; if (!axVoice()) { axStop(); axNoVoice(btn); return; } }
+  }
+  if (!('speechSynthesis' in window)) { axStop(); return; }
   const u = new SpeechSynthesisUtterance(it.t); u.lang = 'lt-LT'; u.rate = AXT.rate; const v = axVoice(); if (v) try { u.voice = v; } catch (e) { }
   if (it.el && it.el.isConnected) { AXT.el = it.el; it.el.classList.add('axread'); const r = it.el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   u.onend = () => { if (AXT.btn) axNext(); }; u.onerror = () => { if (AXT.btn) axNext(); };
@@ -11914,14 +12029,16 @@ function axNext() {
 }
 // Balsai įkeliami ne iš karto – palaukiame iki 2 s
 const axVoicesReady = () => new Promise(res => { if (!('speechSynthesis' in window)) return res(); if (speechSynthesis.getVoices().length) return res(); const t = setTimeout(res, 2000); speechSynthesis.addEventListener('voiceschanged', () => { clearTimeout(t); res(); }, { once: true }); });
+function axNoVoice(btn) { if (btn && btn.parentNode && !btn.parentNode.querySelector('.axnote')) { const n = document.createElement('span'); n.className = 'axnote'; n.innerHTML = 'Šiame įrenginyje nėra lietuviško balso. Atidarykite svetainę naršyklėje <b>Microsoft Edge</b> – joje yra aiškūs lietuviški balsai (Ona ir Leonas).'; btn.parentNode.appendChild(n); } }
 async function axRead(parts, btn) {
   if (!('speechSynthesis' in window)) { if (btn) { btn.textContent = '🔇 Naršyklė neskaito balsu'; btn.disabled = true; } return; }
   const was = btn && btn.dataset.on; axStop(); if (was) return;
+  // garso grotuvas „atrakinamas“ dar paspaudimo metu (reikia Safari ir telefonams)
+  if (axCloudOn()) { try { AXC.player = AXC.player || new Audio(); AXC.player.src = AXSIL; AXC.player.play().catch(() => { }); } catch (e) { } }
   await axVoicesReady();
-  if (!axVoice()) {
+  if (!axCloudOn() && !axVoice()) {
     // be lietuviško balso tekstas būtų skaitomas su angliška tarimo taisykle – geriau neskaityti
-    if (btn && !btn.parentNode.querySelector('.axnote')) { const n = document.createElement('span'); n.className = 'axnote'; n.innerHTML = 'Šiame įrenginyje nėra lietuviško balso. Atidarykite svetainę naršyklėje <b>Microsoft Edge</b> – joje yra aiškūs lietuviški balsai (Ona ir Leonas).'; btn.parentNode.appendChild(n); }
-    return;
+    axNoVoice(btn); return;
   }
   AXT.q = parts.slice(); AXT.btn = btn; if (btn) { btn.dataset.on = 1; btn.textContent = '⏹ Sustabdyti'; }
   axNext();
