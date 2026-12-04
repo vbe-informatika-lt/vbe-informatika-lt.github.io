@@ -1329,7 +1329,7 @@ while (getline(fin, eil)) {
 <tr><td><code>s.length()</code></td><td>7</td></tr>
 <tr><td><code>s[0]</code></td><td>'V'</td></tr>
 <tr><td><code>s.substr(1, 3)</code></td><td>"iln"</td></tr>
-<tr><td><code>s.find("ni")</code></td><td>4 (jei nerasta – <code>string::npos</code>)</td></tr>
+<tr><td><code>s.find("ni")</code></td><td>3 (jei nerasta – <code>string::npos</code>)</td></tr>
 <tr><td><code>s + "!"</code></td><td>"Vilnius!"</td></tr>
 <tr><td><code>toupper(s[1])</code></td><td>'I'</td></tr>
 <tr><td><code>s == "Vilnius"</code>, <code>s &lt; "Kaunas"</code></td><td>lyginimas abėcėlės (ASCII) tvarka</td></tr>
@@ -6638,6 +6638,959 @@ MODS.push({
 // svoriai: kiekvienoje klasėje temos lygiavertės
 ['g5', 'g6', 'g7', 'g8', 'g9', 'g10'].forEach(p => { const ms = MODS.filter(m => m.part === p); ms.forEach(m => m.w = Math.round(100 / ms.length)); });
 
+// ===== 11 klasė (VBE I dalis): teorija, suderinta su klausimais =====
+
+// ---------- i0: egzamino sandara ----------
+thAdd('i0', `
+<h3>Greiti skaičiavimai ir atsakymų įrašymas</h3>
+<p><b>Kiek laiko tenka vienam taškui?</b> 90 min. : 40 tšk. = <b>2,25 min.</b> vienam taškui. Klausimas už 1 tašką neturėtų užimti daugiau nei 2–3 minučių – jei užtrunki, pasižymėk ir grįžk vėliau.</p>
+<p><b>Kuri sritis svarbiausia?</b> Daugiausia taškų (apie ketvirtadalį) skiriama <b>algoritmams ir programavimui</b>, todėl kodo sekimą verta treniruoti labiausiai.</p>
+<p><b>Kai nežinai atsakymo.</b> Už neteisingą atsakymą taškai neatimami. Atmesk aiškiai klaidingus variantus ir <b>pasirink labiausiai tikėtiną</b> – neatsakytas klausimas visada duoda 0.</p>
+<table><thead><tr><th>Ko prašoma</th><th>Teisingai</th><th>Neteisingai</th></tr></thead><tbody>
+<tr><td>Skaičiai atskirti kabliataškiu, be tarpų</td><td><code>6;12;18</code></td><td><code>6; 12; 18</code>, <code>6,12,18</code></td></tr>
+<tr><td>Skaičiai atskirti tarpais</td><td><code>3 7 4 9</code></td><td><code>3,7,4,9</code></td></tr>
+<tr><td>Tik skaičius</td><td><code>882000</code></td><td><code>882000 B</code> (vienetų nerašyk, jei neprašoma)</td></tr>
+<tr><td>Du skaitmenys po kablelio</td><td><code>3.50</code></td><td><code>3.5</code></td></tr></tbody></table>
+<p>Automatinis vertinimas tikrina <b>tikslų užrašą</b>, todėl tarpai ir skyrikliai svarbūs.</p>
+`);
+
+// ---------- i1: skaitmeninis turinys ----------
+thAdd('i1', `
+<h3>Skaičiavimo uždaviniai žingsnis po žingsnio</h3>
+<p><b>1. Kiek spalvų ↔ kiek bitų.</b> Su <i>n</i> bitų galima užkoduoti <b>2ⁿ</b> spalvų. Atvirkščiai – ieškome mažiausio <i>n</i>, kad 2ⁿ ≥ spalvų skaičius.</p>
+<table><thead><tr><th>Bitų taškui</th><th>1</th><th>2</th><th>4</th><th>8</th><th>16</th><th>24</th></tr></thead><tbody><tr><th>Spalvų</th><td>2</td><td>4</td><td>16</td><td>256</td><td>65 536</td><td>16 777 216</td></tr></tbody></table>
+<p>Pvz.: 16 spalvų → 2⁴ = 16 → reikia <b>4 bitų</b>. 100 spalvų → 2⁶ = 64 per mažai, 2⁷ = 128 pakanka → <b>7 bitai</b>.</p>
+<p><b>2. Paveikslo dydis.</b> Pirmiausia skaičiuojame <b>bitus</b>, tada dalijame iš 8 – gauname <b>baitus</b>.</p>
+<p class="formula">baitai = plotis × aukštis × spalvos gylis (bitais) : 8</p>
+<p>Pvz.: 100 × 50 taškų, 8 bitai: 100 · 50 · 8 = 40 000 bitų; 40 000 : 8 = <b>5000 baitų</b>. Patogu prisiminti: kai gylis 8 bitai, vienas taškas = 1 baitas, todėl baitų tiek, kiek taškų.</p>
+<p><b>3. Garso įrašo dydis.</b></p>
+<p class="formula">baitai = dažnis (Hz) × bitų gylis × kanalų skaičius × trukmė (s) : 8</p>
+<p>Pvz.: 44 100 Hz, 16 bitų, mono, 10 s: 44 100 · 16 · 1 · 10 = 7 056 000 bitų; : 8 = <b>882 000 baitų</b>. Stereo įrašas būtų 2 kartus didesnis.</p>
+<p><b>4. Nesuspausto vaizdo įrašo dydis.</b> Vaizdo įrašas – daug kadrų, todėl kadro dydį dauginame iš kadrų skaičiaus.</p>
+<p class="formula">baitai per sekundę = plotis × aukštis × bitai taškui × kadrai per sekundę : 8</p>
+<p>Pvz.: 1280 × 720, 24 bitai, 25 kadrai/s: 1280 · 720 · 24 · 25 = 552 960 000 bitų; : 8 = 69 120 000 B ≈ <b>69 MB</b> (kai 1 MB = 1 000 000 B). Animacijos kadrų skaičius: 24 kadrai/s · 5 s = <b>120 kadrų</b>.</p>
+<p><b>5. Vienetai.</b> 1 baitas = 8 bitai. 1 KB = 1000 B, 1 MB = 1000 KB (dvejetainiai: 1 KiB = 1024 B, 1 MiB = 1024 KiB). Užduotyje visada nurodoma, kurį vienetą naudoti – <b>perskaityk skliaustus</b>.</p>
+<p><b>6. Raiška spaudai.</b> <b>dpi</b> (angl. <i>dots per inch</i>) – taškų skaičius viename <b>colyje</b> (2,54 cm). 300 dpi – 300 taškų colyje. 10 × 15 cm nuotraukai 300 dpi raiška reikia apie 1181 × 1772 taškų.</p>
+
+<h3>RGB spalvų maišymas</h3>
+<p>RGB modelyje sumaišius šviesas gaunamos ryškesnės spalvos. Kiekviena dedamoji – nuo 0 (nėra) iki 255 (pilnas ryškumas). HEX kode kiekviena dedamoji užrašoma dviem šešioliktainiais skaitmenimis: <code>FF</code> = 255, <code>00</code> = 0.</p>
+<table><thead><tr><th>RGB</th><th>HEX</th><th>Spalva</th><th>Kodėl</th></tr></thead><tbody>
+<tr><td>(255, 0, 0)</td><td>#FF0000</td><td>raudona</td><td>tik raudona šviesa</td></tr>
+<tr><td>(0, 255, 0)</td><td>#00FF00</td><td>žalia</td><td>tik žalia</td></tr>
+<tr><td>(0, 0, 255)</td><td>#0000FF</td><td>mėlyna</td><td>tik mėlyna</td></tr>
+<tr><td>(255, 255, 0)</td><td>#FFFF00</td><td><b>geltona</b></td><td>raudona + žalia</td></tr>
+<tr><td>(0, 255, 255)</td><td>#00FFFF</td><td>žydra (cyan)</td><td>žalia + mėlyna</td></tr>
+<tr><td>(255, 0, 255)</td><td>#FF00FF</td><td>purpurinė (magenta)</td><td>raudona + mėlyna</td></tr>
+<tr><td>(255, 255, 255)</td><td>#FFFFFF</td><td>balta</td><td>visos šviesos</td></tr>
+<tr><td>(0, 0, 0)</td><td>#000000</td><td><b>juoda</b></td><td>jokios šviesos</td></tr>
+<tr><td>(128, 128, 128)</td><td>#808080</td><td>pilka</td><td>visos dedamosios lygios</td></tr></tbody></table>
+<p><b>RGB ir CMYK.</b> Ekranas spalvas sudaro <b>šviesa</b> (sudedamasis modelis RGB). Spausdintuvas – <b>dažais</b>, kurie sugeria dalį šviesos (atimamasis modelis CMYK). CMYK neturi žalios dedamosios ir atkuria mažiau spalvų, todėl ryškiai žalia ar mėlyna po spausdinimo būna blankesnė. Spaudai skirtas darbas iš karto ruošiamas CMYK.</p>
+
+<h3>Suspaudimas ir formatų parinkimas</h3>
+<table><thead><tr><th></th><th>Be nuostolių</th><th>Su nuostoliais</th></tr></thead><tbody>
+<tr><th>Kas vyksta</th><td>atkuriamas <b>lygiai toks pat</b> failas</td><td>dalis informacijos išmetama negrįžtamai</td></tr>
+<tr><th>Failo dydis</th><td>didesnis</td><td>daug mažesnis</td></tr>
+<tr><th>Paveikslai</th><td>PNG, GIF</td><td>JPG (JPEG)</td></tr>
+<tr><th>Garsas</th><td>FLAC (WAV – dažniausiai nesuspaustas)</td><td>MP3, AAC</td></tr>
+<tr><th>Vaizdas</th><td>retai naudojama</td><td>MP4 (H.264), WEBM</td></tr></tbody></table>
+<table><thead><tr><th>Užduotis</th><th>Geriausias formatas</th><th>Kodėl</th></tr></thead><tbody>
+<tr><td>Kelionės nuotrauka</td><td>JPG</td><td>daug spalvų, mažas failas</td></tr>
+<tr><td>Ekrano kopija su smulkiu tekstu</td><td>PNG</td><td>be nuostolių – raidės lieka ryškios</td></tr>
+<tr><td>Logotipas su permatomu fonu (be vektoriaus)</td><td>PNG</td><td>palaiko permatomumą</td></tr>
+<tr><td>Logotipas, kurį reikės didinti (ant rašiklio ir plakato)</td><td>SVG</td><td>vektorinis – didinant kokybė nesikeičia, failas mažas</td></tr>
+<tr><td>Trumpa paprasta animacija</td><td>GIF</td><td>palaiko kelis kadrus</td></tr></tbody></table>
+<p>Labai padidinus <b>rastrinį</b> vaizdą matyti atskiri pikseliai, o kraštai tampa „laiptuoti“. Vektorinis vaizdas perskaičiuojamas iš figūrų aprašų, todėl lieka ryškus.</p>
+
+<h3>Diagramos parinkimas: histograma ir kitos</h3>
+<table><thead><tr><th>Ką nori parodyti</th><th>Diagrama</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td>Kaip dydis kito laike</td><td><b>Linijinė</b></td><td>temperatūra per metus</td></tr>
+<tr><td>Palyginti kategorijas</td><td><b>Stulpelinė</b></td><td>mokinių skaičius klasėse</td></tr>
+<tr><td>Dalis nuo visumos (iš viso 100 %)</td><td><b>Skritulinė</b></td><td>kaip paskirstytas laikas</td></tr>
+<tr><td>Kaip reikšmės pasiskirsčiusios intervaluose</td><td><b>Histograma</b></td><td>ūgiai 150–159, 160–169, …</td></tr>
+<tr><td>Ryšys tarp dviejų skaitinių dydžių</td><td><b>Taškinė</b></td><td>mokymosi laikas ir pažymys</td></tr></tbody></table>
+<p><b>Histograma</b> panaši į stulpelinę, bet stulpeliai liečiasi, nes ašyje – ne atskiros kategorijos, o iš eilės einantys skaičių <b>intervalai</b>.</p>
+<p><b>Diagramos dalys:</b> <b>pavadinimas</b> – apie ką diagrama; <b>ašies pavadinimas</b> – koks dydis ir matavimo vienetai; <b>legenda</b> – ką reiškia spalvos ar žymėjimai; <b>duomenų žymės</b> – tikslios reikšmės prie stulpelių ar sektorių.</p>
+
+<h3>Turinio kūrimo etapai (kaip formuluojama egzamine)</h3>
+<ol><li><b>Tikslo ir auditorijos nustatymas</b> – kam ir kodėl kuriama.</li><li><b>Informacijos rinkimas ir atranka</b> – šaltiniai, faktai, vaizdai.</li><li><b>Maketavimas ir kūrimas</b> – išdėstymas, spalvos, šriftai.</li><li><b>Peržiūra ir taisymas</b> – klaidos, įskaitomumas, grįžtamasis ryšys.</li><li><b>Publikavimas ir įsivertinimas</b> – paskelbimas ir kas pavyko.</li></ol>
+<p><b>Dažniausi maketavimo pažeidimai:</b> šviesiai pilkas tekstas ant balto fono (pažeistas <b>kontrastas ir įskaitomumas</b>); kiekviena antraštė vis kitu šriftu (<b>pasikartojimas</b>); elementai išmėtyti be tvarkos (<b>lygiuotė</b>); paveikslo aprašas toli nuo paveikslo (<b>artumas</b>).</p>
+`);
+
+// ---------- i2: algoritmai ir programavimas ----------
+thAdd('i2', `
+<h3>Kodo šablonai, kuriuos reikia atpažinti</h3>
+<p>Dauguma „Ką išves programa?“ klausimų sudaryti iš kelių pasikartojančių šablonų. Atpažinus šabloną, atsakymą gauti daug lengviau.</p>
+<p><b>1. Skaitmenų suma ir skaičius.</b> <code>n % 10</code> – paskutinis skaitmuo, <code>n /= 10</code> – nubraukia paskutinį skaitmenį.</p>
+${C(String.raw`int n = 1234, s = 0, k = 0;
+while (n > 0) {
+    s += n % 10; // 4, 3, 2, 1
+    k++;
+    n /= 10;     // 123, 12, 1, 0
+}
+cout << s << " " << k; // 10 4`)}
+<p><b>2. Ciklo kartojimų skaičius.</b> Užrašyk, kokias reikšmes įgyja <code>i</code>, ir suskaičiuok.</p>
+${C(String.raw`for (int i = 10; i > 0; i -= 3)  // i = 10, 7, 4, 1  -> 4 kartai
+for (int i = 0; i < 10; i += 3)  // i = 0, 3, 6, 9   -> 4 kartai
+for (int i = 2; i <= 10; i += 4) // i = 2, 6, 10     -> suma 18`)}
+<p><b>3. Įdėti ciklai.</b> Jei vidinis ciklas prasideda nuo <code>j = i</code>, kartojimų kiekis kas kartą mažėja: kai i = 1 → 3 kartai, i = 2 → 2, i = 3 → 1, iš viso 3 + 2 + 1 = <b>6</b>.</p>
+${C(String.raw`int k = 0;
+for (int i = 1; i <= 3; i++) {
+    for (int j = i; j <= 3; j++) {
+        k++;
+    }
+}
+cout << k; // 6`)}
+<p><b>4. Sveikoji dalyba ir liekana.</b> <code>17 / 5 = 3</code>, <code>17 % 5 = 2</code>. Visada galioja <code>a / b * b + a % b == a</code>, pvz., 7 / 2 * 2 + 7 % 2 = 6 + 1 = 7. Ciklas <code>while (x &gt; 1) { x /= 3; }</code>, kai x = 10: 10 → 3 → 1, išvedama <b>1</b>.</p>
+<p><b>5. x++ ir ++x.</b> <code>x++</code> pirmiausia <b>panaudoja</b> seną reikšmę, tik tada padidina; <code>++x</code> – atvirkščiai.</p>
+${C(String.raw`int x = 3;
+int y = x++ + 2; // y = 3 + 2 = 5, po to x = 4
+cout << x << y;  // 45
+int z = ++x + 2; // x = 5, z = 7`)}
+<p><b>6. Sukeitimas be trečio kintamojo.</b> a = 5, b = 3: a = a + b = 8; b = a − b = 5; a = a − b = 3. Išvedama <b>3 5</b> – reikšmės sukeistos.</p>
+<p><b>7. do … while visada įvykdomas bent kartą.</b> <code>int k = 5; do { k--; } while (k &gt; 5);</code> – k sumažėja iki 4, tada sąlyga netenkinama. Išvedama <b>4</b>. Su <code>while</code> ciklas nebūtų įvykęs nė karto.</p>
+<p><b>8. Didžiausio elemento indeksas.</b> Atidžiai žiūrėk, kas išvedama – <b>reikšmė</b> <code>a[m]</code> ar <b>vieta</b> <code>m</code>. Indeksai prasideda nuo 0.</p>
+${C(String.raw`int a[] = {4, 8, 1, 9, 3};
+int m = 0;
+for (int i = 1; i < 5; i++) {
+    if (a[i] > a[m]) {
+        m = i;
+    }
+}
+cout << m;    // 3 (vieta)
+cout << a[m]; // 9 (reikšmė)`)}
+<p><b>9. Vienas burbulo perėjimas.</b> Klausiama, kaip atrodys masyvas po <b>vieno</b> perėjimo (vienas išorinio ciklo žingsnis): lyginame poras iš kairės ir sukeičiame netvarkingas.</p>
+<table><thead><tr><th>Pora</th><th>Ar a[j] &gt; a[j+1]?</th><th>Masyvas po žingsnio</th></tr></thead><tbody>
+<tr><td>7, 3</td><td>taip – keičiame</td><td>3 7 9 4</td></tr><tr><td>7, 9</td><td>ne</td><td>3 7 9 4</td></tr><tr><td>9, 4</td><td>taip – keičiame</td><td>3 7 4 9</td></tr></tbody></table>
+<p>Po vieno perėjimo didžiausias elementas (9) atsiduria gale: <b>3 7 4 9</b>.</p>
+<p><b>10. Skaičiavimas su sąlyga.</b> Kartu su ciklu dažnai būna <code>if</code>: sumuojami lyginiai (<code>a[i] % 2 == 0</code>), dalūs iš 3 (<code>i % 3 == 0</code>) ar didesni už pirmą elementą. Rašyk tik tas reikšmes, kurios tenkina sąlygą: 3, 8, 1, 6 → lyginiai 8 + 6 = <b>14</b>.</p>
+<p><b>11. Simbolių skaičiavimas eilutėje.</b> <code>"programa"</code>: raidė <code>a</code> pasitaiko 2 kartus, <code>o</code> – 1 kartą, todėl sąlyga <code>s[i] == 'a' || s[i] == 'o'</code> suskaičiuoja <b>3</b>.</p>
+
+<h3>Kodo papildymo užduotys</h3>
+<p>Kartais reikia įrašyti trūkstamą kodo dalį. Patikrink savo atsakymą mintyse su mažu pavyzdžiu (2–3 elementai).</p>
+${C(String.raw`for (int i = 0; i < n - 1; i++) {
+    for (int j = 0; j < [A]; j++) {
+        if (a[j] [B] a[j + 1]) {
+            swap(a[j], a[j + 1]);
+        }
+    }
+}`)}
+<p>Didėjimo tvarka: <b>A = n - 1 - i</b> (po kiekvieno perėjimo paskutiniai i elementai jau vietoje), <b>B = &gt;</b> (keičiame, kai kairysis didesnis). Jei reikėtų mažėjimo tvarkos – <b>B = &lt;</b>.</p>
+<p><b>Intervalo sąlygos:</b> priklauso [10; 20] – <code>x &gt;= 10 &amp;&amp; x &lt;= 20</code>; nepriklauso – <code>x &lt; 10 || x &gt; 20</code>. Patikrink krašto reikšmes 10 ir 20.</p>
+<p><b>Blokinė schema</b> didžiausiam iš dviejų skaičių: Pradžia → Įvesti a ir b → Sąlyga „a &gt; b?“ → Išvesti didesnį → Pabaiga.</p>
+`);
+
+// ---------- i3: duomenų tyryba ----------
+thAdd('i3', `
+<h3>Nuorodų kopijavimas: išspręsti pavyzdžiai</h3>
+<p>Kopijuojant formulę, santykinė nuorodos dalis pasislenka tiek, kiek pasislinko formulė. Dalis su <code>$</code> nesikeičia.</p>
+<p><b>1 pavyzdys.</b> D2: <code>=B2*$F$1</code> kopijuojama į D5 (3 eilutės žemyn, stulpelis tas pats). B2 → B5, <code>$F$1</code> lieka. Rezultatas: <code>=B5*$F$1</code>.</p>
+<p><b>2 pavyzdys.</b> E2: <code>=C2+$D$1+D$2</code> kopijuojama į F3 (1 stulpelis dešinėn, 1 eilutė žemyn).</p>
+<table><thead><tr><th>Nuoroda</th><th>Kas užfiksuota</th><th>Tampa</th></tr></thead><tbody>
+<tr><td>C2</td><td>niekas</td><td>D3</td></tr><tr><td>$D$1</td><td>ir stulpelis, ir eilutė</td><td>$D$1</td></tr><tr><td>D$2</td><td>tik eilutė</td><td>E$2</td></tr></tbody></table>
+<p>Rezultatas: <code>=D3+$D$1+E$2</code>.</p>
+<p><b>Sąlygos funkcijose</b> rašomos kabutėse: <code>=COUNTIF(C2:C30;"&gt;=5")</code> – kiek ne mažesnių už 5. „Ne mažiau“ = <code>&gt;=</code>, „daugiau“ = <code>&gt;</code>, „ne daugiau“ = <code>&lt;=</code>, „nelygu“ = <code>&lt;&gt;</code>.</p>
+
+<h3>Statistika: kaip apskaičiuoti</h3>
+<p>Duomenys: 3, 9, 4, 10, 4.</p>
+<ul><li><b>Vidurkis:</b> (3 + 9 + 4 + 10 + 4) : 5 = 30 : 5 = <b>6</b>.</li>
+<li><b>Mediana:</b> pirmiausia <b>surikiuojame</b>: 3, 4, <b>4</b>, 9, 10 – vidurinė reikšmė <b>4</b>. Jei reikšmių skaičius lyginis, imame dviejų vidurinių vidurkį: 2, 4, 6, 8 → (4 + 6) : 2 = 5.</li>
+<li><b>Moda:</b> dažniausia reikšmė – <b>4</b>. Pažymiai 6, 8, 8, 9, 10, 7, 8 → moda <b>8</b>.</li>
+<li><b>Plotis:</b> didžiausia − mažiausia: 2, 4, 4, 4, 5, 5, 7, 9 → 9 − 2 = <b>7</b>.</li></ul>
+<p>Kai yra viena labai didelė ar maža reikšmė (išskirtis), <b>mediana</b> geriau parodo „tipinę“ reikšmę nei vidurkis.</p>
+<p><b>Duomenų rūšys:</b> gimimo miestas – <b>kategoriniai nominalieji</b>; marškinėlių dydis S, M, L – <b>kategoriniai ranginiai</b> (yra tvarka); bėgimo laikas sekundėmis – <b>tolydieji kiekybiniai</b> (matuojami, gali būti trupmeniniai); mokinių skaičius – <b>diskretieji kiekybiniai</b>.</p>
+
+<h3>Koreliacija ir R²</h3>
+<p><b>Koreliacijos koeficientas r</b> (nuo −1 iki 1) rodo tiesinio ryšio stiprumą ir kryptį:</p>
+<table><thead><tr><th>r</th><th>Reikšmė</th></tr></thead><tbody>
+<tr><td>arti 1 (pvz., 0,9)</td><td>stiprus teigiamas: vienam didėjant, didėja ir kitas</td></tr>
+<tr><td>arti −1 (pvz., −0,9)</td><td>stiprus neigiamas: vienam didėjant, kitas <b>mažėja</b></td></tr>
+<tr><td>arti 0</td><td>tiesinio ryšio beveik nėra</td></tr></tbody></table>
+<p><b>R²</b> (nuo 0 iki 1) – kiek tendencijos linija paaiškina duomenis. R² = 0,95 – linija labai gerai atitinka duomenis, prognozėmis galima pasitikėti. R² = 0,02 – linija beveik nieko nepaaiškina, <b>patikimos prognozės nėra</b>.</p>
+<p>Svarbu: net stipri koreliacija <b>neįrodo priežasties</b>.</p>
+
+<h3>Normalizavimas ir asociacijos taisyklės</h3>
+<p><b>Min–max normalizavimas</b> perskaičiuoja reikšmes į intervalą [0; 1], kad skirtingo dydžio požymius būtų galima lyginti:</p>
+<p class="formula">x′ = (x − min) / (max − min)</p>
+<p>Pvz.: duomenys 10, 40, 50. Reikšmei 40: (40 − 10) / (50 − 10) = 30 / 40 = <b>0,75</b>. Mažiausia reikšmė visada tampa 0, didžiausia – 1.</p>
+<p><b>Asociacijos taisyklė</b> „A → B“ (pvz., „duona → pienas“) rodo, kad perkant A dažnai perkama ir B.</p>
+<ul><li><b>Palaikymas</b> – kokia dalis <b>visų</b> krepšelių turi ir A, ir B.</li>
+<li><b>Pasikliautinumas</b> (pasitikėjimas) – kokia dalis krepšelių <b>su A</b> turi ir B: krepšeliai su A ir B / krepšeliai su A.</li></ul>
+<p>Pvz.: iš 50 krepšelių 20 turi sūrio, 8 – sūrio ir vyno. „Sūris → vynas“: palaikymas 8 / 50 = 0,16; pasikliautinumas 8 / 20 = <b>0,4</b> (40 %). Pasikliautinumas 60 % reiškia: iš krepšelių su duona 60 % turi ir pieno.</p>
+
+<h3>Mašininio mokymosi uždavinių rūšys</h3>
+<table><thead><tr><th>Uždavinys</th><th>Ką daro</th><th>Pavyzdys</th><th>Mokymasis</th></tr></thead><tbody>
+<tr><td><b>Klasifikavimas</b></td><td>priskiria vienai iš žinomų klasių</td><td>šlamštas / ne šlamštas; gyvūno rūšis nuotraukoje</td><td>prižiūrimasis</td></tr>
+<tr><td><b>Regresija</b></td><td>prognozuoja skaičių</td><td>buto kaina, rytojaus temperatūra</td><td>prižiūrimasis</td></tr>
+<tr><td><b>Klasterizavimas</b></td><td>suskirsto į grupes, kurios iš anksto nežinomos</td><td>pirkėjų grupės pagal įpročius</td><td>neprižiūrimasis</td></tr></tbody></table>
+<p><b>Etapai:</b> duomenų rinkimas → duomenų paruošimas ir valymas (žymėjimas) → modelio mokymas → modelio vertinimas su testavimo (naujais) duomenimis → modelio naudojimas.</p>
+<p><b>Kodėl tikrinama kitais duomenimis?</b> Modelis gali tiesiog „įsiminti“ mokymo pavyzdžius. Tik su duomenimis, kurių jis nematė, sužinome, ar jis tikrai išmoko dėsningumų ir veiks su naujais atvejais.</p>
+<p><b>Duomenų valymas</b> – klaidų, dublikatų ir trūkstamų reikšmių taisymas prieš analizę.</p>
+<p><b>Perceptrono pavyzdys:</b> x = (1, 1), w = (0,4; −0,7), b = 0,2. S = 1 · 0,4 + 1 · (−0,7) + 0,2 = <b>−0,1</b> &lt; 0, todėl išėjimas <b>0</b>. Kitas: x = (2, 1, 0), w = (0,5; 0,5; 3), b = −1: S = 1 + 0,5 + 0 − 1 = <b>0,5</b>.</p>
+`);
+
+// ---------- i4: technologijos ir tinklai ----------
+thAdd('i4', `
+<h3>Duomenų perdavimo sparta: bitai ir baitai</h3>
+<p>Interneto sparta matuojama <b>megabitais</b> per sekundę (<b>Mb/s</b>, mažoji b), o failų dydis – <b>megabaitais</b> (<b>MB</b>, didžioji B). 1 baitas = 8 bitai.</p>
+<p class="formula">MB/s = Mb/s : 8</p>
+<p>Pvz.: 80 Mb/s : 8 = <b>10 MB/s</b> – tiek idealiu atveju galima atsisiųsti per sekundę.</p>
+<p class="formula">laikas (s) = failo dydis / sparta (tais pačiais vienetais!)</p>
+<p>Pvz.: 12 MB failas, 4 MB/s → 12 : 4 = <b>3 s</b>. Jei sparta duota Mb/s, pirmiausia ją paversk MB/s (arba failo dydį – megabitais).</p>
+<p><b>Kiek reikšmių ar adresų telpa į n bitų?</b> 2ⁿ: 8 bitais – 2⁸ = <b>256</b> skirtingų adresų (0–255).</p>
+
+<h3>Tinklų rūšys</h3>
+<table><thead><tr><th>Tinklas</th><th>Kas tai</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td><b>LAN</b> (vietinis)</td><td>tinklas vienoje vietoje</td><td>mokyklos kompiuterių klasė</td></tr>
+<tr><td><b>WAN</b> (platusis)</td><td>jungia tolimus tinklus</td><td>internetas</td></tr>
+<tr><td><b>Intranetas</b></td><td>vidinis organizacijos tinklas, prieinamas tik darbuotojams</td><td>įmonės vidinė sistema</td></tr>
+<tr><td><b>Ekstranetas</b></td><td>intraneto dalis, atverta <b>išorės partneriams</b></td><td>tiekėjai mato įmonės užsakymus</td></tr></tbody></table>
+
+<h3>URL ir IP adresai: išspręsti pavyzdžiai</h3>
+<p>Adresas <code>https://e.mokykla.lt/kursai/vbe.html</code>:</p>
+<table><thead><tr><th>Dalis</th><th>Pavadinimas</th><th>Ką reiškia</th></tr></thead><tbody>
+<tr><td><code>https</code></td><td>protokolas</td><td>kaip perduodami duomenys (s – šifruotai)</td></tr>
+<tr><td><code>e</code></td><td>subdomenas</td><td>svetainės dalis (dažnai <code>www</code>)</td></tr>
+<tr><td><code>mokykla.lt</code></td><td>domenas (domeno vardas)</td><td>svetainės pavadinimas</td></tr>
+<tr><td><code>lt</code></td><td>aukščiausio lygio domenas</td><td>šalis ar rūšis (.lt, .com, .org)</td></tr>
+<tr><td><code>/kursai/vbe.html</code></td><td>kelias</td><td>konkretus puslapis ar failas serveryje</td></tr></tbody></table>
+<p>Adrese <code>https://www.vu.lt/studijos</code> aukščiausio lygio domenas – <b>lt</b>, domeno vardas – <b>www.vu.lt</b>, kelias – <b>/studijos</b>.</p>
+<p><b>DNS</b> paverčia domeno vardą (pvz., <code>nsa.smm.lt</code>) į IP adresą, kurį supranta kompiuteriai – kaip telefono knyga.</p>
+<p><b>IPv4 adresas</b> – 4 skaičiai, atskirti taškais, kiekvienas nuo <b>0 iki 255</b> (nes kiekvienam skiriamas 1 baitas = 8 bitai). <code>192.168.1.10</code> – teisingas; <code>172.16.300.4</code> – <b>neteisingas</b>, nes 300 &gt; 255; <code>10.0.5</code> – neteisingas, nes tik 3 dalys.</p>
+<p><b>HTTPS</b> reiškia, kad ryšys tarp naršyklės ir serverio <b>šifruojamas</b>: tarpininkas negali perskaityti ar pakeisti duomenų. Bet tai nereiškia, kad pati svetainė patikima – sukčių svetainės irgi gali turėti HTTPS.</p>
+
+<h3>Loginių elementų uždaviniai</h3>
+<p>Kaip prisiminti: <b>AND</b> (IR) duoda 1 tik tada, kai <b>abu</b> įėjimai 1. <b>OR</b> (ARBA) – kai <b>bent vienas</b> 1. <b>XOR</b> – kai įėjimai <b>skirtingi</b>. <b>NOT</b> – apverčia (0 ↔ 1).</p>
+<p>Kai elementai sujungti grandine, skaičiuok <b>nuo įėjimų link išėjimo</b>, kiekvieno elemento rezultatą užsirašydamas ant laido. Pvz.: A = 1, B = 0, išėjimas = NOT(A AND B): A AND B = 0, NOT 0 = <b>1</b>.</p>
+<p>Dešimtainį 26 paverčiame dvejetainiu: 26 = 16 + 8 + 2 → <b>11010</b>.</p>
+`);
+
+// ---------- i5: komunikacija ir bendradarbiavimas ----------
+thAdd('i5', `
+<h3>Dalijimosi teisės bendrame dokumente</h3>
+<table><thead><tr><th>Teisė</th><th>Ką gali daryti</th><th>Kada suteikti</th></tr></thead><tbody>
+<tr><td><b>Peržiūra</b></td><td>tik skaityti</td><td>kai reikia tik susipažinti</td></tr>
+<tr><td><b>Komentavimas</b></td><td>skaityti ir palikti pastabas, bet <b>ne keisti teksto</b></td><td>draugas ar mokytojas turi tik parašyti pastabas</td></tr>
+<tr><td><b>Redagavimas</b></td><td>keisti, trinti, pridėti</td><td>bendraautoriams</td></tr></tbody></table>
+<p><b>Nuoroda „Bet kas su nuoroda gali redaguoti“ rizikinga:</b> nuoroda gali patekti pašaliniam (persiųsta, paskelbta), ir jis galės keisti ar ištrinti turinį. Geriau bendrinti konkretiems žmonėms.</p>
+<p><b>Versijų istorija</b> saugo ankstesnes dokumento būsenas: matyti, <b>kas ir kada</b> ką pakeitė, ir galima atkurti versiją, jei kas nors netyčia ištrynė tekstą. <b>Bendradarbiavimas</b> – kai keli žmonės kartu, tuo pačiu metu dirba prie vieno dokumento.</p>
+
+<h3>El. laiško ir vaizdo pamokos etiketas</h3>
+<table><thead><tr><th>Laukas</th><th>Paskirtis</th></tr></thead><tbody>
+<tr><td><b>Kam (To)</b></td><td>pagrindinis gavėjas</td></tr>
+<tr><td><b>Kopija (CC)</b></td><td>kiti, kurie turi žinoti; visi mato vieni kitų adresus</td></tr>
+<tr><td><b>Nematoma kopija (BCC)</b></td><td>gavėjai <b>nemato vieni kitų adresų</b> – siunčiant daugeliui žmonių</td></tr>
+<tr><td><b>Tema</b></td><td>trumpai, apie ką laiškas – gavėjas iš karto supranta ir vėliau lengvai randa</td></tr></tbody></table>
+<p><b>Geras laiškas:</b> pasisveikinimas („Laba diena“), aiški esmė („siunčiu projekto aprašą“), prašymas ar paaiškinimas, atsisveikinimas ir vardas („Pagarbiai, Ona“). Be didžiųjų raidžių visame tekste (tai suprantama kaip šaukimas) ir be jaustukų oficialiame laiške.</p>
+<p><b>Vaizdo pamokoje:</b> išjunk mikrofoną, kai nekalbi (sumažėja triukšmas); norėdamas kalbėti – pakelk ranką ar parašyk pokalbyje; kamerą įjunk, jei prašoma; pasirūpink ramia aplinka.</p>
+
+<h3>Patyčios internete ir licencijos</h3>
+<p><b>Jei grupėje kažkas tyčiojasi:</b> neatsakyk tuo pačiu, <b>išsaugok įrodymus</b> (ekrano nuotraukas) ir <b>pranešk</b> mokytojui ar kitam suaugusiajam; užblokuok ir pranešk platformai. Tylėjimas leidžia patyčioms tęstis.</p>
+<p><b>Creative Commons</b> licencijos leidžia naudoti kūrinį be atskiro leidimo, laikantis sąlygų:</p>
+<table><thead><tr><th>Ženklas</th><th>Reikalavimas</th></tr></thead><tbody>
+<tr><td><b>BY</b></td><td>būtina <b>nurodyti autorių</b> (visose CC licencijose)</td></tr>
+<tr><td><b>SA</b></td><td>savo kūrinį platink su ta pačia licencija</td></tr>
+<tr><td><b>NC</b></td><td>tik nekomerciniam naudojimui</td></tr>
+<tr><td><b>ND</b></td><td>negalima keisti kūrinio</td></tr></tbody></table>
+
+<h3>Grupinis projektas ir skaitmeninė tapatybė</h3>
+<p><b>Grupinio projekto etapai:</b> 1) susitarti dėl tikslo ir vaidmenų; 2) pasiskirstyti užduotis su terminais; 3) dirbti bendrame dokumente ir aptarti eigą; 4) peržiūrėti, sujungti ir pristatyti; 5) įsivertinti.</p>
+<p><b>Skaitmeninis pėdsakas</b> – informacija apie žmogų, likusi internete po jo veiklos: įrašai, komentarai, nuotraukos, paieškos, „patiktukai“. Ją sunku visiškai ištrinti, todėl prieš skelbiant verta pagalvoti.</p>
+<p><b>Skaitmeninė tapatybė</b> – informacija, pagal kurią žmogus atpažįstamas skaitmeninėje erdvėje: paskyros, vardai, nuotraukos, veikla.</p>
+`);
+
+// ---------- i6: saugus elgesys ----------
+thAdd('i6', `
+<h3>Sukčiavimo laiškų požymiai</h3>
+<p><b>Sukčiavimas (phishing)</b> – bandymas apsimetus banku, mokykla ar paslauga išvilioti slaptažodį, kodą ar pinigus. Tai <b>socialinės inžinerijos</b> pavyzdys – žmonių apgaudinėjimas, išnaudojant pasitikėjimą, skubą ar baimę.</p>
+<ul><li>raginama <b>skubiai</b> spausti nuorodą („paskyra užblokuota“, „per 24 val.“);</li>
+<li>prašoma įvesti slaptažodį ar kodą;</li>
+<li>siuntėjo adresas tik <b>panašus</b> į tikrą (<code>swedbank-lt.com</code>);</li>
+<li>bendras kreipinys, klaidos, netikėtas priedas.</li></ul>
+<p>Ką daryti: nespausk nuorodos, prisijunk tik pačiam surinkus adresą, pranešk ir ištrink.</p>
+
+<h3>Slaptažodžiai, dviejų veiksnių prisijungimas, atnaujinimai</h3>
+<p><b>Stipriausias slaptažodis</b> – ilga frazė iš kelių atsitiktinių žodžių su skaičiumi ar simboliu, pvz., <code>Mėlyna-kava-ant-palangės-7</code>. Ilgis svarbiausias: ji sunkiai atspėjama, bet lengvai įsimenama.</p>
+<p><b>Kodėl ne tas pats slaptažodis visur?</b> Nutekėjus vienos svetainės slaptažodžiams, piktavaliai automatiškai išbando juos kitose svetainėse.</p>
+<p><b>Prisijungimas dviem veiksniais:</b> 1) įvesti naudotojo vardą; 2) įvesti slaptažodį (tai, ką žinai); 3) gauti kodą programėlėje ar SMS (tai, ką turi); 4) įvesti gautą kodą. Net sužinojęs slaptažodį, sukčius be telefono neprisijungs.</p>
+<p><b>Atnaujinimai</b> ištaiso žinomas <b>saugumo spragas</b>, kuriomis naudojasi įsilaužėliai, todėl OS ir programas reikia atnaujinti reguliariai.</p>
+
+<h3>Kai paskyra nulaužta</h3>
+<ol><li>Iš <b>saugaus įrenginio</b> pakeisk slaptažodį.</li><li>Įjunk dviejų veiksnių patvirtinimą.</li><li>Atsijunk visuose kituose įrenginiuose ir patikrink nustatymus (persiuntimo taisykles, atkūrimo el. paštą).</li><li>Pakeisk tą patį slaptažodį kitose paskyrose.</li><li>Įspėk draugus ir pranešk administratoriui.</li></ol>
+
+<h3>Asmens duomenys, el. parašas, viešas Wi-Fi</h3>
+<p><b>Tiesioginiai asmens duomenys</b> iš karto nurodo žmogų: vardas su pavarde, asmens kodas, veido nuotrauka. Asmens duomenys yra ir IP adresas. <b>Netiesioginiai</b> – atskirai žmogaus neįvardija, bet <b>sujungus</b> leidžia atpažinti: gimimo data + pašto kodas; mokykla + klasė + mėgstamas sportas.</p>
+<p><b>Elektroninis parašas</b> patvirtina, kas pasirašė, ir kad dokumentas nepakeistas. <b>Elektroninis laiko žymuo</b> įrodo, kad dokumentas egzistavo tam tikru metu ir po to nebuvo pakeistas.</p>
+<p><b>Viešas Wi-Fi</b> (kavinėje) gali būti stebimas: svarbiems veiksmams (bankas, prisijungimai) naudok <b>mobilųjį internetą arba VPN</b>, tikrink HTTPS.</p>
+<p><b>Atsarginės kopijos „3-2-1“:</b> 3 duomenų kopijos, 2 skirtingose laikmenose, 1 kitoje vietoje (pvz., debesyje) – išlieka sugedus diskui ar įvykus gaisrui.</p>
+<p><b>Taisyklinga laikysena:</b> ekrano viršus akių lygyje, nugara atremta, pėdos ant grindų, alkūnės maždaug stačiu kampu, ekranas per ištiestos rankos atstumą.</p>
+`);
+
+// ===== 12 klasė (VBE II dalis): teorija, suderinta su klausimais, ir kodo šablonai užduotims =====
+
+// ---------- ii1: testas, atviri klausimai ----------
+thAdd('ii1', `
+<h3>Dažni atviri klausimai: pavyzdiniai atsakymai</h3>
+<p>Atsakymą sudaro <b>apibrėžimas + paaiškinimas + pavyzdys</b>. Žemiau – trumpi pavyzdžiai, kuriuos galima pritaikyti.</p>
+<table><thead><tr><th>Klausimas</th><th>Esmė, kurią reikia paminėti</th></tr></thead><tbody>
+<tr><td>Kas yra hipertekstas?</td><td>Tekstas su <b>nuorodomis</b>, kuriomis pereinama į kitą vietą ar dokumentą. Pvz., Vikipedijos straipsnis su nuorodomis į kitus straipsnius.</td></tr>
+<tr><td>Kodėl spaudai CMYK, o ne RGB?</td><td>Spausdintuvas spalvas sudaro <b>dažais, kurie sugeria šviesą</b> (atimamasis modelis), o RGB – šviesos maišymas ekranuose. Ruošiant RGB spaudai, spalvos gali pasikeisti.</td></tr>
+<tr><td>Kompiliatorius ir interpretatorius</td><td>Kompiliatorius <b>visą programą iš anksto</b> išverčia į mašininį kodą (veikia greitai, klaidos randamos prieš paleidimą). Interpretatorius vykdo <b>eilutę po eilutės</b> (lėčiau, bet patogu bandyti). C++ – kompiliuojama, Python – interpretuojama.</td></tr>
+<tr><td>Dviejų veiksnių autentifikacija</td><td>Reikia <b>dviejų skirtingų tipų</b> įrodymų: ką žinai (slaptažodis) ir ką turi (telefonas, kodas). Pavogus slaptažodį, be antrojo veiksnio neprisijungsi.</td></tr>
+<tr><td>Debesų kompiuterija</td><td>Duomenys ir programos saugomi ir veikia <b>interneto serveriuose</b>. Privalumas – pasiekiama iš bet kur, bendras darbas. Rizika – priklausomybė nuo interneto, duomenų privatumas.</td></tr>
+<tr><td>Duomenys ir informacija</td><td><b>Duomenys</b> – neapdoroti faktai be konteksto (pvz., „38,5“). <b>Informacija</b> – apdoroti, prasmę turintys duomenys („mokinio temperatūra 38,5 °C – jis karščiuoja“).</td></tr>
+<tr><td>Asmens teisės pagal BDAR</td><td>Teisė <b>susipažinti</b> su savo duomenimis, teisė juos <b>ištaisyti</b>, teisė <b>būti pamirštam</b> (ištrinti), teisė nesutikti. Pvz., mokinys gali paprašyti mokyklos parodyti, kokius jo duomenis ji saugo.</td></tr>
+<tr><td>Netiesioginiai asmens duomenys</td><td>Atskirai neįvardija žmogaus, bet <b>sujungti</b> leidžia atpažinti: gimimo data + pašto kodas; mokykla + klasė + būrelis.</td></tr>
+<tr><td>DI privalumas ir trūkumas</td><td>Privalumas – greitai apdoroja daug duomenų, veikia visą parą (pvz., rentgeno nuotraukų peržiūra). Trūkumas – gali klysti ar būti šališkas, todėl sprendimą turi tikrinti žmogus.</td></tr></tbody></table>
+<p><b>Klausimai apie privalumą ir riziką</b> vertinami po tašką už kiekvieną pagrįstą mintį. Rašyk „<i>Privalumas: … nes …</i>“, „<i>Rizika: … nes …</i>“ – su paaiškinimu, o ne vienu žodžiu.</p>
+
+<h3>Skaičiavimo klausimai II dalies teste</h3>
+<ul>
+<li><b>Normalizavimas (min–max):</b> (x − min) / (max − min). Min 20, max 70, x = 45: (45 − 20) / 50 = <b>0,5</b>. Ūgiai 150–190, x = 166: 16 / 40 = <b>0,4</b>.</li>
+<li><b>Pasikliautinumas</b> „A → B“ = (krepšeliai su A ir B) / (krepšeliai su A). 8 iš 20 → <b>0,4</b>.</li>
+<li><b>Kadrų skaičius</b> = kadrų dažnis × trukmė: 24 · 5 = <b>120</b>.</li>
+<li><b>Bitų kiekis</b> N reikšmėms – mažiausias n, kad 2ⁿ ≥ N: 100 reikšmių → 2⁷ = 128 → <b>7 bitai</b>.</li>
+<li><b>Dvejetainis → dešimtainis:</b> 101101 = 32 + 8 + 4 + 1 = <b>45</b>.</li></ul>
+<p><b>Taisyklių taikymo užduotys</b> (šlamšto filtras, prisijungimo sąlygos): kiekvieną įrašą patikrink pagal <b>visas</b> sąlygas atskirai, pasižymėk ✓ / ✗ lentelėje ir tik tada suskaičiuok. Ypač atidžiai skaityk <b>„ir“</b> (reikia visų sąlygų) ir <b>„arba“</b> (užtenka vienos).</p>
+`);
+
+// ---------- ii2: skaičiuoklė ----------
+thAdd('ii2', `
+<h3>Teksto funkcijos</h3>
+<table><thead><tr><th>Funkcija</th><th>Ką daro</th><th>Pavyzdys (A2 = „Ona“, B2 = „3a“)</th></tr></thead><tbody>
+<tr><td><code>LEFT(tekstas; n)</code></td><td>n simbolių iš kairės</td><td><code>=LEFT("Iveta";2)</code> → Iv</td></tr>
+<tr><td><code>RIGHT(tekstas; n)</code></td><td>n simbolių iš dešinės</td><td><code>=RIGHT("2026-09";2)</code> → 09</td></tr>
+<tr><td><code>MID(tekstas; nuo; n)</code></td><td>n simbolių nuo nurodytos vietos (nuo 1)</td><td><code>=MID("2026-09-15";6;2)</code> → 09</td></tr>
+<tr><td><code>LEN(tekstas)</code></td><td>simbolių skaičius (įskaitant tarpus)</td><td><code>=LEN("Ona Ona")</code> → 7</td></tr>
+<tr><td><code>UPPER</code> / <code>LOWER</code></td><td>didžiosios / mažosios raidės</td><td><code>=UPPER(A2)</code> → ONA</td></tr>
+<tr><td><code>&amp;</code></td><td>sujungia tekstus</td><td><code>=UPPER(A2)&amp;" "&amp;B2</code> → ONA 3a</td></tr>
+<tr><td><code>TRIM</code></td><td>pašalina nereikalingus tarpus</td><td><code>=TRIM("  Ona ")</code> → Ona</td></tr></tbody></table>
+<p>Pvz.: jei A6 = „Iveta“, B6 = „3b“, tai <code>=LEFT(A6;2)&amp;B6</code> → <b>Iv3b</b>.</p>
+
+<h3>Kelių sąlygų funkcijos</h3>
+<table><thead><tr><th>Funkcija</th><th>Argumentų tvarka</th></tr></thead><tbody>
+<tr><td><code>SUMIF</code></td><td>(<b>sąlygos sritis</b>; sąlyga; <b>sumuojama sritis</b>)</td></tr>
+<tr><td><code>SUMIFS</code></td><td>(<b>sumuojama sritis</b>; sritis1; sąlyga1; sritis2; sąlyga2; …)</td></tr>
+<tr><td><code>COUNTIFS</code></td><td>(sritis1; sąlyga1; sritis2; sąlyga2; …)</td></tr>
+<tr><td><code>AVERAGEIFS</code></td><td>(<b>vidurkinama sritis</b>; sritis1; sąlyga1; …)</td></tr></tbody></table>
+<p>Atkreipk dėmesį: <code>SUMIF</code> sumuojamą sritį rašo <b>gale</b>, o <code>SUMIFS</code> – <b>pradžioje</b>. Visos sąlygos <code>…IFS</code> funkcijose turi būti tenkinamos <b>kartu</b> (tai „ir“).</p>
+<p><b>Kaip apskaičiuoti ranka:</b> pažymėk eilutes, kurios tenkina <b>visas</b> sąlygas, ir tik jas sumuok ar skaičiuok. Pvz., <code>=SUMIFS(C2:C9;B2:B9;"3b";D2:D9;"&gt;=7")</code> – sumuojamos C reikšmės tų eilučių, kur B = 3b <b>ir</b> D ≥ 7.</p>
+<p><b>Sąlygos užrašymas:</b> „100 ar daugiau“ → <code>"&gt;=100"</code>; „daugiau nei 7“ → <code>"&gt;7"</code>; sąlyga su langeliu → <code>"&gt;="&amp;F1</code>; su data → <code>"&gt;="&amp;DATE(2008;1;1)</code> (data sujungiama su ženklu <code>&amp;</code>).</p>
+<p><b>IF:</b> <code>=IF(C5&gt;=5;"išlaikė";"neišlaikė")</code> – jei C5 = 4, rezultatas <b>neišlaikė</b>.</p>
+
+<h3>Apvalinimas ir rikiavimas</h3>
+<table><thead><tr><th>Funkcija</th><th>Ką daro</th><th>117805,2</th><th>3,14159 (2 sk.)</th></tr></thead><tbody>
+<tr><td><code>ROUND(x; n)</code></td><td>pagal apvalinimo taisykles</td><td>117805</td><td>3,14</td></tr>
+<tr><td><code>ROUNDUP(x; n)</code></td><td>visada <b>aukštyn</b></td><td>117806</td><td>3,15</td></tr>
+<tr><td><code>ROUNDDOWN(x; n)</code></td><td>visada <b>žemyn</b></td><td>117805</td><td>3,14</td></tr></tbody></table>
+<p><b>Rikiuojama visa lentelė.</b> Pažymėjus ir surikiavus tik vieną stulpelį, jo reikšmės atsiskiria nuo kitų stulpelių (pvz., pažymiai – nuo vardų) ir duomenys sugadinami. Pažymėk visą lentelę arba tik vieną jos langelį.</p>
+<p><b>Suvestinės lentelės laukai:</b> <b>Rows</b> (eilutės) – pagal ką grupuojama; <b>Columns</b> (stulpeliai) – antras grupavimo požymis; <b>Values</b> (reikšmės) – ką skaičiuoti (suma, kiekis, vidurkis); <b>Filters</b> (filtrai) – kuriuos įrašus įtraukti. Pvz., tik vasaros mėnesių eksportas maisto kategorijoms: mėnesius dedame į <b>Values</b> arba filtruojame, o kategorijų lauką – į <b>Filters</b>, pasirinkdami reikiamas kategorijas.</p>
+`);
+
+// ---------- ii3: failai ir eilutės ----------
+thAdd('ii3', `
+<h3>Eilučių operacijos, kurių klausiama dažniausiai</h3>
+${C(String.raw`string s = "Vilnius";
+cout << s.substr(1, 3) << s.length(); // iln7
+cout << s.find("ni");   // 3 - vieta, kur prasideda "ni" (nuo 0)
+cout << s.find('s');    // 6
+// Jei nerasta, find grąžina string::npos (labai didelį skaičių)
+
+string d = "2026-09-15";
+cout << d.substr(0, 7);              // 2026-09
+cout << stoi(d.substr(8, 2)) + 1;    // 16  (tekstas "15" -> skaičius 15)
+
+char c = '7';
+cout << c - '0' + 1;    // 8  (skaitmens simbolis -> skaičius)
+
+string a = "abc", b = "abd";
+cout << (a < b);        // 1  (lyginama abėcėlės tvarka: c < d)
+cout << (a < b ? a : b);// abc  (?: - trumpas if: sąlyga ? jei_taip : jei_ne)`)}
+<p><b>Apversti eilutę</b> – eiti nuo paskutinio simbolio (<code>s.length() - 1</code>) iki pirmojo (0):</p>
+${C(String.raw`string s = "Labas", r = "";
+for (int i = s.length() - 1; i >= 0; i--) {
+    r += s[i];
+}
+cout << r; // sabaL`)}
+<p><b>Didžioji raidė:</b> <code>s[0] = toupper(s[0]);</code> – „labas“ tampa „Labas“. <b>Simbolių skaičiavimas:</b> <code>for (char c : s) { if (c == ',') { k++; } }</code> – „a,b,,c“ turi <b>3</b> kablelius.</p>
+<p><b>length() ir size()</b> eilutėms veikia vienodai; tarpai ir taškai irgi simboliai: „Kauno m. sav.“ ilgis 13, pirmo tarpo vieta – 5.</p>
+
+<h3>Kiek laukų perskaito getline su skyrikliu</h3>
+<p><code>getline(ss, laukas, ';')</code> skaito iki kito <code>;</code>. Tuščias laukas tarp <code>;;</code> grąžinamas kaip tuščia eilutė <code>""</code> (ilgis 0). Skyriklis <b>eilutės gale</b> naujo lauko nesukuria.</p>
+<table><thead><tr><th>Eilutė</th><th>Laukai</th><th>Kiek</th></tr></thead><tbody>
+<tr><td><code>Kaunas;;Futbolas;8</code></td><td>„Kaunas“, „“, „Futbolas“, „8“</td><td>4</td></tr>
+<tr><td><code>a;b;;d;</code></td><td>„a“, „b“, „“, „d“</td><td>4</td></tr></tbody></table>
+<p>Skaičių iš lauko gauname su <code>stoi</code> (sveikasis) arba <code>stod</code> (realusis): <code>stoi("8") * 2</code> = 16.</p>
+<p><b>Žodžių skaičiavimas</b> – <code>stringstream</code> su <code>&gt;&gt;</code> praleidžia visus tarpus:</p>
+${C(String.raw`stringstream ss("Saule   teka rytais");
+string z;
+int k = 0;
+while (ss >> z) {
+    k++;
+}
+cout << k; // 3 - keli tarpai iš eilės netrukdo`)}
+
+<h3>Failų atidarymo būdai</h3>
+<table><thead><tr><th>Kodas</th><th>Ką daro</th></tr></thead><tbody>
+<tr><td><code>ifstream fd("Duomenys.txt");</code></td><td>atidaro skaitymui</td></tr>
+<tr><td><code>ofstream fr("Rezultatai.txt");</code></td><td>atidaro rašymui – <b>seną turinį ištrina</b></td></tr>
+<tr><td><code>ofstream fr("Rezultatai.txt", ios::app);</code></td><td>rašo į <b>failo galą</b>, seno turinio netrina</td></tr>
+<tr><td><code>getline(fd, s);</code></td><td>perskaito visą eilutę su tarpais</td></tr></tbody></table>
+<p>Jei programa neranda failo, dažniausiai jis yra ne tame aplanke, kuriame paleidžiama programa, arba skiriasi vardas (<code>duomenys.txt</code> ≠ <code>Duomenys.txt</code>, paslėptas plėtinys <code>Duomenys.txt.txt</code>).</p>
+
+<h3>Užduoties šablonas: vardas, k ir k skaičių</h3>
+<p>Dažnas užduoties tipas (pvz., „Pažymių vidurkiai“): kiekvienoje eilutėje – vardas, kiekis <i>k</i> ir <i>k</i> skaičių. Kadangi skaičių kiekis kiekvienoje eilutėje skirtingas, juos skaitome <b>vidiniu ciklu</b>.</p>
+<p>Duomenys.txt:</p>
+<pre>3
+Ona 3 9 10 8
+Jonas 2 6 7
+Rūta 4 10 10 9 10</pre>
+${C(String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ifstream fd("Duomenys.txt");
+    ofstream fr("Rezultatai.txt");
+    int n;
+    fd >> n;
+    for (int i = 0; i < n; i++) {
+        string vardas;
+        int k, suma = 0;
+        fd >> vardas >> k;
+        for (int j = 0; j < k; j++) {  // vidinis ciklas: k skaičių
+            int p;
+            fd >> p;
+            suma += p;
+        }
+        double vid = (double)suma / k; // būtinai double!
+        fr << vardas << " " << fixed << setprecision(2) << vid << endl;
+    }
+    return 0;
+}
+// Rezultatai.txt:
+// Ona 9.00
+// Jonas 6.50
+// Rūta 9.75`)}
+
+<h3>Užduoties šablonas: teksto statistika</h3>
+<p>Eilučių skaičius nežinomas, žodžius skiria vienas ar keli tarpai, gali būti tuščių eilučių. Skaičiuojame eilutes, žodžius ir ilgiausią žodį.</p>
+${C(String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ifstream fd("Duomenys.txt");
+    ofstream fr("Rezultatai.txt");
+    string eil, ilgiausias = "";
+    int eiluciu = 0, zodziu = 0;
+    while (getline(fd, eil)) {            // skaitome, kol yra eilučių
+        eiluciu++;
+        stringstream ss(eil);
+        string z;
+        while (ss >> z) {                 // >> praleidžia visus tarpus
+            zodziu++;
+            if (z.length() > ilgiausias.length()) {
+                ilgiausias = z;           // > - lieka PIRMAS ilgiausias
+            }
+        }
+    }
+    fr << "Eiluciu: " << eiluciu << endl;
+    fr << "Zodziu: " << zodziu << endl;
+    fr << "Ilgiausias: " << ilgiausias << endl;
+    return 0;
+}`)}
+<p>Jei reikia <b>paskutinio</b> iš vienodo ilgio žodžių, sąlygą keisk į <code>&gt;=</code>. Jei tuščių eilučių skaičiuoti nereikia – <code>if (eil.empty()) { continue; }</code> prieš <code>eiluciu++</code>.</p>
+
+<h3>Užduoties šablonas: CSV su tarpais laukuose</h3>
+<p>Eilutė <code>Ona Petraitė;Matematika;9</code> – vardas su tarpu, todėl <code>&gt;&gt;</code> netinka: skaitome visą eilutę ir skaidome pagal <code>;</code>. Uždavinys: kiekvieno dalyko pažymių vidurkis.</p>
+${C(String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+struct Dalykas {
+    string pav;
+    int suma = 0, kiek = 0;
+};
+
+// grąžina dalyko vietą vektoriuje; jei nėra - prideda naują
+int Rasti(vector<Dalykas> &d, const string &pav) {
+    for (int i = 0; i < (int)d.size(); i++) {
+        if (d[i].pav == pav) {
+            return i;
+        }
+    }
+    d.push_back({pav});
+    return d.size() - 1;
+}
+
+int main() {
+    ifstream fd("Duomenys.csv");
+    ofstream fr("Rezultatai.txt");
+    vector<Dalykas> d;
+    string eil;
+    while (getline(fd, eil)) {
+        if (!eil.empty() && eil.back() == '\r') {
+            eil.pop_back();                    // Windows eilučių pabaiga
+        }
+        if (eil.empty()) {
+            continue;
+        }
+        stringstream ss(eil);
+        string vardas, dalykas, paz;
+        getline(ss, vardas, ';');
+        getline(ss, dalykas, ';');
+        getline(ss, paz, ';');
+        int k = Rasti(d, dalykas);
+        d[k].suma += stoi(paz);
+        d[k].kiek++;
+    }
+    for (const Dalykas &x : d) {
+        fr << x.pav << " " << fixed << setprecision(2)
+           << (double)x.suma / x.kiek << endl;
+    }
+    return 0;
+}`)}
+<p>Toks <b>„rask arba pridėk“</b> šablonas (funkcija <code>Rasti</code>) tinka visoms grupavimo užduotims: pagal miestą, mokyklą, komandą, prekę.</p>
+`);
+
+// ---------- ii4: struktūros ir funkcijos ----------
+thAdd('ii4', `
+<h3>Ką išves: parametrai reikšme ir nuoroda</h3>
+<p>Parametras <b>be &amp;</b> – funkcija gauna <b>kopiją</b>; jos pakeitimai originalo nekeičia. Parametras <b>su &amp;</b> – funkcija dirba su <b>tuo pačiu kintamuoju</b>.</p>
+${C(String.raw`void A(int x)  { x = x * 2; }   // keičia kopiją
+void B(int &x) { x = x + 3; }   // keičia originalą
+
+int main() {
+    int a = 5;
+    A(a);        // a lieka 5
+    B(a);        // a = 8
+    cout << a;   // 8
+}`)}
+${C(String.raw`int F(int a) {
+    a = a * 2;      // keičiama kopija: a = 10
+    return a + 1;   // grąžinama 11
+}
+int main() {
+    int x = 5;
+    int y = F(x);
+    cout << x << " " << y; // 5 11 - x nepasikeitė
+}`)}
+<p><b>Masyvas</b> (<code>int a[]</code>) perduodamas ne kopija – funkcija keičia patį masyvą: <code>Keisti(x, 3)</code>, kuri padaugina elementus iš 2, iš {1, 2, 3} padaro {2, 4, 6}, suma <b>12</b>. <b>vector</b> be <code>&amp;</code> perduodamas kopija – todėl funkcija <code>void Skaityti(vector&lt;Mokinys&gt; m)</code> užpildo kopiją, o <code>main</code> vektorius lieka tuščias.</p>
+<table><thead><tr><th>Kai funkcija…</th><th>Antraštė</th></tr></thead><tbody>
+<tr><td>tik skaito vektorių</td><td><code>double Vid(const vector&lt;Mokinys&gt; &amp;m)</code> – nekopijuoja (greita), <code>const</code> saugo nuo netyčinio keitimo</td></tr>
+<tr><td>pildo ar keičia vektorių</td><td><code>void Skaityti(vector&lt;Mokinys&gt; &amp;m)</code></td></tr>
+<tr><td>grąžina kelis rezultatus</td><td><code>void F(const vector&lt;int&gt; &amp;v, int &amp;suma, double &amp;vid)</code> – rezultatai per <code>&amp;</code> parametrus</td></tr></tbody></table>
+
+<h3>Struktūros: kopijavimas ir masyvai viduje</h3>
+${C(String.raw`struct Taskas { int x, y; };
+Taskas a = {1, 2};
+Taskas b = a;   // b - atskira kopija
+b.x = 5;
+cout << a.x << " " << b.x; // 1 5
+
+struct Sav { string pav; int n; int k[5]; };
+Sav s = {"Kaunas", 3, {2, 7, 4}};
+int suma = 0;
+for (int i = 0; i < s.n; i++) {
+    suma += s.k[i];          // 2 + 7 + 4
+}
+cout << suma;                // 13
+
+struct Knyga { string pav; int ivert[10]; };
+Knyga kn[100];
+// trečios knygos (indeksas 2) pirmasis (indeksas 0) įvertinimas:
+// kn[2].ivert[0]`)}
+
+<h3>Matomumo sritis ir rekursija</h3>
+<p><b>Lokalusis kintamasis</b> galioja tik savo funkcijoje. Jei jis pavadintas taip pat kaip globalusis, funkcija keičia <b>savo</b> kintamąjį, o globalusis lieka nepakitęs:</p>
+${C(String.raw`int k = 1;              // globalusis
+void P() {
+    int k = 5;          // lokalusis - kitas kintamasis
+    k++;
+}
+int main() {
+    P();
+    cout << k;          // 1
+}`)}
+<p>Egzamine <b>globalieji kintamieji draudžiami</b>: duomenys turi būti perduodami parametrais, kad funkcijos būtų nepriklausomos ir aiškios.</p>
+<p><b>Rekursija</b> – funkcija kviečia pati save, kol pasiekia <b>bazinį atvejį</b>:</p>
+${C(String.raw`int S(int n) {
+    if (n == 0) {
+        return 0;            // bazinis atvejis
+    }
+    return n + S(n - 1);     // 4 + 3 + 2 + 1 + 0
+}
+// S(4) = 10`)}
+<p><b>Funkcija cikle:</b> <code>while (x != 1) { x = F(x); k++; }</code> – sek kiekvieną reikšmę lentelėje. Su F(n) = n / 2 (lyginiam) arba 3n + 1: 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1 – <b>8</b> žingsniai.</p>
+
+<h3>Rikiavimas pagal kelis kriterijus</h3>
+<p>Rikiuojama <b>vieną kartą</b> su lyginimo funkcija, kuri tikrina abu kriterijus: pirmiausia pagrindinį, o jei jie lygūs – antrąjį.</p>
+${C(String.raw`struct Mok { string v; int t; };
+
+bool Pries(const Mok &a, const Mok &b) {
+    if (a.t != b.t) {
+        return a.t > b.t;   // taškai mažėjančiai
+    }
+    return a.v < b.v;       // lygių - vardai abėcėlės tvarka
+}
+
+vector<Mok> m = {{"Suo", 5}, {"Iguana", 27}, {"Katinas", 5}};
+sort(m.begin(), m.end(), Pries);
+// Iguana 27, Katinas 5, Suo 5
+
+// Tas pats su lambda (funkcija aprašoma vietoje):
+sort(m.begin(), m.end(), [](const Mok &a, const Mok &b) {
+    if (a.t != b.t) { return a.t > b.t; }
+    return a.v < b.v;
+});`)}
+<p><code>for (auto &amp;r : v)</code> – su <code>&amp;</code> keičiami tikri vektoriaus elementai; be <code>&amp;</code> – kopijos.</p>
+
+<h3>Užduoties šablonas: struktūros ir funkcijos</h3>
+<p>Egzamino programą skaidome į funkcijas: <b>skaityti → skaičiuoti → rikiuoti → spausdinti</b>. Uždavinys: sportininkai (vardas, komanda, 3 rungčių taškai) – išvesti komandų taškų sumas mažėjančiai.</p>
+<p>Duomenys.txt:</p>
+<pre>4
+Ona Ereliai 10 8 9
+Tomas Vilkai 7 9 6
+Ieva Ereliai 9 9 10
+Rokas Vilkai 10 10 10</pre>
+${C(String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+struct Sportininkas {
+    string vardas, komanda;
+    int taskai[3];
+};
+struct Komanda {
+    string pav;
+    int suma = 0;
+};
+
+void Skaityti(vector<Sportininkas> &s) {
+    ifstream fd("Duomenys.txt");
+    int n;
+    fd >> n;
+    s.resize(n);
+    for (Sportininkas &x : s) {
+        fd >> x.vardas >> x.komanda;
+        for (int j = 0; j < 3; j++) {
+            fd >> x.taskai[j];
+        }
+    }
+}
+
+int Suma(const Sportininkas &x) {
+    return x.taskai[0] + x.taskai[1] + x.taskai[2];
+}
+
+// "rask arba pridėk": grupavimas pagal komandą
+void Grupuoti(const vector<Sportininkas> &s, vector<Komanda> &k) {
+    for (const Sportininkas &x : s) {
+        bool rasta = false;
+        for (Komanda &kom : k) {
+            if (kom.pav == x.komanda) {
+                kom.suma += Suma(x);
+                rasta = true;
+                break;
+            }
+        }
+        if (!rasta) {
+            k.push_back({x.komanda, Suma(x)});
+        }
+    }
+}
+
+bool Pries(const Komanda &a, const Komanda &b) {
+    if (a.suma != b.suma) {
+        return a.suma > b.suma;
+    }
+    return a.pav < b.pav;
+}
+
+void Spausdinti(const vector<Komanda> &k) {
+    ofstream fr("Rezultatai.txt");
+    for (const Komanda &x : k) {
+        fr << x.pav << " " << x.suma << endl;
+    }
+}
+
+int main() {
+    vector<Sportininkas> s;
+    vector<Komanda> k;
+    Skaityti(s);
+    Grupuoti(s, k);
+    sort(k.begin(), k.end(), Pries);
+    Spausdinti(k);
+    return 0;
+}
+// Rezultatai.txt:
+// Ereliai 55
+// Vilkai 52`)}
+
+<h3>Užduoties šablonas: paieška pagal kodą</h3>
+<p>Kai antroje failo dalyje nurodomi užsakymai ar įvykiai, kurie remiasi pirmoje dalyje aprašytais objektais (pvz., prekės kodu), kiekvienam įvykiui <b>surandame objektą</b> paieškos funkcija.</p>
+${C(String.raw`struct Preke { string kodas; int kiekis; double kaina; };
+
+// grąžina prekės vietą arba -1, jei tokios nėra
+int Rasti(const vector<Preke> &p, const string &kodas) {
+    for (int i = 0; i < (int)p.size(); i++) {
+        if (p[i].kodas == kodas) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// užsakymų apdorojimas:
+// int m; fd >> m;
+// for (int i = 0; i < m; i++) {
+//     string kodas; int kiek;
+//     fd >> kodas >> kiek;
+//     int k = Rasti(p, kodas);
+//     if (k == -1)                { fr << kodas << " nera" << endl; }
+//     else if (p[k].kiekis < kiek) { fr << kodas << " truksta" << endl; }
+//     else { p[k].kiekis -= kiek; fr << kodas << " " << kiek * p[k].kaina << endl; }
+// }`)}
+`);
+
+// ---------- ii5: skaičiavimai, paieška, rikiavimas ----------
+thAdd('ii5', `
+<h3>Dažni skaičiavimo šablonai</h3>
+${C(String.raw`cout << 17 % 5 << " " << 17 / 5;     // 2 3
+
+int a = 3, b = 8;
+cout << a * 100 / b;                  // 37    (sveikoji dalyba!)
+cout << fixed << setprecision(2)
+     << a * 100.0 / b;                // 37.50 (100.0 - realusis)
+cout << 2.0 / 3;                      // 0.67  (su fixed, setprecision(2))
+
+int n = 40521, k = 0, s = 0;
+while (n > 0) {
+    k++;             // skaitmenų skaičius: 5
+    s += n % 10;     // skaitmenų suma: 1+2+5+0+4 = 12
+    n /= 10;
+}
+
+long long p = 1;                      // sandauga greitai išauga -
+for (int x : {3, 4, 2, 5}) {          // long long saugiau
+    p *= x;
+}
+cout << p;                            // 120`)}
+<p><b>Didžiausias bendras daliklis (Euklido algoritmas):</b> kol b ≠ 0, a ← b, b ← a % b.</p>
+${C(String.raw`int a = 48, b = 18;
+while (b != 0) {
+    int t = a % b;   // 48 % 18 = 12, 18 % 12 = 6, 12 % 6 = 0
+    a = b;
+    b = t;
+}
+cout << a;           // 6`)}
+
+<h3>Pirmas ar paskutinis rastas</h3>
+<table><thead><tr><th>Ko reikia</th><th>Kaip rašyti</th></tr></thead><tbody>
+<tr><td>Pirma vieta, kur a[i] == 7</td><td>rastą įsimename ir <code>break</code></td></tr>
+<tr><td>Paskutinė vieta, kur a[i] == 7</td><td>įsimename be <code>break</code> – vėlesnė reikšmė perrašo ankstesnę</td></tr>
+<tr><td>Pirmas iš vienodų didžiausių</td><td><code>if (a[i] &gt; a[mx])</code></td></tr>
+<tr><td>Paskutinis iš vienodų didžiausių</td><td><code>if (a[i] &gt;= a[mx])</code></td></tr></tbody></table>
+<p>Masyvui {4, 7, 2, 7, 9}: pirmas 7 – vieta <b>1</b>, paskutinis – <b>3</b>. Masyvui {5, 9, 9, 2} su <code>&gt;=</code> randama vieta <b>2</b>.</p>
+<p><b>Tiesinė paieška</b> blogiausiu atveju tikrina visus elementus: 1000 elementų → 1000 palyginimų. <b>Dvejetainė</b> – tik surikiuotame masyve, kas žingsnį atmeta pusę:</p>
+<table><thead><tr><th>Žingsnis</th><th>l</th><th>r</th><th>m</th><th>a[m]</th><th>Veiksmas (ieškome 23)</th></tr></thead><tbody>
+<tr><td>1</td><td>0</td><td>6</td><td>3</td><td>12</td><td>12 &lt; 23 → l = 4</td></tr>
+<tr><td>2</td><td>4</td><td>6</td><td>5</td><td>23</td><td>rasta</td></tr></tbody></table>
+<p>Masyvas {2, 5, 8, 12, 16, 23, 38} – užtenka <b>2</b> žingsnių.</p>
+
+<h3>vector, map ir sort</h3>
+${C(String.raw`vector<int> v = {1, 2, 3, 4};
+v.erase(v.begin() + 1);       // pašalina v[1]:  1 3 4
+v.insert(v.begin(), 9);       // įterpia priekyje: 9 1 3 4
+v.push_back(5);               // prideda gale:    9 1 3 4 5
+
+sort(v.begin(), v.end());                   // didėjančiai: 1 3 4 5 9
+sort(v.begin(), v.end(), greater<int>());   // mažėjančiai: 9 5 4 3 1
+
+map<string, int> m;           // raktas -> reikšmė, raktai surikiuoti
+m["sp"] += 4;                 // naujas raktas pradžioje 0
+m["ku"] += 2;
+m["sp"] += 1;
+for (auto x : m) {
+    cout << x.first << x.second << " "; // ku2 sp5 (abėcėlės tvarka)
+}`)}
+<p><b>Šalinant cikle einame nuo galo:</b> pašalinus elementą, tolesni pasislenka į kairę. Einant nuo galo dar netikrinti elementai nepasislenka, todėl nė vienas nepraleidžiamas.</p>
+${C(String.raw`vector<int> v = {3, 0, 5, 0, 7};
+for (int i = v.size() - 1; i >= 0; i--) {
+    if (v[i] == 0) {
+        v.erase(v.begin() + i);
+    }
+}
+// 3 5 7`)}
+<p><b>Įterpimas į surikiuotą vektorių:</b> randame pirmą vietą, kur elementas ne mažesnis už x, ir ten įterpiame.</p>
+${C(String.raw`vector<int> v = {1, 3, 7, 9};
+int x = 5, i = 0;
+while (i < (int)v.size() && v[i] < x) {
+    i++;
+}
+v.insert(v.begin() + i, x);  // 1 3 5 7 9`)}
+<p><b>Burbulo sukeitimų skaičius:</b> {3, 1, 2}: (3, 1) sukeičiame → 1 3 2; (3, 2) sukeičiame → 1 2 3; antrame perėjime (1, 2) – ne. Iš viso <b>2</b> sukeitimai.</p>
+<p><b>Kur tikrinti sąlygą „tik didesnės už 0“?</b> Skaičiuojant duomenys turi likti pilni (pvz., sumai ir procentams), o atrinkti patogiausia <b>išvedant</b>: <code>if (proc &gt; 0) { išvesti }</code>.</p>
+
+<h3>Užduoties šablonas: laikas hh:mm:ss</h3>
+<p>Laikus patogiausia paversti <b>sekundėmis</b>, su jomis skaičiuoti ir rikiuoti, o išvedant – paversti atgal.</p>
+${C(String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int Sekundes(const string &t) {            // "01:02:05" -> 3725
+    int h = stoi(t.substr(0, 2));
+    int m = stoi(t.substr(3, 2));
+    int s = stoi(t.substr(6, 2));
+    return h * 3600 + m * 60 + s;
+}
+
+string Laikas(int sek) {                    // 3725 -> "01:02:05"
+    int h = sek / 3600, m = sek % 3600 / 60, s = sek % 60;
+    stringstream ss;
+    ss << setfill('0') << setw(2) << h << ":"
+       << setw(2) << m << ":" << setw(2) << s;
+    return ss.str();
+}
+
+int main() {
+    int startas = Sekundes("09:58:30");
+    int finisas = Sekundes("11:00:35");
+    cout << Laikas(finisas - startas) << endl; // 01:02:05
+    return 0;
+}`)}
+<p><code>setfill('0')</code> ir <code>setw(2)</code> užtikrina, kad 5 būtų išvesta kaip <code>05</code>. <code>setw</code> reikia rašyti prieš <b>kiekvieną</b> skaičių.</p>
+
+<h3>Užduoties šablonas: skirtingos reikšmės ir dažniausia</h3>
+${C(String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> a = {4, 2, 4, 7, 2, 4};
+    map<int, int> kiek;                 // reikšmė -> kiek kartų
+    for (int x : a) {
+        kiek[x]++;
+    }
+    int dazn = 0, kartu = 0;
+    for (auto p : kiek) {               // raktai didėjančiai
+        if (p.second > kartu) {          // > - iš vienodai dažnų lieka mažiausia
+            kartu = p.second;
+            dazn = p.first;
+        }
+    }
+    cout << "Skirtingu: " << kiek.size() << endl;   // 3
+    cout << "Dazniausia: " << dazn << " " << kartu; // 4 3
+    return 0;
+}`)}
+<p>Be <code>map</code> tą patį galima padaryti surikiavus masyvą: vienodos reikšmės atsiduria greta, todėl naujos reikšmės pradžia – kai <code>a[i] != a[i - 1]</code>.</p>
+
+<h3>Užduoties šablonas: geriausiųjų lentelė</h3>
+<p>Lentelėje visada lieka n geriausių. Naujas rezultatas įterpiamas į tinkamą vietą (lentelė lieka surikiuota), o jei žaidėjų daugiau nei n – paskutinis pašalinamas.</p>
+${C(String.raw`struct Zaid { string v; int t; };
+
+void Prideti(vector<Zaid> &lent, const Zaid &z, int n) {
+    int i = 0;
+    while (i < (int)lent.size() && lent[i].t >= z.t) {
+        i++;                         // >= - lygių atveju naujas eina po senų
+    }
+    lent.insert(lent.begin() + i, z);
+    if ((int)lent.size() > n) {
+        lent.pop_back();             // iškrenta paskutinis
+    }
+}`)}
+`);
+
+// ---------- ii6: egzamino užduotys ----------
+thAdd('ii6', `
+<h3>Pilnas sprendimas: VBE tipo CSV užduotis</h3>
+<p><b>Sąlyga (sutrumpinta).</b> Faile <code>Duomenys.csv</code> kiekvienoje eilutėje: <code>Savivaldybe;Mokykla;Burelis;Lankytoju</code>. Mokyklos lauke gali būti tarpų, gali būti tuščių eilučių. Į <code>Rezultatai.txt</code> išveskite kiekvienos savivaldybės lankytojų sumą ir jos dalį procentais (du skaitmenys po kablelio), surikiuotas pagal sumą mažėjančiai, o esant lygioms – pagal pavadinimą abėcėlės tvarka. Paskutinėje eilutėje – daugiausia lankytojų turintis būrelis (jei keli – pirmas pagal abėcėlę).</p>
+<p>Duomenys.csv:</p>
+<pre>Kaunas;Saulės gimnazija;Robotika;12
+Vilnius;Licėjus;Šachmatai;8
+
+Kaunas;Jėzuitų gimnazija;Šachmatai;10
+Alytus;Dzūkų mokykla;Robotika;9
+Vilnius;Žirmūnų gimnazija;Robotika;13</pre>
+<p><b>Planas:</b> 1) struktūros įrašui ir grupei; 2) skaitymas po eilutę, skaidymas pagal <code>;</code>; 3) grupavimas „rask arba pridėk“ – savivaldybės ir būreliai; 4) bendra suma procentams; 5) rikiavimas su dviem kriterijais; 6) išvedimas su <code>fixed</code> ir <code>setprecision(2)</code>.</p>
+${C(String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+struct Irasas {
+    string sav, mokykla, burelis;
+    int lankytoju;
+};
+struct Grupe {
+    string pav;
+    int suma;
+};
+
+// Perskaito visus įrašus; tuščias eilutes praleidžia
+void Skaityti(const string &failas, vector<Irasas> &v) {
+    ifstream fd(failas);
+    string eil;
+    while (getline(fd, eil)) {
+        if (!eil.empty() && eil.back() == '\r') {
+            eil.pop_back();
+        }
+        if (eil.empty()) {
+            continue;
+        }
+        stringstream ss(eil);
+        Irasas x;
+        string sk;
+        getline(ss, x.sav, ';');
+        getline(ss, x.mokykla, ';');
+        getline(ss, x.burelis, ';');
+        getline(ss, sk, ';');
+        x.lankytoju = stoi(sk);
+        v.push_back(x);
+    }
+}
+
+// Prideda kiekį grupei; jei grupės nėra - sukuria
+void Prideti(vector<Grupe> &g, const string &pav, int kiek) {
+    for (Grupe &x : g) {
+        if (x.pav == pav) {
+            x.suma += kiek;
+            return;
+        }
+    }
+    g.push_back({pav, kiek});
+}
+
+bool Pries(const Grupe &a, const Grupe &b) {
+    if (a.suma != b.suma) {
+        return a.suma > b.suma;
+    }
+    return a.pav < b.pav;
+}
+
+int main() {
+    vector<Irasas> v;
+    Skaityti("Duomenys.csv", v);
+
+    vector<Grupe> sav, bur;
+    int viso = 0;
+    for (const Irasas &x : v) {
+        Prideti(sav, x.sav, x.lankytoju);
+        Prideti(bur, x.burelis, x.lankytoju);
+        viso += x.lankytoju;
+    }
+    sort(sav.begin(), sav.end(), Pries);
+    sort(bur.begin(), bur.end(), Pries);   // pirmas - daugiausia lankytojų
+
+    ofstream fr("Rezultatai.txt");
+    for (const Grupe &x : sav) {
+        fr << x.pav << " " << x.suma << " " << fixed << setprecision(2)
+           << x.suma * 100.0 / viso << endl;
+    }
+    fr << bur[0].pav << endl;
+    return 0;
+}
+// Rezultatai.txt:
+// Kaunas 22 42.31
+// Vilnius 21 40.38
+// Alytus 9 17.31
+// Robotika`)}
+<p><b>Kodėl taip?</b> Viena funkcija <code>Prideti</code> naudojama dviem grupavimams; viena lyginimo funkcija – abiem rikiavimams. Procentai skaičiuojami su <code>100.0</code>, kad dalyba būtų reali. Kiekviena funkcija daro vieną darbą – vertintojai už tai skiria taškus už struktūrą ir stilių.</p>
+<p><b>Patikrink prieš pateikdamas:</b> ar sutampa išvesties formatas su pavyzdžiu (tarpai, skyrikliai, tuščios eilutės); ar <code>setprecision(2)</code> su <code>fixed</code>; ar rikiavimas tikrina abu kriterijus; ar tuščios eilutės nepakeičia rezultato; ar nėra globaliųjų kintamųjų.</p>
+`);
+
 // ===== Tinklų topologijos =====
 {
 const node = (x, y, l) => `<g><rect x="${x - 17}" y="${y - 12}" width="34" height="24" rx="4" class="tpc"/><text x="${x}" y="${y + 5}" class="tpt">${l}</text></g>`;
@@ -7189,6 +8142,244 @@ WQ('g10g', 'Kurie du ženklai rodo sukčiavimo laišką', [null, 'Asmeninis ir l
 
 // pritaikyti WQL paaiškinimus
 (() => { const all = MODS; WQL.forEach(([m, k, w]) => { const mod = all.find(x => x.id === m); if (!mod) return; const hs = q => q.q + (q.blocks ? ' ' + q.blocks.split('\n').map(s => s.trim()).join(' / ') : ''); const q = mod.qs.find(q => hs(q).startsWith(k) && (q.t === 'mc' || q.t === 'multi') && q.a.length === w.length && !q.w); if (q) q.w = w; }); })();
+
+// ===== Atsakymų ilgių išlyginimas: teisingas atsakymas neturi išsiskirti ilgiu =====
+// AL(modulis, klausimo pradžia, nauji variantai) – variantų tvarka ir prasmė nekeičiama
+const ALL = [];
+const AL = (m, q, a) => ALL.push([m, q, a]);
+
+// ---------- 11 klasė ----------
+AL('i1', 'Kuriam darbui labiausiai tinka vektorinė grafika', ['Kelionės nuotraukų albumui su daug spalvų', 'Logotipui, spausdinamam įvairiais dydžiais', 'Rentgeno nuotraukai, kurią peržiūrės gydytojas', 'Ekrano kopijai su programos langu']);
+AL('i1', 'Kas nutinka, kai labai padidiname rastrinį vaizdą', ['Jis tampa ryškesnis ir detalesnis', 'Matomi pikseliai, kraštai laiptuoti', 'Pasikeičia jo spalvų modelis į CMYK', 'Niekas nepasikeičia, kokybė išlieka']);
+AL('i1', 'Kodėl konvertuojant ryškiai žalią RGB spalvą', ['CMYK neturi žalios, jo gama siauresnė', 'Nes CMYK spalvai skiria mažiau bitų', 'Nes konvertuojant sumažėja vaizdo raiška', 'Nes CMYK skirtas tik nespalvotai spaudai']);
+AL('i1', 'Kas yra hipertekstas', ['Labai didelio šrifto tekstas plakatams', 'Tekstas su nuorodomis į kitas vietas', 'Užšifruotas tekstas, kurio niekas neperskaito', 'Tekstas, sukurtas dirbtinio intelekto']);
+AL('i1', 'Kurie du teiginiai apie infografiką teisingi', ['Vaizdžiai pateikia duomenis ir informaciją', 'Infografike negali būti jokio teksto', 'Geras infografikas turi aiškią pagrindinę mintį', 'Infografikas visada yra judanti animacija', 'Infografikas tinka tik matematikos duomenims', 'Kuo daugiau spalvų, tuo infografikas geresnis']);
+AL('i1', 'Kurį maketavimo principą jis pažeidžia labiausiai', ['Kontrasto ir įskaitomumo', 'Autorių teisių apsaugos', 'Failų formatų suderinamumo', 'Vaizdo glaudinimo be nuostolių']);
+AL('i2', 'Įterpiant elementą į masyvo vidurį, kodėl elementus reikia stumti nuo galo', ['Nes taip ciklas veikia gerokai greičiau', 'Kad neperrašytume nepastumtų reikšmių', 'Nes C++ kitaip neleidžia keisti masyvo', 'Nereikia – galima stumti ir nuo pradžios']);
+AL('i3', 'Kuris pavyzdys – kategoriniai ranginiai duomenys', ['Mokinių akių spalva', 'Marškinėlių dydis S, M, L', 'Oro temperatūra laipsniais', 'Mokinio telefono numeris']);
+AL('i3', 'Kas yra Tiuringo testas', ['Kompiuterio procesoriaus greičio matavimas', 'Ar žmogus atskirs mašiną nuo žmogaus raštu', 'Programos klaidų paieška prieš ją išleidžiant', 'Slaptažodžio stiprumo tikrinimas registruojantis']);
+AL('i3', 'Kodėl modelį reikia vertinti su duomenimis, kurių jis nematė', ['Kad modelio mokymas vyktų greičiau ir pigiau', 'Kad matytume, ar išmoko dėsningumus, o ne įsiminė', 'Nes mokymo duomenis po mokymo reikia ištrinti', 'Nereikia – užtenka tų pačių mokymo duomenų']);
+AL('i3', 'Veido atpažinimo sistema buvo mokoma beveik vien šviesios', ['Sistema veiks lėčiau nei kitos sistemos', 'Dažniau klys atpažindama tamsesnės odos žmones', 'Sistema visiškai nustos veikti po kurio laiko', 'Rizikos nėra, nes nuotraukų buvo labai daug']);
+AL('i3', 'Kuri užduotis tinka neprižiūrimajam mokymuisi', ['Atpažinti katę nuotraukoje pagal pažymėtus pavyzdžius', 'Suskirstyti pirkėjus į iš anksto nežinomas grupes', 'Išmokti žaisti šachmatais iš pergalių ir pralaimėjimų', 'Nuspėti būsto kainą pagal ankstesnius pardavimus']);
+AL('i3', 'Koreliacijos koeficientas tarp dviejų dydžių lygus −0,9', ['Ryšio tarp šių dydžių visai nėra', 'Stiprus ryšys: vienam didėjant, kitas mažėja', 'Silpnas teigiamas ryšys tarp dydžių', 'Vienas dydis yra kito dydžio priežastis']);
+AL('i3', 'Kas yra duomenų valymas', ['Duomenų ištrynimas iš kompiuterio po analizės', 'Klaidų, dublikatų ir spragų taisymas prieš analizę', 'Duomenų šifravimas, kad jų niekas neperskaitytų', 'Duomenų perkėlimas į debesį saugojimui']);
+AL('i3', 'Ką rodo asociacijos taisyklė „duona → pienas“', ['60 % visų parduotuvės pirkėjų perka pieną', 'Iš krepšelių su duona 60 % turi ir pieno', 'Duonos pirkimas sukelia pieno pirkimą', 'Pienas 60 % brangesnis už duoną']);
+AL('i3', 'Kodėl modelio tikrinimui naudojami kiti duomenys nei mokymui', ['Kad modelio tikrinimas užtruktų trumpiau', 'Kad matytume, ar modelis veiks su naujais duomenimis', 'Nes mokymo duomenys po mokymo ištrinami', 'Taip reikalauja BDAR asmens duomenų apsaugai']);
+AL('i3', 'R² = 0,02 tiesinei tendencijai', ['Ryšys labai stiprus, prognozės tikslios', 'Tendencija beveik nepaaiškina duomenų', 'Duomenys klaidingi ir juos reikia ištrinti', 'Reikšmės kasmet didėja po 2 procentus']);
+AL('i4', 'Kam reikalinga DNS sistema', ['Šifruoti duomenis, siunčiamus internetu', 'Paversti domeno vardą IP adresu', 'Paskirstyti elektros energiją serveriams', 'Saugoti svetainių atsargines kopijas']);
+AL('i4', 'Ką reiškia HTTPS adreso pradžioje', ['Tinklalapis veikia greičiau nei su HTTP', 'Ryšys su serveriu yra šifruojamas', 'Tinklalapis priklauso valstybės įstaigai', 'Tinklalapyje nerodoma jokių reklamų']);
+AL('i4', 'Kodėl žiedinėje topologijoje naudojamas žetonas', ['Kad visi duomenys tinkle būtų užšifruoti', 'Kad vienu metu siųstų tik vienas įrenginys', 'Kad tinklas galėtų veikti be jokių kabelių', 'Kad būtų galima prisijungti prie interneto']);
+AL('i5', 'Kuris pavyzdys yra bendradarbiavimas, o ne tik komunikacija', ['Mokytojas išsiunčia tvarkaraštį visai klasei el. paštu', 'Keturi mokiniai kartu kuria vieną pristatymą debesyje', 'Mokinys perskaito mokytojo pranešimą el. dienyne', 'Klasės vadovė paskelbia skelbimą mokyklos svetainėje']);
+AL('i5', 'Kas yra skaitmeninis pėdsakas', ['Pelės žymeklio paliekamas kelias ekrane', 'Informacija apie žmogų, likusi internete', 'Kompiuterio serijos numeris, matomas tinkle', 'Piršto atspaudas ant liečiamojo ekrano']);
+AL('i5', 'Kuri priemonė padeda komandai matyti, kas už kurią projekto dalį', ['Užduočių lenta su atsakingais ir terminais', 'Kiekvieno nario asmeninis el. paštas', 'Spausdintas plakatas klasės sienoje', 'Bendras kalendorius be įvykių pavadinimų']);
+AL('i5', 'Kodėl dalijantis dokumentu nuoroda „Bet kas su nuoroda gali redaguoti“', ['Dokumentas debesyje užims daug daugiau vietos', 'Pašalinis, gavęs nuorodą, galės keisti turinį', 'Dokumento nebebus galima atsispausdinti', 'Rizikos nėra, nes nuorodos niekas nesužinos']);
+AL('i5', 'Kam skirtas laiško laukas BCC', ['Laiškui pažymėti kaip ypač svarbiam', 'Kad gavėjai nematytų kitų adresų', 'Dideliems priedams prie laiško pridėti', 'Laiško turiniui užšifruoti siunčiant']);
+AL('i5', 'Kodėl rašant laišką mokytojui reikia užpildyti temą', ['Be temos el. laiškas tiesiog neišsiunčiamas', 'Gavėjas iš karto supras, apie ką laiškas', 'Tema leidžia prisegti didesnį priedą', 'Tema reikalinga laiškui užšifruoti']);
+AL('i5', 'Klasės pokalbių grupėje vienas mokinys nuolat tyčiojasi', ['Atsakyti jam tuo pačiu, kad suprastų', 'Nekreipti dėmesio ir ištrinti visą pokalbį', 'Išsaugoti įrodymus ir pranešti mokytojui', 'Paskelbti pokalbį socialiniame tinkle']);
+AL('i5', 'Kuris elgesys vaizdo pamokoje yra tinkamiausias', ['Visą pamoką laikyti įjungtą mikrofoną', 'Nekalbant išjungti mikrofoną, kelti ranką', 'Klausimus rašyti pokalbyje didžiosiomis raidėmis', 'Išeiti iš pamokos nieko nepasakius']);
+AL('i5', 'Kas yra skaitmeninė tapatybė', ['Kompiuterio serijos numeris, pagal kurį jis atpažįstamas', 'Informacija, pagal kurią esi atpažįstamas internete', 'Tik asmens kodas, įrašytas valstybės registruose', 'Tik IP adresas, kurį gauna įrenginys tinkle']);
+AL('i5', 'Kuris el. laiško fragmentas atitinka netiketą', ['SKUBIAI ATSAKYK, KOL DAR NEVĖLU!!!', 'Laba diena, siunčiu aprašą. Pagarbiai, Ona', 'ka tu, gal atsiusi tą darbą ar ne', 'Laiškas be jokio teksto, tik su priedu']);
+AL('i6', 'Kuris derinys yra dviejų veiksnių autentifikacija', ['Slaptažodis ir saugos klausimas apie augintinį', 'Slaptažodis ir kodas, gautas į telefoną', 'Du skirtingi, bet vienodai ilgi slaptažodžiai', 'Vartotojo vardas ir prie jo slaptažodis']);
+AL('i6', 'Kas būdinga simetriniam šifravimui', ['Naudojami du skirtingi raktai: viešas ir privatus', 'Tas pats raktas šifruoja ir iššifruoja', 'Raktas visai nereikalingas, tik slaptažodis', 'Juo galima tik pasirašyti, bet ne šifruoti']);
+AL('i6', 'Gavai laišką „banko vardu“', ['Kompiuterinis kirminas', 'Sukčiavimas (phishing)', 'Simetrinis šifravimas', 'Dviejų veiksnių autorizacija']);
+AL('i6', 'Programa užšifravo visus kompiuterio failus', ['Šnipinėjimo programa', 'Išpirkos reikalaujanti programa', 'Trojos arklys žaidime', 'Reklaminis šlamštas paštu']);
+AL('i6', 'Nuotrauka paskelbta su licencija CC BY-NC', ['Naudoti bet kaip, nenurodant autoriaus', 'Naudoti nekomerciškai, nurodant autorių', 'Parduoti nuotrauką, jei nurodai autorių', 'Nieko neleidžia be atskiro autoriaus leidimo']);
+AL('i6', 'Kuri sėdėsena prie kompiuterio taisyklinga', ['Ekranas 20 cm nuo akių, kad gerai matytųsi', 'Ekrano viršus akių lygyje, rankos atstumu', 'Ekranas gerokai aukščiau akių, galva pakelta', 'Kojos sukryžiuotos po kėde, nugara palinkusi']);
+AL('i6', 'Kuris slaptažodis stipriausias', ['JonasJonaitis2008!!', 'qwerty123456789abc', 'Mėlyna-kava-ant-palangės-7', '1234567891011121314']);
+AL('i6', 'Kuris požymis labiausiai rodo, kad laiškas yra sukčiavimas', ['Laiške į jus kreipiamasi vardu ir pavarde', 'Skubina spausti nuorodą ir įvesti slaptažodį', 'Laiškas trumpas ir be jokių paveikslėlių', 'Laiškas gautas darbo dieną darbo metu']);
+AL('i6', 'Kodėl tas pats slaptažodis neturėtų būti naudojamas keliose', ['Nes vieną slaptažodį daug sunkiau įsiminti', 'Nutekėjus vienam, jį išbandys kitose paskyrose', 'Nes svetainės to neleidžia ir užblokuoja', 'Nes tada prisijungimas trunka gerokai ilgiau']);
+AL('i6', 'Ką sako atsarginių kopijų taisyklė „3-2-1“', ['3 slaptažodžiai, 2 paskyros, 1 kompiuteris', '3 kopijos, 2 laikmenos, 1 kitoje vietoje', 'Kopija kas 3 dienas, 2 savaites, 1 mėnesį', '3 antivirusinės, 2 ugniasienės, 1 VPN']);
+AL('i6', 'Kurie du duomenys yra netiesioginiai asmens duomenys', ['Gimimo data ir pašto kodas', 'Vardas ir pavardė kartu', 'Mokykla, klasė ir mėgstamas sportas', 'Asmens kodas iš dokumento', 'Paso numeris ir galiojimas', 'Aiški veido nuotrauka']);
+AL('i6', 'Kurią teisę BDAR suteikia asmeniui', ['Teisę gauti kitų žmonių asmens duomenis', 'Teisę reikalauti ištrinti savo duomenis', 'Teisę internete skelbti bet kokią informaciją', 'Teisę nemokėti mokesčių už duomenų tvarkymą']);
+AL('i6', 'Kam reikalingas elektroninis laiko žymuo', ['Kad dokumentas būtų rodomas spalvotai', 'Įrodyti, kada dokumentas buvo, ir kad nepakito', 'Kad dokumento failas taptų mažesnis', 'Kad kompiuterio laikrodis rodytų teisingą laiką']);
+AL('i6', 'Kas yra socialinė inžinerija', ['Kompiuterių tinklų projektavimas mokyklai', 'Žmonių apgaulė, siekiant slaptos informacijos', 'Socialinių tinklų platformų kūrimas', 'Programinės įrangos testavimas su žmonėmis']);
+AL('i6', 'Kuris taisyklingos laikysenos prie kompiuterio požymis teisingas', ['Ekranas žemiau kelių, žiūrima žemyn', 'Ekranas akių lygyje, nugara atremta', 'Sėdėti kuo arčiau ekrano, kad matytum', 'Riešai sulenkti aukštyn virš klaviatūros']);
+
+// ---------- 12 klasė ----------
+AL('ii1', 'Kodėl leidžiniui, kuris bus spausdinamas, naudojamas CMYK', ['Nes CMYK failai užima daug mažiau vietos', 'Spausdintuvas maišo dažus, kurie sugeria šviesą', 'Nes RGB modelyje nėra juodos spalvos', 'Nes CMYK yra naujesnis ir tikslesnis modelis']);
+AL('ii2', 'Rikiuojant lentelę, mokinys pažymėjo tik stulpelį C', ['Viskas gerai – eilutės liko kartu', 'Pažymiai atsiskyrė nuo vardų', 'Skaičiuoklė neleido rikiuoti ir parodė klaidą', 'Kartu buvo surikiuoti visi stulpeliai']);
+AL('ii2', 'Tendencijos linijos R² = 0,0037', ['Tendencija labai patikima, prognozės tikslios', 'Tendencija beveik nepaaiškina duomenų', 'Duomenys kasmet didėja po 0,37 procento', 'Reikia pakeisti diagramos tipą ir spalvą']);
+AL('ii2', 'Suvestinėje lentelėje reikia susumuoti tik vasaros mėnesių', ['Ištrinti visas kitas eilutes iš pradinių duomenų', 'Mėnesius – į Values, kategorijas – į Filters', 'Nubraižyti diagramą ir iš jos nuskaityti sumą', 'Naudoti tik funkciją SUM visam stulpeliui']);
+AL('ii3', 'Faile pirmoje eilutėje yra skaičius n, o toliau – n eilučių su knygų', ['fin >> n; ir cikle fin >> pavadinimas;', 'fin >> n; fin.ignore(); ir cikle getline(...)', 'getline(fin, n); ir cikle getline(fin, pav);', 'cikle getline(fin, pavadinimas); be n skaitymo']);
+AL('ii3', 'Kaip išvesti realųjį skaičių x su lygiai dviem skaitmenimis', ['cout << setprecision(2) << x << endl;', 'cout << fixed << setprecision(2) << x;', 'cout << round(x, 2) << fixed << endl;', 'cout << (int)(x * 100) / 100.0 << endl;']);
+AL('ii3', 'Programa neranda failo Duomenys.txt, nors jis yra', ['Failas per didelis, kad programa jį atidarytų', 'Failas kitame aplanke arba skiriasi jo vardas', 'Programoje trūksta eilutės #include <cmath>', 'Duomenų failas privalo turėti plėtinį .csv']);
+AL('ii3', 'Programa nuskaito skaičių fd >> n; ir iškart getline', ['Duomenų failas yra visiškai tuščias', 'Liko eilutės pabaigos simbolis, jį ir perskaito', 'Funkcija getline neveikia su failų srautais', 'Skaičius n per didelis ir sugadina eilutę']);
+AL('ii3', 'Kaip į jau užpildytą rezultatų failą pridėti eilučių', ['ofstream fr("Rezultatai.txt");', 'ofstream fr("Rezultatai.txt", ios::app);', 'ifstream fr("Rezultatai.txt", ios::in);', 'fr.clear(); ir rašyti toliau į failą']);
+AL('ii4', 'Kodėl egzamino užduotyje draudžiami globalieji kintamieji', ['Nes globalieji kintamieji veikia lėčiau', 'Kad duomenys būtų perduodami parametrais', 'Nes šiuolaikinis C++ jų visai nepalaiko', 'Nes jie užima daugiau atminties nei vietiniai']);
+AL('ii4', 'Funkcija void Skaityti(vector<Mokinys> m) perskaito', ['Vektorius per mažas visiems duomenims', 'Trūksta &: funkcija pildo kopiją', 'Funkcijos gale trūksta sakinio return', 'Duomenų failas yra visiškai tuščias']);
+AL('ii4', 'Kurią funkcijos antraštę rinktis, jei funkcija turi grąžinti ir sumą, ir vidurkį', ['int F(vector<int> v, double vid)', 'void F(const vector<int> &v, int &s, double &vid)', 'double F(const vector<int> &v, int s)', 'void F(vector<int> v, int suma, double vid)']);
+AL('ii4', 'Kodėl didelį struktūrų vektorių funkcijai verta perduoti kaip const', ['Taip funkcija galės laisvai pakeisti vektorių', 'Nekopijuojama, o const saugo nuo keitimo', 'Kitaip programa tiesiog nesikompiliuos', 'Taip vektorius automatiškai surikiuojamas']);
+AL('ii4', 'Kuri funkcijos antraštė tinka funkcijai, kuri suskaičiuoja ir per parametrą grąžina gyvūnų', ['int F(vector<Irasas> v, int rusys)', 'void F(const vector<Irasas> &v, int &s, int &r)', 'void F(vector<Irasas> v, int suma, int rusys)', 'double F(const vector<Irasas> &v, int s)']);
+AL('ii4', 'Kodėl vertintojai skiria tašką už „kodo stilių“', ['Už kuo ilgesnę programą su daug eilučių', 'Už vieningą stilių, aiškius vardus, komentarus', 'Už spalvotą kodą redaktoriuje', 'Už kintamuosius, pavadintus angliškai']);
+AL('ii5', 'Programa turi išvesti tik veiklas, kurių dalis didesnė už 0', ['Skaitant duomenis iš failo', 'Išvedant: if (proc > 0)', 'Rikiuojant veiklas pagal dalį', 'Nereikia tikrinti – viską išvesti']);
+AL('ii5', 'Kiek kartų reikia rikiuoti, jei rezultatus reikia išvesti pagal taškus', ['Du kartus: pagal vardą, paskui pagal taškus', 'Kartą, lyginimo funkcija tikrina abu kriterijus', 'Nereikia rikiuoti, užtenka išvesti iš eilės', 'Tris kartus, kad tvarka būtų tikrai teisinga']);
+AL('ii5', 'Kodėl šalinant elementus iš vektoriaus cikle patogu eiti nuo galo', ['Nes taip kompiuteris greičiau pereina vektorių', 'Netikrinti elementai nepasislenka ir nepraleidžiami', 'Nes funkcija erase veikia tik vektoriaus gale', 'Nes taip reikalauja egzamino vertinimo instrukcija']);
+
+// ---------- 5 klasė ----------
+AL('g5a', 'Kuris požymis rodo, kad informacija gali būti nepatikima', ['Nurodytas autorius ir paskelbimo data', 'Informacija sutampa su enciklopedija', 'Autorius nežinomas, daug reklamų', 'Puslapis priklauso žinomam muziejui']);
+AL('g5a', 'Kuris failo pavadinimas tvarkingiausias', ['naujas dokumentas (3).docx', 'aaa_bbb_galutinis.docx', 'gamta_projektas_2026-11.docx', 'dokumentas_be_pavadinimo.docx']);
+AL('g5a', 'Paieškai įrašei frazę kabutėse', ['Ieškoti tik paveikslėlių su šiais žodžiais', 'Ieškoti būtent tokios žodžių tvarkos', 'Neieškoti puslapių su šiais žodžiais', 'Ieškoti tik puslapių lietuvių kalba']);
+AL('g5a', 'Kas yra aplankas (katalogas)', ['Programa piešti ir spalvinti', 'Vieta failams ir kitiems aplankams', 'Failo pavadinimo plėtinys, pvz., .docx', 'Įrenginys, kuris spausdina failus']);
+AL('g5b', 'Kas yra algoritmas', ['Kompiuterio vidinė dalis', 'Tiksli veiksmų seka tikslui', 'Internetinis žaidimas vaikams', 'Programėlių parduotuvė telefone']);
+AL('g5b', 'Nuo kurio bloko prasideda programa, kai paspaudžiama žalia', ['eiti 10 žingsnių į priekį', 'kai paspaudžiama žalia vėliavėlė', 'kartoti 10 kartų šiuos blokus', 'sakyti Labas! 2 sekundes']);
+AL('g5b', 'Kuo skiriasi blokai „kartoti 10“ ir „visada“', ['Niekuo – abu kartoja lygiai 10 kartų', '„kartoti 10“ – 10 kartų, „visada“ – be galo', '„visada“ pakartoja veiksmus tik kartą', '„kartoti 10“ veikia tik su garsų blokais']);
+AL('g5c', 'Kodėl darbą reikia išsaugoti, prieš išjungiant kompiuterį', ['Kad kompiuteris kitą kartą veiktų greičiau', 'Nes operatyvioji atmintis išsivalo', 'Kad failas neužsikrėstų kompiuterio virusu', 'Nes taip nurodo prijungtas spausdintuvas']);
+AL('g5c', 'Kuris pavyzdys yra informacija, o ne vien duomenys', ['Pažymiai: 7, 9, 10, 8, 6, 9, 10, 8', 'Vardai: „Petras“, „Ona“, „Jonas“, „Rūta“', 'Vidurkis 8,5 – geresnis nei pernai', 'Data: 2026-11-03, antradienis, 8.00']);
+AL('g5c', 'Kuo skiriasi duomenys ir informacija', ['Niekuo – tai tas pats, tik kitaip pavadinta', 'Duomenys – faktai, informacija – jų prasmė', 'Informacija visada yra tik skaičiai', 'Duomenys būna užrašyti tik popieriuje']);
+AL('g5d', 'Nepažįstamasis žaidime kviečia susitikti', ['Susitikti, bet pasiimti kartu draugą', 'Nieko nesakyti ir laukti, kas bus', 'Nesusitikti ir pasakyti suaugusiajam', 'Duoti savo adresą, kad jis atvažiuotų']);
+AL('g5d', 'Kuris laiškas mokytojai parašytas tinkamiausiai', ['be temos: „ko užduota? atsiųsk greit“', 'tema „Namų darbai“: „Laba diena, kokie ND? Ona“', 'tema „!!!“: „ATSIŲSKIT NAMŲ DARBUS“', 'tema „Labas“: visiškai tuščias laiškas']);
+AL('g5d', 'Kur turėtų būti kompiuterio ekranas', ['Žemiau stalo, kad nešviestų', 'Akių aukštyje, rankos atstumu', 'Kuo arčiau akių, kad matytųsi', 'Šonu į žmogų, prie sienos']);
+AL('g5d', 'Kur saugiausia laikyti slaptažodžius', ['Ant lipnuko prie ekrano krašto', 'Slaptažodžių tvarkyklėje ar atmintyje', 'Parašyti draugams, kad primintų', 'Viešame įraše, kad nepamirštum']);
+AL('g5d', 'Gavai laišką: „Laimėjai telefoną!', ['Spausti nuorodą ir pasiimti prizą', 'Persiųsti laišką visiems draugams', 'Nespausti, ištrinti, pasakyti suaugusiajam', 'Atsakyti ir paklausti, kada atsiųs']);
+AL('g5d', 'Kas yra patyčios internete', ['Draugiškas juokelis, kuris patinka visiems', 'Kartotinis žeminimas ar gąsdinimas internete', 'Žaidimas kompiuteriu su draugais vakare', 'Laiško siuntimas keliems žmonėms iš karto']);
+AL('g5d', 'Ką reiškia laukelis „Kopija“ (CC)', ['Laiškas išsiunčiamas ir šiam gavėjui', 'Laiškas po išsiuntimo bus ištrintas', 'Laiškas bus automatiškai išspausdintas', 'Laiškas bus užšifruotas slaptažodžiu']);
+AL('g5e', 'Kuo skiriasi „Įrašyti“ ir „Įrašyti kaip“', ['Niekuo – abu daro lygiai tą patį', '„Įrašyti kaip“ leidžia rinktis naują vardą', '„Įrašyti“ ištrina seną failą iš disko', '„Įrašyti kaip“ išspausdina dokumentą']);
+AL('g5f', 'Kodėl animacijos cikle reikalingas blokas „laukti', ['Kad veikėjas kas kartą pakeistų spalvą', 'Kad akis spėtų pamatyti kostiumų kaitą', 'Kad programa po kiekvieno žingsnio sustotų', 'Kad kiekvieną kartą pasigirstų garsas']);
+AL('g5f', 'Kaip padaryti, kad antras veikėjas prabiltų tik tada', ['Abiem veikėjams nustatyti tą patį kostiumą', 'Pirmasis siunčia pranešimą, antrasis jį gauna', 'Ištrinti pirmąjį veikėją iš scenos', 'Pakeisti sceną į kitą foną']);
+AL('g5g', 'Kodėl surikiuotame sąraše lengviau rasti žodį', ['Nes surikiuotas sąrašas tampa trumpesnis', 'Nes žinai, kur ieškoti, ir netikrini visų', 'Nes surikiuoti žodžiai būna paryškinti', 'Nes kompiuteris pats parodo ieškomą žodį']);
+
+// ---------- 6 klasė ----------
+AL('g6a', 'Kas yra integruotas turinys', ['Tik tekstas be jokių paveikslų', 'Tekstas, vaizdai, garsas viename darbe', 'Atsarginė failo kopija debesyje', 'Spausdintas lapas su nuotrauka']);
+AL('g6a', 'Kuri skaidrė parengta geriausiai', ['Visas puslapis smulkaus teksto be paveikslų', 'Geltonas tekstas ant balto fono su daug spalvų', 'Trumpa antraštė, 3 punktai ir aiški nuotrauka', 'Tik daug judančių animacijų ir garsų']);
+AL('g6a', 'Kiek teksto rekomenduojama vienoje pateikties skaidrėje', ['Visas rašinys, kad nieko nepraleistum', 'Kelios trumpos mintys (3–5 punktai)', 'Jokio teksto – tik paveikslai', 'Kuo daugiau, tuo skaidrė geresnė']);
+AL('g6a', 'Ką reiškia Creative Commons licencija CC BY', ['Kūrinio naudoti visiškai negalima', 'Galima naudoti, nurodžius autorių', 'Kūrinys mokamas, reikia jį nusipirkti', 'Kūrinį galima pasisavinti kaip savo']);
+AL('g6b', 'Kodėl naudinga kurti savo blokus', ['Programa tampa ilgesnė ir sudėtingesnė', 'Kartojamą dalį aprašai vieną kartą', 'Taip programa visai nustoja veikti', 'Taip greičiau užsikrauna kompiuteris']);
+AL('g6b', 'Kas yra programos testavimas', ['Programos ištrynimas iš kompiuterio', 'Bandymas įvairiais atvejais ieškant klaidų', 'Programos kodo atspausdinimas ant popieriaus', 'Veikėjų spalvų keitimas prieš rodant']);
+AL('g6b', 'Ką daro šie blokai', ['Veikėjas stovi vietoje ir nejuda', 'Eina ir, palietęs kraštą, apsisuka', 'Veikėjas palietęs kraštą išnyksta', 'Veikėjas paeina tik vieną kartą']);
+AL('g6b', 'Kam naudojami savi (sukurti) blokai', ['Kad programa būtų ilgesnė ir gražesnė', 'Kad kartojamus veiksmus naudotum daug kartų', 'Kad veikėjas pakeistų savo spalvą', 'Kad veikėjas kalbėtų kitu balsu']);
+AL('g6b', 'Kas yra kintamasis programoje', ['Veikėjo kostiumas, kurį galima keisti', 'Pavadinta vieta reikšmei, kuri gali keistis', 'Fono paveikslas, rodomas scenoje', 'Garso įrašas, grojamas paspaudus']);
+AL('g6c', 'Kam reikalingas šifro raktas', ['Kad užšifruotas failas būtų mažesnis', 'Kad jį žinantis galėtų iššifruoti žinutę', 'Kad kompiuteris greičiau apdorotų žinutes', 'Kad žinutė būtų rodoma spalvotai']);
+AL('g6c', 'Kam glaudinami (archyvuojami) failai', ['Kad užimtų mažiau vietos, greičiau siųstųsi', 'Kad failai būtų rodomi spalvotai', 'Kad visada būtų užšifruoti slaptažodžiu', 'Kad niekas negalėtų jų atidaryti']);
+AL('g6d', 'Ką reiškia, kad failas saugomas debesyje', ['Failas saugomas tik tavo USB atmintuke', 'Failas serveryje, pasiekiamas iš įvairių įrenginių', 'Failas atspausdintas ir padėtas į aplanką', 'Failas ištrintas ir laikomas šiukšlinėje']);
+AL('g6d', 'Gavai žinutę: „Sveikiname! Laimėjai telefoną', ['Paspausiu nuorodą ir pasiimsiu prizą', 'Persiųsiu žinutę visiems draugams', 'Nespausiu, ištrinsiu ir pasakysiu suaugusiajam', 'Atsakysiu ir parašysiu savo slaptažodį']);
+AL('g6d', 'Kuris slaptažodis saugiausias', ['123456789012345678', 'ona2014ona2014ona2014', 'Zalias-Traukinys-Skrenda-42', 'slaptazodis12345678']);
+AL('g6d', 'Kas yra debesų kompiuterija', ['Orų prognozių skaičiavimas kompiuteriu', 'Duomenų ir programų naudojimas serveriuose', 'Kompiuteris, įrengtas lėktuvo kabinoje', 'Kompiuterio aušinimas oro srove']);
+AL('g6d', 'Kompiuteris staiga ėmė labai lėtai veikti', ['Nieko nedaryti ir laukti, tai praeis savaime', 'Paleisti antivirusinę, pasakyti suaugusiajam', 'Įvesti slaptažodį į iššokusį langą, kad dingtų', 'Išmesti kompiuterį ir iškart nusipirkti naują']);
+AL('g6d', 'Kodėl verta daryti atsargines failų kopijas', ['Kad kompiuteris veiktų greičiau', 'Kad sugedus įrenginiui failai nedingtų', 'Kad failai atrodytų gražiau', 'Nes taip reikalauja spausdintuvas']);
+AL('g6e', 'Ką lentelėje paprastai reiškia viena eilutė', ['Vieną požymį (pvz., ūgį visiems)', 'Vieną objektą (pvz., vieną mokinį)', 'Visą diagramą pagal lentelę', 'Failo, kuriame lentelė, pavadinimą']);
+AL('g6e', 'Kuri išvada pagrįsta duomenimis', ['Labai daug kas mėgsta matematiką', '18 iš 24 mokinių mėgsta matematiką', 'Matematika patinka visiems mokiniams', 'Mes manome, kad matematika yra gera']);
+AL('g6f', 'Kodėl žaidimo pradžioje reikia bloko „nustatyti taškai į 0“', ['Kad žaidimas veiktų greičiau', 'Kad neliktų ankstesnių taškų', 'Kad pasikeistų žaidimo fonas', 'Nereikia – taškai išsivalo patys']);
+AL('g6f', 'Kokia gali būti bloko „atsitiktinis skaičius nuo 1 iki 6“', ['Tik 1 arba 6 – kraštinės reikšmės', 'Bet kuris sveikasis nuo 1 iki 6', '0, nes skaičiuojama nuo nulio', '7, nes imama viena daugiau']);
+AL('g6f', 'Kam naudojamos veikėjo kopijos', ['Daug vienodų objektų su ta pačia programa', 'Kad veikėjas taptų didesnis už kitus', 'Kad projektas būtų išsaugotas debesyje', 'Kad veikėjo garsas būtų pakeistas']);
+AL('g6f', 'Kas įvyks, jei bloke „amžinai“ tikrinama sąlyga', ['Žaidimas iš karto sustos pradžioje', 'Dėl šios sąlygos žaidimas nesustos', 'Atsiras klaida ir programa užstrigs', 'Pasikeis fonas, bet žaidimas tęsis']);
+AL('g6g', 'Kas yra serveris', ['Naršyklės mygtukas, atidarantis puslapį', 'Kompiuteris, saugantis ir siunčiantis duomenis', 'Klaviatūros dalis su specialiais klavišais', 'Antivirusinė programa, sauganti tinklą']);
+AL('g6g', 'Kas yra slapukas', ['Virusas, kuris slapta vagia tavo failus', 'Svetainės įrašytas mažas failas naršyklėje', 'Slaptažodis, kurį naršyklė įsimena', 'Paslėptas naršyklės langas be istorijos']);
+AL('g6g', 'Ar privatusis naršyklės langas paslepia tave', ['Taip, svetainės visiškai tavęs nemato', 'Ne – tik neįsimena istorijos kompiuteryje', 'Taip, jei kartu įjungtas ir garsas', 'Tik savaitgaliais, kai mažiau žmonių']);
+AL('g6g', 'Kuo skiriasi internetas ir saitynas', ['Niekuo – tai du to paties pavadinimai', 'Internetas – tinklų tinklas, WWW – tinklalapiai', 'Saitynas didesnis ir apima internetą', 'Internetas – tai tik elektroninis paštas']);
+
+// ---------- 7 klasė ----------
+AL('g7a', 'Kam formulėje naudojamas ženklas $', ['Kad langelyje būtų rodoma valiuta', 'Kad kopijuojant nuoroda nesikeistų', 'Kad langelis būtų paryškintas spalva', 'Kad būtų sudėti visi skaičiai srityje']);
+AL('g7b', 'Programa turėjo pasakyti 10, bet sako 12', ['Ciklas kartojamas per mažai kartų', 'Nenustatyta pradinė reikšmė – liko sena', 'Blokas „sakyti“ sugedęs ir rodo netiksliai', 'Klaidos nėra – 12 irgi tinka']);
+AL('g7b', 'Kas yra kintamasis', ['Veikėjo kostiumas, kurį galima keisti', 'Pavadinta vieta reikšmei saugoti', 'Programos klaida, kurią reikia rasti', 'Garso efektas, grojamas fone']);
+AL('g7b', 'Kada geriau naudoti „kartoti kol“', ['Kai tiksliai žinoma, kad kartoti reikia 10 kartų', 'Kai nežinoma, kiek kartų – kol įvyks sąlyga', 'Niekada – „kartoti 10“ visada geriau', 'Kai programoje nėra jokių kintamųjų']);
+AL('g7b', 'Kuris būdas padeda rasti klaidą programoje', ['Ištrinti visą programą ir rašyti iš naujo', 'Pridėti „sakyti“ ir stebėti kintamąjį', 'Pakeisti veikėjo spalvą ir dydį', 'Paleisti programą 100 kartų nieko nekeičiant']);
+AL('g7b', 'Kuo skiriasi „kartoti 10“ ir „kartoti, kol', ['Niekuo – abu kartoja tiek pat kartų', 'Pirmas – 10 kartų, antras – kol sąlyga teisinga', '„Kartoti, kol“ visada vykdo tik 1 kartą', '„Kartoti 10“ veikia tik su garso blokais']);
+AL('g7b', 'Programa niekada nesibaigia', ['Per mažas ekranas visiems veikėjams', 'Ciklo sąlyga niekada netampa teisinga', 'Scenoje per daug veikėjų ir kostiumų', 'Įjungtas garsas ir fone groja muzika']);
+AL('g7c', 'Kodėl lietuviškoms raidėms ir jaustukams naudojamas Unicode', ['ASCII per lėtas šiuolaikiniams kompiuteriams', 'ASCII turi tik 128 simbolius, Unicode – daug', 'Unicode skirtas tik angliškoms raidėms', 'ASCII skirtas tik skaičiams užrašyti']);
+AL('g7c', 'Kodėl kompiuteriai naudoja dvejetainę sistemą', ['Nes taip skaičiuoti lengviau žmonėms', 'Grandinės patikimai atskiria dvi būsenas', 'Nes dešimtainė sistema dar neišrasta', 'Nes taip greičiau spausdinti tekstus']);
+AL('g7d', 'Kas yra OCR', ['Spausdintuvo rūšis, spausdinanti greitai', 'Teksto atpažinimas paveikslėlyje', 'Virusas, slepiantis failus', 'Failų glaudinimo programa']);
+AL('g7d', 'Kaip taupiai spausdinti', ['Spausdinti viską kelis kartus', 'Peržiūrėti ir spausdinti tik reikiamus', 'Visada spausdinti spalvotai', 'Spausdinti iš karto be peržiūros']);
+AL('g7d', 'Kuo skiriasi rašalinis ir lazerinis spausdintuvas', ['Niekuo – abu spausdina lygiai tuo pačiu būdu', 'Rašalinis purškia rašalą, lazerinis lydo tonerį', 'Lazerinis spausdina tik spalvotus lapus', 'Rašalinis visai neveikia su kompiuteriu']);
+AL('g7d', 'Kokia el. paslauga leidžia gyventojui deklaruoti', ['Elektroninių valdžios vartų portalas', 'Socialinis tinklas su draugais', 'Žaidimų platforma internete', 'Paieškos sistema naršyklėje']);
+AL('g7d', 'Kas yra skenavimo raiška', ['Taškų skaičius viename colyje', 'Skenuojamo popieriaus spalva', 'Skenerio darbo greitis per minutę', 'Nuskenuoto failo pavadinimas']);
+AL('g7d', 'Kas yra išpirkos reikalaujanti programa', ['Nemokamas žaidimas su mokamais priedais', 'Užšifruoja failus ir reikalauja pinigų', 'Antivirusinė programa, kuri saugo failus', 'Spausdintuvo tvarkyklė, valdanti spaudą']);
+AL('g7e', 'Kodėl antraštėms verta naudoti stilius', ['Taip dokumentas atrodo gražiau ir tvarkingiau', 'Iš jų sudaromas turinys, lengva keisti visas', 'Taip dokumento failas užima mažiau vietos', 'Kitaip dokumento negalima atspausdinti']);
+AL('g7e', 'Kur įterpiamas puslapio numeris', ['Į pirmą dokumento pastraipą', 'Į puslapinę antraštę ar poraštę', 'Į dokumento turinio lentelę', 'Į paveikslo pavadinimą po juo']);
+AL('g7f', 'Kas yra mikrovaldiklis', ['Pelės dalis, valdanti žymeklio judėjimą', 'Mažas kompiuteris, valdantis įrenginius', 'Monitorius, kuris rodo vaizdą ekrane', 'Programa, kuri valdo pelę ir klaviatūrą']);
+AL('g7f', 'Kodėl jutiklių tikrinimas dedamas į bloką „amžinai“', ['Kad programa veiktų tik vieną kartą', 'Kad jutikliai būtų tikrinami nuolat', 'Kad įrenginys veiktų tyliau', 'Kad būtų taupoma baterijos energija']);
+AL('g7f', 'Kuris jutiklis tinka žingsniamačiui', ['Šviesos jutiklis', 'Judesio (akselerometras)', 'Temperatūros jutiklis', 'Kompasas (magnetometras)']);
+AL('g7f', 'Kas yra daiktų internetas', ['Interneto parduotuvė daiktams pirkti', 'Įrenginiai, keičiantys duomenis internetu', 'Žaidimas, kuriame renkami daiktai', 'Socialinis tinklas daiktų nuotraukoms']);
+AL('g7g', 'Ką reiškia diskretizavimo dažnis 44,1 kHz', ['Garso įrašas groja 44 sekundes', 'Banga matuojama 44 100 kartų per sekundę', 'Garso failas užima 44 megabaitus', 'Garsiakalbis turi 44 atskiras dalis']);
+AL('g7g', 'Kodėl MP3 failas daug mažesnis', ['Nes MP3 įrašas visada trumpesnis', 'Pašalinama dalis, kurios ausis negirdi', 'Nes MP3 faile visai nėra garso', 'Nes jis visada įrašytas mono']);
+AL('g7g', 'Nori į mokyklos vaizdo įrašą įdėti populiarią dainą', ['Įdėti, nes dainą ir taip visi žino', 'Naudoti laisvą licenciją ar gauti leidimą', 'Pakeisti dainos pavadinimą įraše', 'Įdėti tik pusę dainos, ne visą']);
+
+// ---------- 8 klasė ----------
+AL('g8a', 'Kuris šaltinis pirminis', ['Tinklaraščio įrašas apie atliktą tyrimą', 'Statistikos departamento lentelė', 'Draugo perpasakojimas apie straipsnį', 'Komentaras socialiniame tinkle apie tyrimą']);
+AL('g8a', 'Antraštė skelbia: „Mokslininkai įrodė', ['Iškart pasidalinti su visais draugais', 'Patikrinti, kas tyrė ir ar rašo kiti', 'Patikėti, nes parašyta „mokslininkai“', 'Nusipirkti šokolado prieš kontrolinį']);
+AL('g8a', 'Kas yra refleksija po pristatymo', ['Skaidrių atspausdinimas klasei', 'Apmąstymas, kas pavyko ir ką tobulinti', 'Pateikties ištrynimas po pamokos', 'Klausytojų plojimai po pristatymo']);
+AL('g8a', 'Kaip patikrinti, ar nuotrauka socialiniame tinkle', ['Patikėti, jei ji turi daug „patiktukų“', 'Paieška pagal vaizdą: kur ji buvo anksčiau', 'Pažiūrėti, ar nuotrauka yra spalvota', 'Paklausti draugo, ar jis ją matė']);
+AL('g8a', 'Kas yra dezinformacija', ['Netyčinė klaida žinutėje ar straipsnyje', 'Sąmoningai skleidžiamas melas', 'Reklamos skelbimas apie prekę', 'Moksliniai duomenys apie reiškinį']);
+AL('g8a', 'Kodėl debesyje bendrinamą failą verta bendrinti', ['Taip failas atsidaro greičiau', 'Nuoroda gali patekti pašaliniams', 'Kitaip failas po savaitės ištrinamas', 'Nesvarbu – abu būdai vienodai saugūs']);
+AL('g8a', 'Kurie du patarimai padeda geram žodiniam pristatymui', ['Kalbėti klausytojams, neskaityti skaidrių', 'Skaidrėse surašyti visą savo kalbą', 'Iš anksto repetuoti ir pasitikrinti laiką', 'Kalbėti kuo greičiau, kad spėtum', 'Visą laiką žiūrėti tik į ekraną', 'Naudoti 10 skirtingų animacijų']);
+AL('g8b', 'Kam naudojamas sąrašas (masyvas) programoje', ['Daug reikšmių saugoti po vienu vardu', 'Pakeisti veikėjo kostiumą kitu', 'Groti garsą, kai paspaudžiama', 'Piešti figūras pieštuko blokais']);
+AL('g8c', 'Kodėl Cezario šifras nesaugus', ['Užšifruotas tekstas tampa per ilgas', 'Tik 25 raktai – galima išbandyti visus', 'Jo visai negalima iššifruoti atgal', 'Jis veikia tik su skaičiais, ne raidėmis']);
+AL('g8c', 'Taškinėje diagramoje taškai kyla', ['Ryšio tarp dydžių nėra', 'Teigiamą ryšį: abu dydžiai didėja', 'Neigiamą ryšį tarp dydžių', 'Klaidą surinktuose duomenyse']);
+AL('g8c', 'Vasarą daugiau parduodama ledų', ['Ledų valgymas sukelia nudegimus', 'Abu dalykus lemia karštis ir saulė', 'Nudegimai skatina valgyti daugiau ledų', 'Duomenys klaidingi, taip negali būti']);
+AL('g8c', 'Kuo skiriasi glaudinimas be nuostolių ir su nuostoliais', ['Niekuo – abu atkuria visus duomenis', 'Be nuostolių atkuriama tiksliai, su – ne', 'Su nuostoliais failas tampa didesnis', 'Be nuostolių naudojamas tik muzikai']);
+AL('g8d', 'Ką daryti su sugedusiu senu telefonu', ['Išmesti į bendrą šiukšlių dėžę', 'Atiduoti elektronikos atliekų surinkėjams', 'Užkasti sode, kad neužimtų vietos', 'Sudeginti kartu su kitomis atliekomis']);
+AL('g8d', 'Kodėl prieš skelbiant nuotrauką su draugu', ['Nereikia – nuotrauką darei tu', 'Tai jo duomenys – jis sprendžia', 'Kad būtų daugiau „patiktukų“', 'Kad nuotrauka būtų ryškesnė']);
+AL('g8d', 'Ką daryti, jei grupės pokalbyje kažkas tyčiojasi', ['Prisijungti, kad nebūtum išskirtas', 'Nepalaikyti, išsaugoti įrodymus, pranešti', 'Ištrinti savo paskyrą ir išeiti', 'Nieko – tai ne tavo reikalas']);
+AL('g8d', 'Kas padeda sumažinti akių nuovargį', ['Kas 20 min. 20 s žiūrėti į tolimą daiktą', 'Dirbti tamsoje, kad ekranas mažiau šviestų', 'Padidinti ekrano ryškumą iki pat galo', 'Stengtis kuo rečiau mirksėti dirbant']);
+AL('g8e', 'Surikiavai tik stulpelį „Pažymys“', ['Nieko blogo – viskas liko vietoje', 'Pažymiai atitrūko nuo vardų', 'Visa lentelė buvo ištrinta', 'Pasikeitė visų langelių šriftas']);
+AL('g8e', 'Kurį įrankį naudosi, kad visi pažymiai, mažesni nei 5', ['Filtrą pagal reikšmę', 'Sąlyginį formatavimą', 'Rikiavimą didėjančiai', 'Stulpelinę diagramą']);
+AL('g8f', 'Kas yra modelis', ['Tikslus tikrovės atkartojimas su visomis smulkmenomis', 'Supaprastintas aprašas su svarbiausiomis savybėmis', 'Tik kompiuterinis žaidimas apie tikrovę', 'Paveikslas, nupieštas pagal tikrą daiktą']);
+AL('g8f', 'Kodėl paleidus tą pačią simuliaciją du kartus', ['Programa sugedusi ir veikia netiksliai', 'Naudojami atsitiktiniai skaičiai', 'Kompiuteris pavargsta po pirmo karto', 'Taip negali būti – rezultatai vienodi']);
+AL('g8f', 'Kodėl metro schemoje stotys sujungtos tiesiomis', ['Taip schema atrodo gražiau ir moderniau', 'Keleiviui svarbi stočių tvarka, ne atstumai', 'Taip daug pigiau spausdinti schemą', 'Bėgiai iš tikrųjų yra visiškai tiesūs']);
+AL('g8f', 'Kaip patikrinti, ar modelis geras', ['Palyginti rezultatus su stebėjimais', 'Paleisti modelį vieną kartą', 'Pakeisti modelio spalvas ir šriftą', 'Niekaip – modelio patikrinti negalima']);
+AL('g8g', 'Kuo mašininis mokymasis skiriasi nuo įprasto', ['Niekuo – tai tas pats programavimas', 'Taisyklės randamos iš pavyzdžių, ne parašomos', 'Jis veikia tik telefonuose ir planšetėse', 'Mašininiam mokymuisi nereikia duomenų']);
+AL('g8g', 'Modelis mokytas tik baltų kačių', ['Jis atpažins visas kates be klaidų', 'Jis gali neatpažinti juodų kačių', 'Jis taps greitesnis ir tikslesnis', 'Nieko neįvyks – spalva nesvarbi']);
+AL('g8g', 'Pokalbių robotas pateikė citatą', ['Iš karto naudoti ją savo darbe', 'Patikrinti, ar šaltinis tikrai yra', 'Ištrinti kompiuterį dėl viruso', 'Paklausti roboto, ar jis tikras']);
+AL('g8g', 'Ką reiškia DI šališkumas', ['DI turi savo nuomonę apie sportą ir muziką', 'Dėl netolygių duomenų kai kam veikia prasčiau', 'DI sistema atsako per lėtai', 'Už DI naudojimą visada reikia mokėti']);
+AL('g8g', 'Kuris DI naudojimas mokantis atsakingas', ['Paprašyti visą rašinį ir pateikti kaip savo', 'Paprašyti paaiškinti ir patikrinti vadovėlyje', 'Įkelti klasės draugų nuotraukas be leidimo', 'Įrašyti savo namų adresą ir telefoną']);
+
+// ---------- 9 klasė ----------
+AL('g9a', 'Kodėl logotipą geriau kurti vektorine grafika', ['Jis bus spalvotesnis ir ryškesnis', 'Bet kokio dydžio be kokybės praradimo', 'Jis užims daugiau vietos diske', 'Taip reikalauja autorių teisių įstatymas']);
+AL('g9a', 'Kuo skiriasi RGB ir CMYK spalvų modeliai', ['Niekuo – tai tas pats modelis', 'RGB – ekranams, CMYK – spaudai', 'CMYK naudojamas tik juodai baltai spaudai', 'RGB naudojamas tik spausdintuvuose']);
+AL('g9a', 'Kas yra sluoksniai grafikos programoje', ['Skirtingi failų formatai išsaugojimui', 'Atskirai redaguojami lapai vienas ant kito', 'Šriftai, naudojami tekstui ant paveikslo', 'Spalvų paletė su visais atspalviais']);
+AL('g9c', 'Kuri atmintis išsivalo išjungus', ['SSD diskas kompiuteryje', 'HDD (kietasis diskas)', 'Operatyvioji atmintis (RAM)', 'USB atmintukas kišenėje']);
+AL('g9c', 'Kas yra operacinė sistema', ['Žaidimas, įdiegtas iš karto su kompiuteriu', 'Programa, valdanti įrangą ir kitas programas', 'Antivirusinė programa, sauganti kompiuterį', 'Kompiuterio dalis, esanti pagrindinėje plokštėje']);
+AL('g9c', 'Kam reikalinga tvarkyklė', ['Failams glaudinti į archyvus', 'Kad OS valdytų konkretų įrenginį', 'Virusams surasti ir naikinti', 'Interneto ryšio greičiui didinti']);
+AL('g9c', 'Kodėl svarbu atnaujinti operacinę sistemą', ['Kad pasikeistų darbalaukio fonas', 'Atnaujinimai ištaiso saugumo spragas', 'Kad kompiuteris užimtų daugiau vietos', 'Nesvarbu – sena sistema irgi saugi']);
+AL('g9d', 'Grupės nariai gyvena skirtingose laiko juostose', ['Vien vaizdo skambučius 3 val. nakties', 'Asinchronines: užduočių lentą, komentarus', 'Tik telefono skambučius darbo metu', 'Jokių – kiekvienas dirba atskirai']);
+AL('g9d', 'Kas yra versijų istorija bendrame dokumente', ['Dokumento spausdinimas keliomis kopijomis', 'Ankstesnių versijų peržiūra ir atkūrimas', 'Viso dokumento šrifto pakeitimas', 'Automatinis rašybos klaidų tikrinimas']);
+AL('g9d', 'Kokio aukščio turėtų būti kėdė', ['Kuo žemesnė, kad būtų stabiliau', 'Keliai ~90° kampu, pėdos ant grindų', 'Kuo aukštesnė, kad matytum ekraną', 'Nesvarbu – svarbu tik ekranas']);
+AL('g9d', 'Kuri priemonė padeda komandai planuoti užduotis', ['Užduočių lenta (pvz., Trello)', 'Skaičiuotuvas su istorija', 'Piešimo programa su sluoksniais', 'Garso grotuvas su sąrašais']);
+AL('g9e', 'Kuris laukas geriausiai tinka mokinių lentelės pirminiu raktu', ['Mokinio vardas', 'Mokinio pavardė', 'Mokinio ID numeris', 'Klasė (pvz., 9A)']);
+AL('g9e', 'Ką daro DNS', ['Šifruoja ryšį su svetaine', 'Domeno vardą paverčia IP adresu', 'Saugo naršyklės slaptažodžius', 'Spausdina atidarytus tinklalapius']);
+AL('g9e', 'Kodėl duomenys internete siunčiami paketais', ['Taip duomenys atrodo tvarkingiau ir gražiau', 'Dalys keliauja patikimiau, prarastą galima persiųsti', 'Kad niekas pakeliui negalėtų jų perskaityti', 'Nes taip reikalauja DNS sistema ir serveriai']);
+AL('g9f', 'Kodėl ši programa niekada nesibaigs', ['Nes x reikšmė per didelė cikle', 'x cikle nekeičiamas – sąlyga visada tiesa', 'Nes išvedimo eilutėje trūksta endl', 'Ji baigsis lygiai po 5 kartojimų']);
+AL('g9f', 'Kokia klaida šioje programoje', ['Neteisinga ciklo sąlyga i <= 10', 'Kintamajam suma nepriskirtas 0', 'Cikle trūksta sakinio i++', 'Klaidų nėra, programa teisinga']);
+AL('g9g', 'Stulpelinėje diagramoje ašis prasideda nuo 95', ['Jokios – taip net aiškiau matyti', 'Skirtumas atrodo didesnis nei yra', 'Diagramoje per mažai spalvų', 'Diagramoje trūksta legendos']);
+AL('g9g', 'Kodėl trimatė skritulinė diagrama gali klaidinti', ['Ji per spalvinga ir blaško', 'Priekinės dalys atrodo didesnės', 'Ją sunku gražiai atspausdinti', 'Ji neturi jokio pavadinimo']);
+AL('g9g', 'Nori parodyti, ar mokiniai, kurie daugiau miega', ['Skritulinę diagramą', 'Taškinę (sklaidos)', 'Stulpelinę diagramą', 'Žemėlapio diagramą']);
+
+// ---------- 10 klasė ----------
+AL('g10a', 'Kas atsitiks su šiuo ciklu', ['Išves 01234 ir baigsis', 'Ciklas begalinis – i nesikeičia', 'Nieko neišves, ciklas praleidžiamas', 'Programa visai nesikompiliuos']);
+AL('g10b', 'Kaip veikia išrinkimo rikiavimas', ['Lygina ir sukeičia gretimus elementus', 'Randa mažiausią likusį ir padeda į vietą', 'Atsitiktinai maišo, kol tampa tvarkinga', 'Ištrina pasikartojančius elementus']);
+AL('g10b', 'Kodėl dvejetainė paieška veikia tik surikiuotame', ['Taip tiesiog nurodyta C++ standarte', 'Atmesti pusę galima tik žinant tvarką', 'Nes nesurikiuotas masyvas per ilgas', 'Ji veikia bet kuriame masyve']);
+AL('g10c', 'Kuo mašininis mokymasis skiriasi nuo tradicinio', ['Niekuo – tai tas pats programavimas', 'Modelis taisyklių išmoksta iš pavyzdžių', 'Jam visai nereikia kompiuterio', 'Jis visada pateikia teisingą atsakymą']);
+AL('g10c', 'Kas yra prižiūrimasis mokymasis', ['Kai mokytojas stebi mokinius pamokoje', 'Mokymasis iš pavyzdžių su atsakymais', 'Kai modelis mokosi visai be duomenų', 'Kai visa programa rašoma ranka']);
+AL('g10c', 'Kuo skiriasi simetrinis ir asimetrinis', ['Niekuo – abu naudoja tą patį vieną raktą', 'Simetrinis – vienas raktas, asimetrinis – du', 'Asimetrinis visada daug greitesnis už simetrinį', 'Simetrinis šifruoja tik skaičius, ne tekstą']);
+AL('g10c', 'Kas yra DI „haliucinacija“', ['Ekrano mirgėjimas dirbant su DI', 'Įtikinamas, bet išgalvotas atsakymas', 'Virusas, apsimetantis pokalbių robotu', 'Labai greitas DI atsakymas']);
+AL('g10c', 'Kodėl DI modelis gali būti šališkas', ['Nes kompiuteris turi savo nuomonę', 'Jis perima mokymo duomenų šališkumą', 'Nes jis per greitai skaičiuoja', 'DI niekada nebūna šališkas']);
+AL('g10d', 'Kam skirtas atributas alt žymėje', ['Paveikslo dydžiui pikseliais nurodyti', 'Paveikslą aprašančiam tekstui', 'Paveikslo rėmelio spalvai nustatyti', 'Nuorodai į kitą puslapį']);
+AL('g10d', 'Kas yra dviejų veiksnių patvirtinimas', ['Du skirtingi slaptažodžiai iš eilės', 'Be slaptažodžio – dar kodas telefone', 'Dviejų kompiuterių naudojimas kartu', 'Dvi antivirusinės programos kartu']);
+AL('g10d', 'Kurią žymą naudotum nuorodai', ['<img src="...">', '<a href="...">', '<p class="...">', '<h1 id="...">']);
+AL('g10d', 'Kam skirtas CSS', ['Tinklalapio turiniui ir struktūrai', 'Išvaizdai: spalvoms, šriftams', 'Duomenų bazių užklausoms rašyti', 'Interneto serveriui paleisti']);
+AL('g10d', 'Kodėl paveikslui HTML nurodomas alt', ['Kad puslapis atrodytų gražiau', 'Kad ekrano skaityklė pasakytų, kas jame', 'Kad paveikslas būtų rodomas didesnis', 'Nereikia – tai neprivaloma ir nenaudinga']);
+AL('g10e', 'Ką leidžia atvirojo kodo licencija', ['Tik naudoti programą, bet nematyti jos kodo', 'Naudoti, matyti, keisti ir platinti kodą', 'Nieko – tik pažiūrėti programos aprašą', 'Tik parduoti programą kitiems žmonėms']);
+AL('g10e', 'Kuris veiksmas mažina skaitmeninių technologijų poveikį', ['Kasmet pirkti naujausią telefoną', 'Ilgiau naudoti ir taisyti įrenginius', 'Palikti įjungtus visus įrenginius naktį', 'Saugoti debesyje nereikalingus vaizdo įrašus']);
+AL('g10e', 'Kokią teisinę galią turi kvalifikuotas', ['Jokios – tai tik paveikslėlis', 'Tokią pat kaip ranka rašytas parašas', 'Galioja visur, išskyrus ES šalis', 'Galioja tik el. laiškams pasirašyti']);
+AL('g10e', 'Mokykla nori įrengti kameras klasėse', ['Duomenų mažinimo ir proporcingumo', 'Spalvų ir vaizdo kokybės', 'Duomenų perdavimo greitumo', 'Reklamos ir rinkodaros']);
+AL('g10f', 'Kas negerai šiame kode', ['Nieko – kodas visiškai teisingas', 'Kreipiamasi į a[5] – už masyvo ribų', 'Išvedant trūksta endl eilutės gale', 'Masyvas per trumpas penkiems skaičiams']);
+AL('g10f', 'Kuo skiriasi cin >> s ir getline', ['Niekuo – abu skaito visą eilutę', 'cin >> s – iki tarpo, getline – visą eilutę', 'getline nuskaito tik skaičius', 'cin >> s nuskaito visą failą iš karto']);
+AL('g10g', 'Skambina „banko saugumo tarnyba“', ['Pasakyti kodą, nes skambina bankas', 'Padėti ragelį ir skambinti bankui pačiam', 'Pasakyti tik pusę kodo dėl saugumo', 'Paprašyti perskambinti vėliau vakare']);
+AL('g10g', 'Kodėl tą patį slaptažodį naudoti keliose', ['Toks slaptažodis greičiau pasensta', 'Nutekėjęs jis bus bandomas kitur', 'Svetainės to neleidžia ir blokuoja', 'Nepavojinga, jei jis ilgas']);
+AL('g10g', 'Ką reiškia taisyklė 3–2–1', ['3 slaptažodžiai, 2 paskyros, 1 telefonas', '3 kopijos, 2 laikmenos, 1 kitoje vietoje', '3 antivirusinės, 2 ugniasienės, 1 VPN', '3 kartus per dieną daryti kopiją']);
+
+// paaiškinimai variantams, kurių prasmė patikslinta
+const ALW = [
+  ['ii3', 'Kaip išvesti realųjį skaičių x su lygiai dviem', 3, 'Skaičius nupjaunamas, o ne apvalinamas, ir ne visada išvedami 2 skaitmenys: 3.10 bus išvesta kaip 3.1.'],
+  ['g6d', 'Kuris slaptažodis saugiausias', 0, 'Iš eilės einantys skaitmenys – vieni dažniausių slaptažodžių, jie atspėjami iškart.'],
+  ['ii4', 'Kurią funkcijos antraštę rinktis, jei funkcija turi grąžinti ir sumą, ir vidurkį', 2, 'Grąžinamas tik vidurkis, o suma be & būtų kopija – jos reikšmė neišliktų.'],
+  ['ii4', 'Kurią funkcijos antraštę rinktis, jei funkcija turi grąžinti ir sumą, ir vidurkį', 0, 'Grąžina tik vieną reikšmę, o vid be & būtų kopija.'],
+  ['ii4', 'Kuri funkcijos antraštė tinka funkcijai, kuri suskaičiuoja ir per parametrą grąžina gyvūnų', 3, 'Grąžina tik vieną reikšmę, o s be & – tik kopija, rūšių skaičiaus išvis negrąžina.'],
+  ['ii4', 'Kuri funkcijos antraštė tinka funkcijai, kuri suskaičiuoja ir per parametrą grąžina gyvūnų', 0, 'int grąžina tik vieną reikšmę, o rusys be & – tik kopija.'],
+];
+
+// pritaikyti atsakymų ilgių išlyginimą
+(() => { const hs = q => q.q + (q.blocks ? ' ' + q.blocks.split('\n').map(s => s.trim()).join(' / ') : ''); ALL.forEach(([m, k, a]) => { const mod = MODS.find(x => x.id === m); if (!mod) return; const q = mod.qs.find(q => hs(q).startsWith(k) && (q.t === 'mc' || q.t === 'multi') && q.a.length === a.length); if (q) q.a = a; }); })();
+ALW.forEach(([m, k, j, t]) => { const q = MODS.find(x => x.id === m)?.qs.find(q => q.q.startsWith(k)); if (q && q.w && q.w[j] !== null) q.w[j] = t; });
 
 // ===== C++ kodo paaiškinimas eilutė po eilutės ir vykdymo lentelė =====
 const cxHash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
