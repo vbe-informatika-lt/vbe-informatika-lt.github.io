@@ -11045,7 +11045,8 @@ function clsPart(c) {
 }
 const partKey = p => p == null ? null : (/^g/.test(p) ? p : +p);
 function lessonSeq(p) { const out = []; planMods(partKey(p)).forEach(m => planLessons(m).forEach((l, i, a) => out.push({ m, l, i, n: a.length }))); return out; }
-const lesTitle = x => x.l.review ? 'Įtvirtinimas ir kontrolinis' : (t => (t.length ? t : x.l.secs).map(s => s.t).join('; '))(x.l.secs.filter(s => !/^Naudingi vaizdo įrašai/.test(s.t)));
+const joinT = a => a.map(t => String(t).trim()).filter(Boolean).map((t, i, A) => i < A.length - 1 && !/[.?!…]$/.test(t) ? t + '.' : t).join(' ');
+const lesTitle = x => x.l.review ? 'Įtvirtinimas ir kontrolinis' : (t => joinT((t.length ? t : x.l.secs).map(s => s.t)))(x.l.secs.filter(s => !/^Naudingi vaizdo įrašai/.test(s.t)));
 const lesItems = x => { const q = x.l.qs.filter(gradable).map(q => ({ t: 'q', id: q.qid })); return q.length ? q : x.m.qs.some(gradable) ? [{ t: 'r', m: x.m.id, n: Math.min(5, x.m.qs.filter(gradable).length) }] : []; };
 async function lessonAssign(clsId, x, btn) {
   if (!clsId) { location.hash = 'mokytojas'; return; }
@@ -11654,13 +11655,13 @@ function lessonDiary(x) {
   const lc = s => s ? s[0].toLowerCase() + s.slice(1) : s;
   if (l.review) return {
     tema: `${m.title}: įtvirtinimas ir kontrolinis darbas`,
-    klase: `Kartojama tema „${m.title}“: ${((PM[m.id] || {}).goals || m.sum).slice(0, 3).map(lc).join('; ')}. Rašomas kontrolinis darbas.`,
+    klase: `Kartojama ir apibendrinama tema „${m.title}“, rašomas kontrolinis darbas.`,
     namu: `Peržiūrėti kontrolinio darbo klaidas ir pakartoti tai, kas nepavyko (${host}, skiltis „Mano klaidos“).`,
   };
   const nq = l.qs.length;
   return {
     tema: lesTitle(x),
-    klase: `Nagrinėjama: ${secT.map(lc).join('; ')}. Aptariami pavyzdžiai${nq ? `, sprendžiami praktiniai klausimai (${Math.min(nq, 4)})` : ''}${nq >= 2 ? ', atliekamas išėjimo bilietas' : ''}.`,
+    klase: `${secT.length > 1 ? 'Nagrinėjamos potemės' : 'Nagrinėjama potemė'} ${(q => q.length > 1 ? q.slice(0, -1).join(', ') + ' ir ' + q[q.length - 1] : q[0])(secT.map(t => `„${t}“`))}, aptariami pavyzdžiai${nq ? `, sprendžiami praktiniai klausimai (${Math.min(nq, 4)})` : ''}${nq >= 2 ? ', atliekamas išėjimo bilietas' : ''}.`,
     namu: tasks.length && i >= n - 2 ? `Atlikti programavimo užduotį „${tasks[0].title || tasks[0].id}“ (${host}, tema „${m.title}“).`
       : `Pakartoti teoriją „${secT[0] || m.title}“ ir atsakyti į temos „${m.title}“ klausimus (${host}).`,
   };
@@ -11681,7 +11682,7 @@ function lessonDiaryBind(root) {
 // Kiekvienas temos klausimas priskiriamas potemei (pamokai), kurioje jis naudojamas pamokų plane.
 function wkGroups(m) {
   const ls = typeof planLessons === 'function' ? planLessons(m) : [], map = new Map(), G = [];
-  ls.forEach(l => { if (l.review || !l.qs.length) return; const t = (s => (s.length ? s : l.secs).map(x => x.t).join('; '))(l.secs.filter(x => !/^Naudingi vaizdo įrašai/.test(x.t))); const g = { t, sec: l.secs[0]?.t || '', qi: [] }; G.push(g); l.qs.forEach(q => { const i = m.qs.indexOf(q); if (i >= 0 && !map.has(i)) { map.set(i, g); g.qi.push(i); } }); });
+  ls.forEach(l => { if (l.review || !l.qs.length) return; const t = (s => joinT((s.length ? s : l.secs).map(x => x.t)))(l.secs.filter(x => !/^Naudingi vaizdo įrašai/.test(x.t))); const g = { t, sec: l.secs[0]?.t || '', qi: [] }; G.push(g); l.qs.forEach(q => { const i = m.qs.indexOf(q); if (i >= 0 && !map.has(i)) { map.set(i, g); g.qi.push(i); } }); });
   const rest = m.qs.map((q, i) => i).filter(i => !map.has(i));
   if (rest.length) G.push({ t: G.length ? 'Kiti temos klausimai' : m.title, sec: '', qi: rest });
   return G.filter(g => g.qi.some(i => gradable(m.qs[i])));
@@ -11818,27 +11819,27 @@ const AXG = { vaiz: 'Išvaizda ir skaitymas', mok: 'Mokymasis' };
 
 // ---------- Specialiųjų poreikių profiliai (diagnozės pavadinimą mato tik mokytojas) ----------
 const SEN = [
-  { k: 'dysl', t: 'Disleksija (skaitymo sutrikimas)', f: { read: 1, font: 'l', tts: 1, opts3: 1, time: 1, theorykey: 1 },
+  { k: 'dysl', s: 'Disleksija', i: '📖', t: 'Disleksija (skaitymo sutrikimas)', f: { read: 1, font: 'l', tts: 1, opts3: 1, time: 1, theorykey: 1 },
     tips: ['Teoriją pateikite trumpomis dalimis, leiskite klausytis (🔊) ar skaitykite kartu.', 'Vertinkite turinį, o ne rašybą; ilgas sąlygas paaiškinkite žodžiu.', 'Duokite daugiau laiko ir mažiau teksto skaidrėse.'] },
-  { k: 'dysg', t: 'Rašymo sutrikimas (disgrafija)', f: { big: 1, time: 1, opts3: 1 },
+  { k: 'dysg', s: 'Disgrafija', i: '✍️', t: 'Rašymo sutrikimas (disgrafija)', f: { big: 1, time: 1, opts3: 1 },
     tips: ['Leiskite atsakyti žodžiu arba pasirinkimu vietoje ilgo rašymo.', 'Programavime leiskite naudoti šablonus ir kodo papildymą.', 'Nevertinkite rašto tvarkingumo.'] },
-  { k: 'dysc', t: 'Diskalkulija (matematinių gebėjimų sutrikimas)', f: { hints: 1, time: 1, theorykey: 1 },
+  { k: 'dysc', s: 'Diskalkulija', i: '🔢', t: 'Diskalkulija (matematinių gebėjimų sutrikimas)', f: { hints: 1, time: 1, theorykey: 1 },
     tips: ['Leiskite naudotis skaičiuotuvu ir formulių atmintine.', 'Skaičiavimo uždavinius rodykite su išspręstu pavyzdžiu šalia.', 'Dvejetainius skaičius aiškinkite su bitų tikrintuvu, ne mintinai.'] },
-  { k: 'adhd', t: 'Dėmesio ir aktyvumo sutrikimas (ADHD)', f: { core: 1, breaks: 1, hints: 1, calm: 1, theorykey: 1 },
+  { k: 'adhd', s: 'ADHD', i: '🎯', t: 'Dėmesio ir aktyvumo sutrikimas (ADHD)', f: { core: 1, breaks: 1, hints: 1, calm: 1, theorykey: 1 },
     tips: ['Darbą skaidykite į trumpas (5–10 min.) dalis su aiškiu tikslu.', 'Klausimus spręskite po vieną ekrane, darykite trumpas pertraukas.', 'Pasodinkite arčiau mokytojo, dažniau teikite grįžtamąjį ryšį.'] },
-  { k: 'asd', t: 'Autizmo spektro sutrikimas', f: { calm: 1, time: 1, breaks: 1 },
+  { k: 'asd', s: 'Autizmas', i: '🧩', t: 'Autizmo spektro sutrikimas', f: { calm: 1, time: 1, breaks: 1 },
     tips: ['Pamokos pradžioje parodykite pamokos eigą ir laikykitės jos.', 'Iš anksto įspėkite apie pokyčius; nurodymus pateikite raštu ir tiesiogiai.', 'Leiskite dirbti ramioje vietoje, venkite netikėtų garsų.'] },
-  { k: 'vis', t: 'Regos sutrikimas', f: { font: 'xl', contrast: 1, tts: 1, big: 1, time: 1 },
+  { k: 'vis', s: 'Rega', i: '👁️', t: 'Regos sutrikimas', f: { font: 'xl', contrast: 1, tts: 1, big: 1, time: 1 },
     tips: ['Pasodinkite arti ekrano, tekstą skaitykite garsiai.', 'Dalinamąją medžiagą padidinkite; diagramas apibūdinkite žodžiais.', 'Leiskite naudoti ekrano didinimą ir skaitymą balsu.'] },
-  { k: 'hear', t: 'Klausos sutrikimas', f: { theorykey: 1 },
+  { k: 'hear', s: 'Klausa', i: '👂', t: 'Klausos sutrikimas', f: { theorykey: 1 },
     tips: ['Svarbiausius nurodymus pateikite raštu (ekrane ar lentoje).', 'Kalbėkite atsisukę į mokinį, nesislėpkite už ekrano.', 'Vaizdo įrašams naudokite subtitrus.'] },
-  { k: 'speech', t: 'Kalbos ir komunikacijos sutrikimai', f: { tts: 1, opts3: 1 },
+  { k: 'speech', s: 'Kalba', i: '💬', t: 'Kalbos ir komunikacijos sutrikimai', f: { tts: 1, opts3: 1 },
     tips: ['Leiskite atsakyti raštu ar pasirinkimu vietoje žodinio atsakymo.', 'Neskubinkite, duokite laiko suformuluoti mintį.', 'Naujas sąvokas pateikite su paveikslėliu ar pavyzdžiu.'] },
-  { k: 'intel', t: 'Lengvas intelekto sutrikimas / bendrieji mokymosi sunkumai', f: { core: 1, opts3: 1, hints: 1, tts: 1, time: 1, breaks: 1, theorykey: 1, font: 'l' },
+  { k: 'intel', s: 'Mokymosi sunkumai', i: '🌱', t: 'Lengvas intelekto sutrikimas / bendrieji mokymosi sunkumai', f: { core: 1, opts3: 1, hints: 1, tts: 1, time: 1, breaks: 1, theorykey: 1, font: 'l' },
     tips: ['Siekite pagrindinių temos tikslų – naudokite trumpesnius klausimynus.', 'Kiekvieną naują dalyką rodykite su konkrečiu pavyzdžiu ir pakartokite.', 'Vertinkite pažangą individualiai, girkite už pastangas.'] },
-  { k: 'motor', t: 'Judesio sutrikimas', f: { big: 1, time: 1 },
+  { k: 'motor', s: 'Judesys', i: '🖐️', t: 'Judesio sutrikimas', f: { big: 1, time: 1 },
     tips: ['Leiskite naudotis klaviatūra (1–9, Enter) vietoje pelės.', 'Duokite daugiau laiko užduotims, kuriose daug rašoma.', 'Užtikrinkite patogią darbo vietą.'] },
-  { k: 'emo', t: 'Emocijų ir elgesio sutrikimai', f: { calm: 1, breaks: 1 },
+  { k: 'emo', s: 'Emocijos', i: '💛', t: 'Emocijų ir elgesio sutrikimai', f: { calm: 1, breaks: 1 },
     tips: ['Aiškiai susitarkite dėl taisyklių ir laikykitės jų nuosekliai.', 'Pastebėkite ir pagirkite gerą elgesį bei pastangas.', 'Leiskite trumpai pailsėti, jei mokinys susijaudina.'] },
 ];
 const senFlags = keys => keys.reduce((f, k) => { const s = SEN.find(x => x.k === k); if (s) for (const [a, v] of Object.entries(s.f)) { if (a === 'font') { if (!f.font || v === 'xl') f.font = v; } else f[a] = 1; } return f; }, {});
@@ -11911,7 +11912,8 @@ const senOf = sid => (P.sen || {})[sid]?.p || [];
 function senBadge(r) {
   const p = senOf(r.id), f = SUPMAP[r.id] || {}, n = Object.keys(f).length;
   if (!p.length && !n) return '<button type="button" class="sm senb" data-sen="' + r.id + '">+ Pritaikyti</button>';
-  return `<button type="button" class="sm senb on" data-sen="${r.id}" title="${esc(p.map(k => SEN.find(s => s.k === k)?.t).filter(Boolean).join(', '))}">♿ ${p.length ? esc(p.map(k => (SEN.find(s => s.k === k)?.t || '').split(' ')[0]).join(', ')) : 'Pritaikyta'}</button>`;
+  const lab = k => { const x = SEN.find(s => s.k === k); return x ? `${x.i} ${x.s}` : ''; };
+  return `<button type="button" class="sm senb on" data-sen="${r.id}" title="${esc(p.map(k => SEN.find(s => s.k === k)?.t).filter(Boolean).join(', '))}">${p.length ? esc(p.length > 2 ? p.map(k => SEN.find(s => s.k === k)?.i || '').join(' ') : p.map(lab).join(', ')) : '⚙️ Pritaikyta'}</button>`;
 }
 function senPanel(r, cur, done) {
   const box = document.getElementById('senbox'); if (!box) return;
@@ -11920,7 +11922,7 @@ function senPanel(r, cur, done) {
     box.innerHTML = `<div class="senp" role="dialog" aria-label="Pritaikymai: ${esc(r.display_name)}"><button type="button" class="hmx" aria-label="Uždaryti">×</button>
     <h3>Pritaikymai: ${esc(r.display_name)}</h3>
     <p class="muted">Pasirinkite mokinio specialiuosius ugdymosi poreikius – pritaikymai bus parinkti automatiškai, juos galite pakoreguoti. <b>Mokinys apie tai nemato jokių nustatymų ar užrašų</b> – jam tiesiog taip atrodo ir veikia svetainė. Poreikio pavadinimas saugomas tik jūsų paskyroje.</p>
-    <fieldset><legend>Poreikiai</legend><div class="sengrid">${SEN.map(s => `<label class="ck"><input type="checkbox" data-sk="${s.k}" ${keys.includes(s.k) ? 'checked' : ''}> ${esc(s.t)}</label>`).join('')}</div></fieldset>
+    <fieldset><legend>Poreikiai</legend><div class="sengrid">${SEN.map(s => `<label class="ck"><input type="checkbox" data-sk="${s.k}" ${keys.includes(s.k) ? 'checked' : ''}> ${s.i} ${esc(s.t)}</label>`).join('')}</div></fieldset>
     <fieldset><legend>Pritaikymai mokiniui</legend>${axFieldsHTML(flags, 'sf')}</fieldset>
     ${keys.length ? `<details class="sentips" open><summary><b>Rekomendacijos pamokoje</b></summary>${keys.map(k => { const s = SEN.find(x => x.k === k); return `<p><b>${esc(s.t)}</b></p><ul>${s.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`; }).join('')}</details>` : ''}
     <div class="row"><button type="button" class="pri" id="sensave">Išsaugoti</button>${keys.length || Object.keys(flags).length ? '<button type="button" id="senclr">Panaikinti visus pritaikymus</button>' : ''}<span id="senmsg" aria-live="polite"></span></div></div>`;
@@ -11956,7 +11958,7 @@ function senLessonHTML() {
   const cls = typeof TV !== 'undefined' && TV ? TV.cls : null; if (!cls) return '';
   const st = Object.entries(P.sen || {}).filter(([, v]) => v.c === cls && v.p?.length); if (!st.length) return '';
   const keys = [...new Set(st.flatMap(([, v]) => v.p))];
-  return `<details class="st sendiff" open><summary><b>♿ Diferencijavimas šioje klasėje (${st.length} mok.)</b></summary>
+  return `<details class="st sendiff" open><summary><b>🤝 Diferencijavimas šioje klasėje (${st.length} mok.)</b></summary>
     <ul>${st.map(([, v]) => `<li><b>${esc(v.n)}</b> – ${esc(v.p.map(k => SEN.find(s => s.k === k)?.t).filter(Boolean).join(', '))}</li>`).join('')}</ul>
     ${keys.map(k => { const s = SEN.find(x => x.k === k); return s ? `<p><b>${esc(s.t)}:</b></p><ul>${s.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''; }).join('')}
     <p class="muted">Šiems mokiniams svetainė prisitaiko automatiškai (didesnis tekstas, mažiau variantų, trumpesni klausimynai, daugiau laiko ir kt.) – mokiniai to nemato kaip atskirų nustatymų.</p></details>`;
@@ -12012,7 +12014,7 @@ function tourSteps() {
     S('2. Kita pamoka', '<p>Kortelė <b>„Kita pamoka“</b> rodo, kurią pamoką vesti pagal metų planą: <b>▶ Rodyti klasei</b> (teorija ekrane), <b>📝 Priskirti klausimus</b> ir <b>Pamokos planas</b>. Po pamokos paspauskite „Pamoka įvyko“.</p>'),
     S('3. Pasiruošimas pamokai', '<p><b>🎓 Mano pasiruošimas</b> – prieš kiekvieną pamoką: atmintinė, dažnos mokinių klaidos ir savitikra. Taip nieko nepamiršite, o kortelė parodys, ar jau pasiruošėte.</p>'),
     S('4. Užduotys ir kontroliniai', '<p><b>+ Nauja užduotis</b> – klasės ar namų darbas; <b>⚡ Kontrolinis</b> – sugeneruojamas iš temų su A/B variantais. Atsakymai tikrinami automatiškai, o po kontrolinio gausite planą, ką kartoti.</p>'),
-    S('5. Mokinių pažanga ir pritaikymai', '<p>Skiltyje <b>„Mokiniai“</b> – klasės žemėlapis (spalvos rodo, kas kurią temą moka), kaupiamasis įvertinimas ir <b>♿ pritaikymai</b> specialiųjų poreikių mokiniams: pasirinkus poreikį, svetainė mokiniui prisitaiko pati.</p>'),
+    S('5. Mokinių pažanga ir pritaikymai', '<p>Skiltyje <b>„Mokiniai“</b> – klasės žemėlapis (spalvos rodo, kas kurią temą moka), kaupiamasis įvertinimas ir <b>pritaikymai</b> (mygtukas prie mokinio rodo jo poreikio ženkliuką, pvz., 📖 disleksija, 🎯 ADHD) specialiųjų poreikių mokiniams: pasirinkus poreikį, svetainė mokiniui prisitaiko pati.</p>'),
       S('6. PowerPoint, dienynas ir silpnosios vietos', '<p>Pamokos plane ir kortelėje „Kita pamoka“: <b>⬇ PowerPoint</b> – redaguojamas pamokos pristatymas, <b>📒 Dienynui</b> – paruošta pamokos tema, klasės darbas ir namų darbai (mygtukas „Kopijuoti“). Mokinio eilutėje „Detaliau“ → <b>🔍 Silpnosios vietos</b> – ataskaita, kurių potemių mokinys nemoka ir kur klysta; klasės žemėlapyje paspaudus temą – visos klasės silpnosios vietos.</p>'),
   ].concat(adm ? [S('7. Administravimas', '<p>Jūs – administratorius. Kolegos registruojasi kaip mokytojai, o jūs juos patvirtinate mygtuku <b>„Administravimas“</b> viršuje. Jie matys tik savo klases.</p>')] : []).concat([
     S('Pritaikykite sau', '<p><b>⚙ Sąranka</b> (viršuje) – pradžios puslapis, klasių tvarka ir tema. Įvadą bet kada galima paleisti iš naujo ten pat.</p>', 'settings'),
