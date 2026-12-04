@@ -814,6 +814,11 @@ body.wkopen{overflow:hidden}
 .wkact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
 @media print{body.wkopen>*:not(.wkov){display:none!important}.wkov{position:static;background:none;padding:0;display:block}.wkdlg{box-shadow:none;max-width:none;padding:0}.wkov .np{display:none!important}.wkd{display:block}}
 .hlp{display:grid;gap:10px;max-width:860px}.hlpc{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--bg)}.hlpc summary{cursor:pointer;font-weight:700;font-size:17px}.hlpc .prose{margin-top:8px}
+.axttsw{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.qh .axttsw{margin:0 0 0 auto;flex:none}
+.fbx .axttsw{margin:6px 0 0}
+.axread{background:color-mix(in srgb,#facc15 35%,var(--bg))!important;outline:3px solid #facc15;outline-offset:2px;border-radius:6px;transition:background .2s}
+.axnote{font-size:13px;color:var(--mut);flex-basis:100%}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -10137,7 +10142,7 @@ function assignIntro(asg, sub, again) {
    <li>Terminas: <b>${fmtDT(asg.due_at)}</b>${late ? ' – <span class="badt">jau praėjo. Darbą pateikti dar galima, bet jis bus pažymėtas kaip pavėluotas.</span>' : ` (${leftTxt(asg.due_at)}).`}</li>
    ${asg.time_limit ? `<li>Laiko limitas: <b>${typeof axAll === 'function' && axAll().time ? Math.round(asg.time_limit * 1.5) : asg.time_limit} min.</b> Laikas pradedamas skaičiuoti paspaudus „Pradėti“ ir nesustoja, net jei uždarysi naršyklę. Pasibaigus laikui, darbas pateikiamas automatiškai.</li>` : ''}
    <li>${asg.single_attempt ? '<b>Galimas tik vienas bandymas</b> – pateikus darbo pakeisti nebegalėsi.' : 'Galima spręsti kelis kartus – įskaitomas geriausias rezultatas.'}</li>
-   <li>${o.hide && !asg.revealed ? 'Pateikęs matysi tik surinktus taškus. Teisingus atsakymus mokytojas parodys vėliau.' : 'Pateikęs matysi, į kuriuos klausimus atsakei teisingai.'}</li>
+   <li>${o.hide && !asg.revealed ? 'Pateikus darbą, bus matomi tik surinkti taškai. Teisingus atsakymus mokytojas parodys vėliau.' : 'Pateikus darbą, bus matyti, į kuriuos klausimus atsakyta teisingai.'}</li>
    ${nt ? '<li>Programavimo užduotį spręsk savo aplinkoje: nukopijuok pateiktus duomenis į failą, paleisk programą ir įklijuok rezultatų failo turinį.</li>' : ''}
    <li>Atsakymai išsaugomi automatiškai – nutrūkus ryšiui galėsi tęsti.</li></ul></div>
   <div class="row"><button id="ago2" class="pri big">${sub && !again ? 'Tęsti' : again ? 'Spręsti dar kartą' : 'Pradėti'}</button></div><p id="amsg2" class="badt" aria-live="polite"></p>`;
@@ -10419,7 +10424,7 @@ function mistakesPage() {
   const due = rvDue(), all = rvAll(), list = RVALL ? all : due;
   const later = all.length - due.length, done = Object.values(P.rv || {}).filter(v => v.done).length;
   main.innerHTML = `<section class="thead"><h1>Klaidų kartojimas</h1>
-  <p class="lede">Čia patenka klausimai, į kuriuos atsakei neteisingai – temose ir bandomuosiuose egzaminuose. Atsakęs teisingai, klausimą vėl pamatysi po 1, 3 ir 7 dienų. Po trečio teisingo atsakymo jis laikomas išmoktu.</p></section>
+  <p class="lede">Čia patenka klausimai, į kuriuos atsakei neteisingai – temose ir bandomuosiuose egzaminuose. Atsakius teisingai, klausimas vėl parodomas po 1, 3 ir 7 dienų. Po trečio teisingo atsakymo jis laikomas išmoktu.</p></section>
   <div class="next"><div class="ncard"><span class="nk">Šiandien</span><b>${due.length}</b><span>laukia kartoti</span></div><div class="ncard"><span class="nk">Vėliau</span><b>${later}</b><span>kartosi kitomis dienomis</span></div><div class="ncard"><span class="nk">Išmokta</span><b>${done}</b><span>klausimų nebekartosi</span></div></div>
   ${all.length ? `<div class="row"><button type="button" id="rvt" class="${RVALL ? '' : 'pri'}">${RVALL ? 'Rodyti tik šiandienos' : `Kartoti visus (${all.length})`}</button></div>` : ''}
   <div id="rvl"></div>`;
@@ -10553,7 +10558,7 @@ async function assignGenPage() {
   const BR = await bankLoad(), BANK = BR.list || [];
   const parts = [...GRADES, 1, 2];
   main.innerHTML = `<section class="thead"><p class="kicker"><a href="#mokytojas">Mokytojo skydelis</a></p><h1>Sugeneruoti kontrolinį</h1>
-  <p class="lede">Pasirinkite temas ir klausimų skaičių – kontrolinis bus sudarytas automatiškai iš svetainės klausimų, klausimų su unikaliais skaičiais ir (jei norite) jūsų banko. Sukūrę galėsite jį peržiūrėti ir išspausdinti.</p></section>
+  <p class="lede">Pasirinkite temas ir klausimų skaičių – kontrolinis bus sudarytas automatiškai iš svetainės klausimų, klausimų su unikaliais skaičiais ir (jei norite) jūsų banko. Sukūrus jį bus galima peržiūrėti ir išspausdinti.</p></section>
   <form id="gf" class="anf" novalidate><div class="steps2">
    <div class="st"><h3>1. Temos</h3><div class="row"><label>Klasė<select id="gp">${parts.map(p => `<option value="${p}">${PART[p].name}</option>`).join('')}</select></label></div><div id="gtops" class="qpick"></div></div>
    <div class="st"><h3>2. Apimtis ir taisyklės</h3>
@@ -11069,7 +11074,7 @@ function todayCardHTML(cur) {
   <h2>${esc(lesTitle(x))}</h2><p class="muted">Tema: ${esc(x.m.title)} · ${x.i + 1} pamoka iš ${x.n}</p>
   <div class="row"><a class="btn pri big" href="#rodyti-${id}">▶ Rodyti klasei</a>${x.l.review ? '<a class="btn big" href="#uzd-generuoti">⚡ Sugeneruoti kontrolinį</a>' : `<button type="button" class="big" id="tdasg">📝 Priskirti klausimus (${nq})</button>`}<a class="btn big" href="#pamoka-${id}">Pamokos planas</a><button type="button" class="big" id="tdppt">⬇ PowerPoint</button></div>
   ${lessonDiaryHTML(x)}
-  ${(st => `<a class="tdprep ${st.cls}" href="#pasiruosk-${id}"><span>🎓 ${st.k === 'ok' ? 'Jūs pasiruošę šiai pamokai' : st.k === 'stale' ? 'Verta pasikartoti prieš pamoką' : 'Pasiruoškite pamokai (~15 min.)'}</span><b>${st.label}</b></a>`)(prepState(id))}
+  ${(st => `<a class="tdprep ${st.cls}" href="#pasiruosk-${id}"><span>🎓 ${st.k === 'ok' ? 'Pasiruošta šiai pamokai ✓' : st.k === 'stale' ? 'Verta pasikartoti prieš pamoką' : 'Pasiruoškite pamokai (~15 min.)'}</span><b>${st.label}</b></a>`)(prepState(id))}
   <div class="row tdnav"><button type="button" class="sm" id="tdprev" ${k ? '' : 'disabled'}>← Ankstesnė</button><button type="button" class="sm" id="tddone" ${k < seq.length - 1 ? '' : 'disabled'}>✓ Pamoka įvyko – rodyti kitą</button><a class="sm" href="#planai-${p}">Visų metų planas</a></div></div>`;
 }
 function todayBind(cur) {
@@ -11553,7 +11558,7 @@ async function lessonPptx(x, btn) {
   const lab = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = '⏳ Ruošiamas pristatymas…'; }
   try {
     const Pptx = await pptxLib(), p = new Pptx();
-    p.layout = 'LAYOUT_WIDE'; p.title = lesTitle(x); p.subject = m.title; p.author = 'Informatikos mokytojas'; p.company = 'Informatika';
+    p.layout = 'LAYOUT_WIDE'; p.title = lesTitle(x); p.subject = m.title; p.author = 'Informatika'; p.company = 'Informatika';
     p.theme = { headFontFace: PXF, bodyFontFace: PXF };
     p.defineSlideMaster({ title: 'VBE', background: { color: 'FFFFFF' }, objects: [
       { rect: { x: 0, y: 0, w: 13.333, h: 0.12, fill: { color: ac } } },
@@ -11870,28 +11875,84 @@ function axCore(m) {
   return all.slice().sort((a, b) => w(m.qs[a]) - w(m.qs[b]) || a - b).slice(0, n).sort((a, b) => a - b);
 }
 
-// ---------- Skaitymas balsu ----------
-function axSpeak(text, btn) {
-  if (!('speechSynthesis' in window)) { if (btn) btn.title = 'Ši naršyklė skaitymo balsu nepalaiko'; return; }
-  const s = window.speechSynthesis;
-  if (s.speaking) { s.cancel(); if (btn && btn.dataset.on) { delete btn.dataset.on; btn.textContent = '🔊 Skaityti'; return; } }
-  const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').trim()); u.lang = 'lt-LT'; u.rate = 0.95;
-  const v = s.getVoices().find(x => /^lt/i.test(x.lang)); if (v) u.voice = v;
+// ---------- Skaitymas balsu (lietuviškai) ----------
+// Tekstas skaitomas pastraipomis: skaitoma pastraipa paryškinama, kodas neskaitomas paraidžiui.
+const AXT = { q: [], btn: null, el: null, rate: +(P.ttsRate || 0.95) };
+const axVoice = () => ('speechSynthesis' in window) ? window.speechSynthesis.getVoices().filter(x => /^lt([-_]|$)/i.test(x.lang)).sort((a, b) => /natural|online|neural/i.test(b.name) - /natural|online|neural/i.test(a.name) || /google/i.test(b.name) - /google/i.test(a.name))[0] : null;
+function axSay(t) {
+  return String(t || '').replace(/\s+/g, ' ').replace(/\bC\+\+/g, 'C plius plius').replace(/\bcout\b/g, 'si aut').replace(/\bcin\b/g, 'si in').replace(/!=/g, ' nelygu ').replace(/==/g, ' lygu ').replace(/<=/g, ' mažiau arba lygu ').replace(/>=/g, ' daugiau arba lygu ').replace(/&&/g, ' ir ').replace(/\|\|/g, ' arba ').replace(/[→⇒]/g, ', ').replace(/[🔊⏹▶✓✗•–—]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function axParts(root) {
+  const out = [], add = (el, t) => { t = axSay(t); if (t) out.push({ el, t }); };
+  const walk = n => [...n.children].forEach(c => {
+    const tg = c.tagName.toLowerCase(), cl = c.classList;
+    if (cl.contains('axtts') || cl.contains('axttsr') || tg === 'button' || tg === 'script' || tg === 'style' || cl.contains('vids') || cl.contains('vz') || cl.contains('np')) return;
+    if (cl.contains('code') || tg === 'pre') return add(c, 'Kodo pavyzdys.');
+    if (cl.contains('blocks')) return add(c, 'Blokų programa: ' + [...c.querySelectorAll('.blk > span')].map(x => x.textContent).join('. '));
+    if (tg === 'figure') return add(c, 'Paveikslas. ' + (c.querySelector('figcaption')?.textContent || ''));
+    if (tg === 'svg') return;
+    if (tg === 'table') return [...c.querySelectorAll('tr')].forEach(tr => add(tr, [...tr.children].map(td => td.textContent.trim()).filter(Boolean).join(', ') + '.'));
+    if (tg === 'ul' || tg === 'ol') return [...c.children].forEach(li => add(li, li.textContent));
+    if (/^(p|h[1-6]|li|figcaption|summary|label|span|b|small)$/.test(tg) || !c.querySelector('p,li,table,pre,div,ul,ol,h3,h4')) return add(c, c.textContent);
+    walk(c);
+  });
+  walk(root); return out;
+}
+function axStop() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  AXT.q = []; if (AXT.el) AXT.el.classList.remove('axread'); AXT.el = null;
   document.querySelectorAll('.axtts[data-on]').forEach(b => { delete b.dataset.on; b.textContent = '🔊 Skaityti'; });
-  if (btn) { btn.dataset.on = 1; btn.textContent = '⏹ Sustabdyti'; u.onend = () => { delete btn.dataset.on; btn.textContent = '🔊 Skaityti'; }; }
-  s.speak(u);
+  AXT.btn = null;
+}
+function axNext() {
+  if (AXT.el) AXT.el.classList.remove('axread'); AXT.el = null;
+  const it = AXT.q.shift(); if (!it) { const b = AXT.btn; axStop(); return; }
+  const u = new SpeechSynthesisUtterance(it.t); u.lang = 'lt-LT'; u.rate = AXT.rate; const v = axVoice(); if (v) try { u.voice = v; } catch (e) { }
+  if (it.el && it.el.isConnected) { AXT.el = it.el; it.el.classList.add('axread'); const r = it.el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight) it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  u.onend = () => { if (AXT.btn) axNext(); }; u.onerror = () => { if (AXT.btn) axNext(); };
+  window.speechSynthesis.speak(u);
+}
+// Balsai įkeliami ne iš karto – palaukiame iki 2 s
+const axVoicesReady = () => new Promise(res => { if (!('speechSynthesis' in window)) return res(); if (speechSynthesis.getVoices().length) return res(); const t = setTimeout(res, 2000); speechSynthesis.addEventListener('voiceschanged', () => { clearTimeout(t); res(); }, { once: true }); });
+async function axRead(parts, btn) {
+  if (!('speechSynthesis' in window)) { if (btn) { btn.textContent = '🔇 Naršyklė neskaito balsu'; btn.disabled = true; } return; }
+  const was = btn && btn.dataset.on; axStop(); if (was) return;
+  await axVoicesReady();
+  if (!axVoice()) {
+    // be lietuviško balso tekstas būtų skaitomas su angliška tarimo taisykle – geriau neskaityti
+    if (btn && !btn.parentNode.querySelector('.axnote')) { const n = document.createElement('span'); n.className = 'axnote'; n.innerHTML = 'Šiame įrenginyje nėra lietuviško balso. Atidarykite svetainę naršyklėje <b>Microsoft Edge</b> – joje yra aiškūs lietuviški balsai (Ona ir Leonas).'; btn.parentNode.appendChild(n); }
+    return;
+  }
+  AXT.q = parts.slice(); AXT.btn = btn; if (btn) { btn.dataset.on = 1; btn.textContent = '⏹ Sustabdyti'; }
+  axNext();
+}
+function axSpeak(text, btn) { axRead([{ el: null, t: axSay(text) }], btn); }
+function axTTSBtn(onclick) {
+  const w = document.createElement('span'); w.className = 'axttsw np';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'axtts sm'; b.textContent = '🔊 Skaityti'; b.onclick = () => onclick(b);
+  const r = document.createElement('button'); r.type = 'button'; r.className = 'axttsr sm'; const lab = () => r.textContent = AXT.rate < 0.9 ? '🐢 Lėtai' : AXT.rate > 1.05 ? '🐇 Greitai' : '🚶 Įprastai';
+  r.title = 'Skaitymo greitis'; lab(); r.onclick = () => { AXT.rate = AXT.rate < 0.9 ? 0.95 : AXT.rate < 1.05 ? 1.15 : 0.75; P.ttsRate = AXT.rate; save(); document.querySelectorAll('.axttsr').forEach(x => x.textContent = r.textContent = AXT.rate < 0.9 ? '🐢 Lėtai' : AXT.rate > 1.05 ? '🐇 Greitai' : '🚶 Įprastai'); };
+  w.append(b, r); return w;
+}
+function axQParts(c) {
+  const P_ = [], h = c.querySelector('.qh p') || c.querySelector('.qh'); if (h) P_.push({ el: h, t: axSay(h.textContent) });
+  const ctx = c.querySelector('.qctx'); if (ctx) P_.push(...axParts(ctx));
+  if (c.querySelector('pre, .code')) P_.push({ el: c.querySelector('pre, .code'), t: 'Klausime pateiktas kodas – perskaityk jį akimis.' });
+  if (c.querySelector('.blocks')) P_.push(...axParts({ children: [c.querySelector('.blocks')] }));
+  c.querySelectorAll('.opts button, .opts label').forEach((o, i) => P_.push({ el: o, t: `${i + 1} variantas: ${axSay(o.textContent)}` }));
+  c.querySelectorAll('.ordl li, .ord li, .mrow, .match .ml').forEach(o => P_.push({ el: o, t: axSay(o.textContent) }));
+  return P_;
 }
 function axTTSDecorate() {
   if (!axAll().tts) return;
-  main.querySelectorAll('.thmain .prose:not([data-tts]), .qcard .qh:not([data-tts])').forEach(el => {
+  main.querySelectorAll('.thmain .prose:not([data-tts]), .task > .prose:not([data-tts]), .qcard .qh:not([data-tts]), .qcard .fbx:not([data-tts]), .task .why:not([data-tts])').forEach(el => {
     el.dataset.tts = 1;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'axtts sm'; b.textContent = '🔊 Skaityti';
-    if (el.classList.contains('qh')) {
-      b.onclick = () => { const c = el.closest('.qcard'); const opts = [...c.querySelectorAll('.opts button, .opts label')].map((o, i) => `${i + 1}: ${o.textContent}`).join('. '); axSpeak(el.querySelector('p').textContent + '. ' + opts, b); };
-      el.appendChild(b);
-    } else { b.onclick = () => axSpeak(el.innerText, b); el.parentNode.insertBefore(b, el); }
+    if (el.classList.contains('qh')) el.appendChild(axTTSBtn(b => axRead(axQParts(el.closest('.qcard')), b)));
+    else if (el.classList.contains('fbx')) el.appendChild(axTTSBtn(b => axRead(axParts(el), b)));
+    else el.parentNode.insertBefore(axTTSBtn(b => axRead(axParts(el), b)), el);
   });
 }
+window.addEventListener('hashchange', () => axStop());
 new MutationObserver(() => axTTSDecorate()).observe(main, { childList: true, subtree: true });
 
 // ---------- Mokinio pritaikymų įkėlimas po prisijungimo ----------
@@ -12009,24 +12070,24 @@ function tourSteps() {
   const role = PROF?.role === 'teacher' ? 'teacher' : ME ? 'student' : 'guest', adm = !!PROF?.is_admin;
   const S = (t, b, extra) => ({ t, b, extra });
   if (role === 'teacher') return { role, steps: [
-    S('Sveiki, mokytojau! 👋', '<p>Čia rasite viską informatikos pamokoms nuo 5 iki 12 klasės: teoriją, klausimus, programavimo užduotis, metų planus, kontrolinius ir mokinių pažangą. Šis įvadas trunka apie minutę.</p>'),
+    S('Sveiki! 👋', '<p>Čia rasite viską informatikos pamokoms nuo 5 iki 12 klasės: teoriją, klausimus, programavimo užduotis, metų planus, kontrolinius ir mokinių pažangą. Šis įvadas trunka apie minutę.</p>'),
     S('1. Klasės ir prisijungimo kodai', '<p>Skydelyje <b>„+ Sukurti klasę“</b> (pvz., „7A“ ar „IIIa“). Kiekviena klasė turi <b>kodą</b> – mokiniai registruojasi su juo ir patenka į jūsų klasę. Klases galima rikiuoti mygtuku <b>12 → 1</b>.</p>'),
     S('2. Kita pamoka', '<p>Kortelė <b>„Kita pamoka“</b> rodo, kurią pamoką vesti pagal metų planą: <b>▶ Rodyti klasei</b> (teorija ekrane), <b>📝 Priskirti klausimus</b> ir <b>Pamokos planas</b>. Po pamokos paspauskite „Pamoka įvyko“.</p>'),
     S('3. Pasiruošimas pamokai', '<p><b>🎓 Mano pasiruošimas</b> – prieš kiekvieną pamoką: atmintinė, dažnos mokinių klaidos ir savitikra. Taip nieko nepamiršite, o kortelė parodys, ar jau pasiruošėte.</p>'),
     S('4. Užduotys ir kontroliniai', '<p><b>+ Nauja užduotis</b> – klasės ar namų darbas; <b>⚡ Kontrolinis</b> – sugeneruojamas iš temų su A/B variantais. Atsakymai tikrinami automatiškai, o po kontrolinio gausite planą, ką kartoti.</p>'),
     S('5. Mokinių pažanga ir pritaikymai', '<p>Skiltyje <b>„Mokiniai“</b> – klasės žemėlapis (spalvos rodo, kas kurią temą moka), kaupiamasis įvertinimas ir <b>pritaikymai</b> (mygtukas prie mokinio rodo jo poreikio ženkliuką, pvz., 📖 disleksija, 🎯 ADHD) specialiųjų poreikių mokiniams: pasirinkus poreikį, svetainė mokiniui prisitaiko pati.</p>'),
       S('6. PowerPoint, dienynas ir silpnosios vietos', '<p>Pamokos plane ir kortelėje „Kita pamoka“: <b>⬇ PowerPoint</b> – redaguojamas pamokos pristatymas, <b>📒 Dienynui</b> – paruošta pamokos tema, klasės darbas ir namų darbai (mygtukas „Kopijuoti“). Mokinio eilutėje „Detaliau“ → <b>🔍 Silpnosios vietos</b> – ataskaita, kurių potemių mokinys nemoka ir kur klysta; klasės žemėlapyje paspaudus temą – visos klasės silpnosios vietos.</p>'),
-  ].concat(adm ? [S('7. Administravimas', '<p>Jūs – administratorius. Kolegos registruojasi kaip mokytojai, o jūs juos patvirtinate mygtuku <b>„Administravimas“</b> viršuje. Jie matys tik savo klases.</p>')] : []).concat([
+  ].concat(adm ? [S('7. Administravimas', '<p>Turite administratoriaus teises. Kolegos registruojasi kaip mokytojai, o jūs juos patvirtinate mygtuku <b>„Administravimas“</b> viršuje. Jie matys tik savo klases.</p>')] : []).concat([
     S('Pritaikykite sau', '<p><b>⚙ Sąranka</b> (viršuje) – pradžios puslapis, klasių tvarka ir tema. Įvadą bet kada galima paleisti iš naujo ten pat.</p>', 'settings'),
   ]) };
   const pick = S('Kurioje klasėje mokaisi?', `<p>Pasirink – tada pradžioje matysi savo klasės temas ir pažangą.</p>${typeof pickerHTML === 'function' ? pickerHTML(typeof myPart === 'function' ? myPart() : null) : ''}`, 'pick');
-  const learn = S('Kaip mokytis temos', '<ol><li><b>Teorija</b> – skaityk potemes iš eilės (versti galima rodyklėmis ← →).</li><li><b>Klausimai</b> – po vieną; suklydęs prie klausimo grįši vėliau. Paspaudęs „Baigti klausimyną“ gausi pažymį.</li><li><b>Užduotys ir treniruoklis</b> – programavimo praktika.</li></ol>');
+  const learn = S('Kaip mokytis temos', '<ol><li><b>Teorija</b> – skaityk potemes iš eilės (versti galima rodyklėmis ← →).</li><li><b>Klausimai</b> – po vieną; po klaidos prie klausimo grįžtama vėliau. Paspaudus „Baigti klausimyną“, parašomas pažymys.</li><li><b>Užduotys ir treniruoklis</b> – programavimo praktika.</li></ol>');
   const prog = S('Pažanga ir įvertinimai', '<p><b>Mano pažanga</b> rodo, kiek išmokai kiekvienoje temoje, ir <b>kaupiamąjį įvertinimą</b>. Skiltyje <b>Klaidos</b> – klausimai, kuriuos verta pakartoti.</p>');
   const set = S('Pritaikyk sau', '<p><b>⚙ Sąranka</b> – tavo klasė, pradžios puslapis, šviesi ar tamsi tema. Čia pat gali paleisti šį įvadą iš naujo.</p>', 'settings');
-  if (role === 'student') return { role, steps: [S('Sveikas! 👋', '<p>Čia mokysiesi informatikos: teorija, klausimai, programavimo užduotys ir pasiruošimas VBE. Šis įvadas trunka minutę.</p>'), pick, learn, prog,
+  if (role === 'student') return { role, steps: [S('Sveiki! 👋', '<p>Čia mokysiesi informatikos: teorija, klausimai, programavimo užduotys ir pasiruošimas VBE. Šis įvadas trunka minutę.</p>'), pick, learn, prog,
     S('Užduotys iš mokytojo', '<p>Kai mokytojas paskirs darbą, viršuje mygtuke <b>„Užduotys“</b> atsiras skaičius. Ten matysi terminus ir rezultatus.</p>'), set] };
   return { role, steps: [S('Sveiki! 👋', '<p>Tai informatikos mokymosi svetainė 5–12 klasėms ir pasiruošimui VBE. Mokytis galima ir neprisijungus.</p>'), pick, learn,
-    S('Prisijunk', '<p>Prisijungęs (su mokytojo duotu klasės kodu) pažangą matysi bet kuriame kompiuteryje, o mokytojas – tavo rezultatus ir užduotis. Mokytojai registruojasi pasirinkę „Mokytojas“.</p>'), set] };
+    S('Prisijunk', '<p>Prisijungus (su mokytojo duotu klasės kodu), pažanga matoma bet kuriame kompiuteryje, o mokytojas – tavo rezultatus ir užduotis. Mokytojo paskyrai registruojantis pasirenkama „Mokytojas“.</p>'), set] };
 }
 function tourStart(force) {
   const { role, steps } = tourSteps(); P.onb ||= {};
