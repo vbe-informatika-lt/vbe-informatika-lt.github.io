@@ -10105,6 +10105,7 @@ function mergeP(a, b) {
     for (const e of x.ex || []) if (!r.ex.some(z => z.d === e.d && z.p === e.p)) r.ex.push(e);
     for (const e of x.sub || []) if (!r.sub.some(z => z.d === e.d && z.task === e.task)) r.sub.push(e);
   }
+  r.onb = Object.assign({}, a?.onb || {}, b?.onb || {});   // įvado žymės sujungiamos, kad įvadas nebeiššoktų
   r.ex.sort((x, y) => x.d < y.d ? -1 : 1); r.sub.sort((x, y) => x.d < y.d ? -1 : 1);
   return r;
 }
@@ -10168,6 +10169,7 @@ async function cloudInit() {
   if (data?.session && !ME) await afterLogin(data.session.user); else topUser();
   CLOUD_READY = true;
   if (['paskyra', 'mokytojas', 'prisijungti', 'uzduotys'].includes(location.hash.slice(1)) || location.hash.startsWith('#uzd-')) route();
+  else if (typeof tourMaybe === 'function') tourMaybe();
 }
 
 // ---------- Prisijungimo ir registracijos puslapis ----------
@@ -12934,9 +12936,9 @@ function tourSteps() {
 }
 function tourStart(force) {
   const { role, steps } = tourSteps(); P.onb ||= {};
-  if (!force && P.onb[role]) return; if (document.getElementById('tour')) return;
+  if (!force && tourSeen(role)) return; if (document.getElementById('tour')) return;
   let i = 0; const ov = document.createElement('div'); ov.id = 'tour'; ov.className = 'tour'; document.body.appendChild(ov);
-  const close = () => { P.onb[role] = Date.now(); save(); ov.remove(); document.removeEventListener('keydown', key, true); };
+  const close = () => { P.onb[role] = Date.now(); tourMark(role); save(); ov.remove(); document.removeEventListener('keydown', key, true); };
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowRight' || e.key === 'Enter') { if (e.target.tagName !== 'BUTTON' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(1); } } else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(-1); } };
   const go = d => { i += d; if (i >= steps.length) return close(); if (i < 0) i = 0; draw(); };
   const draw = () => {
@@ -12954,7 +12956,16 @@ function tourStart(force) {
   document.addEventListener('keydown', key, true); draw();
 }
 // paleidžiama po kiekvieno puslapio atvaizdavimo – parodoma tik vieną kartą kiekvienam vaidmeniui
-function tourMaybe() { if (window.__noTour) return; if (typeof CLOUD_ON !== 'undefined' && CLOUD_ON && !CLOUD_READY) return; if (document.body.classList.contains('present')) return; setTimeout(() => tourStart(false), 400); }
+// įvadas rodomas tik vieną kartą – pirmą kartą prisijungus (ne svečiams, ne prisijungimo ar registracijos puslapyje)
+const tourId = role => (typeof ME !== 'undefined' && ME ? ME.id : 'anon') + ':' + role;
+function tourSeen(role) { if (P.onb?.[role]) return true; try { return !!JSON.parse(localStorage.getItem('vbe-onb') || '{}')[tourId(role)]; } catch (e) { return false; } }
+function tourMark(role) { try { const o = JSON.parse(localStorage.getItem('vbe-onb') || '{}'); o[tourId(role)] = Date.now(); localStorage.setItem('vbe-onb', JSON.stringify(o)); } catch (e) {} }
+function tourMaybe() {
+  if (window.__noTour) return; if (typeof CLOUD_ON !== 'undefined' && CLOUD_ON && !CLOUD_READY) return; if (document.body.classList.contains('present')) return;
+  if (typeof ME === 'undefined' || !ME || !PROF || !['teacher', 'student'].includes(PROF.role)) return;
+  if (/^(prisijungti|privatumas|paskyra)/.test(location.hash.slice(1))) return;
+  setTimeout(() => { if (!/^(prisijungti|privatumas|paskyra)/.test(location.hash.slice(1)) && ME) tourStart(false); }, 400);
+}
 
 // ---------- Pagalba: kaip naudotis svetaine ----------
 
@@ -12972,12 +12983,6 @@ const HLP = (() => {
         ['✅', 'Mokykis ir pasitikrink', 'Perskaityk <b>Teoriją</b>, tada atsakyk į <b>Klausimus</b>. Rezultatas išsaugomas pats.']
       ],
       topics: [
-        T('reg', '🔐', 'Registracija ir prisijungimas', [
-          'Viršuje dešinėje paspausk <b>Prisijungti</b>.',
-          'Pirmą kartą pasirink <b>Registruotis</b> ir pažymėk <b>Mokinys</b>.',
-          'Įrašyk vardą ir pavardės raidę (pvz., „Ona P.“), el. paštą, slaptažodį (bent 8 simboliai) ir <b>klasės kodą</b>.',
-          'Kitą kartą užtenka el. pašto ir slaptažodžio – pažanga matysis bet kuriame kompiuteryje ar telefone.'
-        ], '<p>Mokytis galima ir neprisijungus, bet tada pažanga saugoma tik toje naršyklėje, o mokytojas jos nemato.</p><p><b>Pamiršai slaptažodį?</b> Kreipkis į mokytoją.</p>', L('prisijungti', 'Prisijungti')),
         T('learn', '📖', 'Kaip mokytis temos', [
           'Atidaryk temą per <b>📚 Mokytis</b> arba pradžios puslapyje.',
           '<b>Teorija</b> – skaityk potemes iš eilės. Versti galima rodyklėmis ← → klaviatūroje.',
@@ -13022,6 +13027,7 @@ const HLP = (() => {
         ], '', L('paskyra', 'Mano paskyra'))
       ],
       faq: [
+        ['Pamiršau slaptažodį.', 'Kreipkis į mokytoją.'],
         ['Neturiu klasės kodo.', 'Paprašyk mokytojo. Kol kodo neturi, gali mokytis neprisijungęs.'],
         ['Užsiregistravau ne į tą klasę.', 'Gauk iš mokytojo teisingą kodą ir įvesk jį <b>👤 Mano paskyra</b> → <b>Klasė</b> → <b>Prisijungti prie klasės</b>.'],
         ['Dingo mano pažanga.', 'Ar prisijungei? Prisijungus pažanga saugoma debesyje ir niekur nedingsta. Neprisijungus ji saugoma tik tame kompiuteryje.'],
@@ -13037,12 +13043,6 @@ const HLP = (() => {
         ['▶', 'Veskite pamoką', 'Kortelėje <b>Kita pamoka</b> spauskite <b>▶ Rodyti klasei</b>.']
       ],
       topics: [
-        T('treg', '🔐', 'Registracija ir patvirtinimas', [
-          'Viršuje <b>Prisijungti</b> → <b>Registruotis</b> → pažymėkite <b>Mokytojas</b>.',
-          'Įrašykite vardą ir pavardę, el. paštą ir slaptažodį.',
-          'Kol administratorius nepatvirtino, meniu rodoma <b>⏳ Mokytojo paskyra (laukia)</b>.',
-          'Patvirtinus atsiranda <b>🧑‍🏫 Mokytojo skydelis</b>. Matysite tik savo klases.'
-        ], '', L('prisijungti', 'Prisijungti')),
         T('cls', '🏫', 'Klasės ir prisijungimo kodai', [
           'Skydelyje paspauskite <b>+ Sukurti klasę</b> ir įrašykite pavadinimą.',
           'Prie klasės matysite <b>kodą</b> – užrašykite jį lentoje arba nusiųskite mokiniams.',
