@@ -1032,6 +1032,7 @@ button.pri .icw,.btn.pri .icw{color:inherit}
 button:active,.btn:active{transform:translateY(1px)}
 .btn.big{min-height:52px;padding:10px 24px;font-size:17px}
 @media(max-width:640px){.menubtn span.icw{display:inline-flex}.menubtn .ic{width:22px;height:22px}}
+.next.gall{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.next.gall{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -9464,11 +9465,11 @@ function curPart(cur) { const m = MODS.find(x => x.id === cur); if (m) return m.
 function renderNav(cur) {
   const p0 = curPart(cur);
   const nDue = rvDue().length;
-  const top = [['pradzia', 'Pradžia'], ['zemesnes', '5–10 kl.'], ['k11', '11 kl.'], ['k12', '12 kl.'], ['klaidos', `Klaidos${nDue ? ` <span class="abadge">${nDue}</span>` : ''}`], ['pazanga', 'Mano pažanga'], ['ikelti', `Įkelti darbą${typeof WKUNSEEN !== 'undefined' && WKUNSEEN ? ` <span class="abadge">${WKUNSEEN}</span>` : ''}`], ['paieska', '🔍 Paieška'], ['pagalba', '❓ Pagalba']];
-  const on = h => (h === cur || (h === 'pazanga' && /^pazanga-/.test(cur)) || (h === 'k11' && p0 === 1) || (h === 'k12' && p0 === 2) || (h === 'zemesnes' && GRADES.includes(p0))) ? 'on' : '';
+  const top = [['pradzia', 'Pradžia'], ['zemesnes', '5–12 kl.'], ['klaidos', `Klaidos${nDue ? ` <span class="abadge">${nDue}</span>` : ''}`], ['pazanga', 'Mano pažanga'], ['ikelti', `Įkelti darbą${typeof WKUNSEEN !== 'undefined' && WKUNSEEN ? ` <span class="abadge">${WKUNSEEN}</span>` : ''}`], ['paieska', '🔍 Paieška'], ['pagalba', '❓ Pagalba']];
+  const on = h => (h === cur || (h === 'pazanga' && /^pazanga-/.test(cur)) || (h === 'k11' && p0 === 1) || (h === 'k12' && p0 === 2) || (h === 'zemesnes' && (GRADES.includes(p0) || p0 === 1 || p0 === 2))) ? 'on' : '';
   const tn = document.getElementById('topnav');
   if (tn) { const mpn = myPart(), grOn = ['zemesnes', 'k11', 'k12'].some(h => on(h)), icon = { paieska: ['🔍', 'Paieška'], pagalba: ['❓', 'Pagalba'] };
-    const gl = [['zemesnes', '🏫 5–10 klasės'], ['k11', '🎓 11 klasė (VBE I dalis)'], ['k12', '🎓 12 klasė (VBE II dalis)']];
+    const gl = [['zemesnes', '🏫 Visos klasės (5–12)']];
     tn.innerHTML = top.filter(([h]) => !['zemesnes', 'k11', 'k12'].includes(h)).map(([h, n], i) => (i === 1 ? `<details class="tdd${grOn ? ' on' : ''}"><summary>📚 Mokytis</summary><div class="tddm" role="menu">${mpn && PART[mpn] ? `<a role="menuitem" href="#${PART[mpn].hash}" class="mine">⭐ Mano klasė: ${esc(PART[mpn].name)}</a>` : ''}${gl.map(([gh, gn]) => `<a role="menuitem" href="#${gh}" class="${on(gh)}">${gn}</a>`).join('')}${typeof trainerPage === 'function' ? '<a role="menuitem" href="#treniruoklis">🎯 Treniruoklis</a>' : ''}</div></details>` : '') + (icon[h] ? `<a href="#${h}" class="${on(h)} ico" title="${icon[h][1]}" aria-label="${icon[h][1]}">${icon[h][0]}</a>` : `<a href="#${h}" class="${on(h)}">${h === 'ikelti' ? n.replace('Įkelti darbą', '📤 Darbai') : h === 'pazanga' ? 'Pažanga' : n}</a>`)).join('');
     const dd = tn.querySelector('.tdd'); if (dd) { dd.querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); dd.open = false; const h = a.getAttribute('href'); if (location.hash !== h) location.hash = h; else route(); }); } }
   const g = p => `<div class="nav-part${p === p0 ? ' cur' : ''}"><p class="ng">${PART[p].name}</p><a href="#${PART[p].hash}" class="${cur === PART[p].hash ? 'on' : ''}"><span class="nm">Apžvalga</span></a>` +
@@ -9537,15 +9538,16 @@ function home() {
 function partPage(p) {
   const ms = mods(p), G = PART[p].grade;
   const lede = G ? (GLEDE[p] || '') : p === 1 ? 'Elektroninis testas: 90 minučių, 40 taškų. Klausimai iš šešių sričių – kiekvienos srities dalis nurodyta prie temos.' : 'Trijų dalių egzaminas: 180 minučių, 60 taškų. Daugiau nei pusė taškų – už programavimą.';
-  main.innerHTML = `<section class="thead"><p class="kicker">${G ? `<a href="#zemesnes">5–10 klasės</a> · ${G <= 8 ? 'programuojama blokais' : 'programuojama C++'}` : p === 1 ? 'Laikoma III gimnazijos (11) klasėje' : 'Laikoma IV gimnazijos (12) klasėje'}</p><h1>${PART[p].name}</h1>
+  main.innerHTML = `<section class="thead"><p class="kicker">${G ? `<a href="#zemesnes">5–12 klasės</a> · ${G <= 8 ? 'programuojama blokais' : 'programuojama C++'}` : `<a href="#zemesnes">5–12 klasės</a> · ${p === 1 ? 'egzaminas laikomas III gimnazijos klasėje' : 'egzaminas laikomas IV gimnazijos klasėje'}`}</p><h1>${PART[p].name}</h1>
   <p class="lede">${lede}</p></section>
   ${readyBar(p)}
   <div class="mlist">${ms.map(m => { const nt = mTasks(m).length; return `<a class="mrow" href="#${m.id}"><i class="bar" style="--c:${COL[m.id]}"><b style="--h:${mastery(m) * 100}%"></b></i><span class="mt"><b>${esc(m.title)}</b><span>${esc(m.lead)}</span></span><span class="ms"><span class="go">${mastery(m) > 0 ? 'Tęsti' : 'Pradėti'} →</span><br>${G ? '' : m.w ? `~${m.w} % taškų` : m.id === 'i0' ? 'Apie egzaminą' : 'Praktika'}${G ? '' : '<br>'}${m.qs.length ? `klausimai ${qOk(m)}/${m.qs.length}` : ''}${nt ? `${m.qs.length ? ' · ' : ''}užduotys ${tOk(m)}/${nt}` : ''}</span></a>`; }).join('')}</div>
   ${PART[p].ex ? `<div class="excard"><div><h2>Bandomasis ${p === 1 ? 'I' : 'II'} dalies egzaminas</h2><p>${p === 1 ? '20 atsitiktinių klausimų pagal sričių proporcijas, 90 minučių, 40 taškų.' : '5 atviri ir trumpo atsakymo klausimai, 8 skaičiuoklės klausimai ir viena programavimo užduotis, 180 minučių, 60 taškų.'}</p></div><a class="btn pri" href="#${PART[p].ex}">Pradėti</a></div>` : ''}`;
 }
 function gradesPage() {
-  main.innerHTML = `<section class="thead"><h1>5–10 klasės</h1><p class="lede">Informatikos pagrindai pagal bendrąją programą: skaitmeninis turinys, algoritmai ir programavimas, duomenys, technologijos, bendravimas ir saugus elgesys. 5–8 klasėse programuojama blokais, 9–10 klasėse – C++.</p></section>
-  <div class="next">${GRADES.map(p => `<a data-g="${GNUM(p)}" class="ncard gnc" href="#${PART[p].hash}"><span class="nk">${PART[p].grade <= 8 ? 'Blokai' : 'C++'} · ${mods(p).length} ${plur(mods(p).length, 'tema', 'temos', 'temų')}</span><b>${PART[p].name}</b><span>Atlikta ${pct(ready(p))}</span><span class="go">${ready(p) > 0 ? 'Tęsti' : 'Pradėti'} →</span></a>`).join('')}</div>`;
+  const all = GRADES.concat([1, 2]);
+  main.innerHTML = `<section class="thead"><h1>5–12 klasės</h1><p class="lede">Informatika pagal bendrąją programą: skaitmeninis turinys, algoritmai ir programavimas, duomenys, technologijos, bendravimas ir saugus elgesys. 5–8 klasėse programuojama blokais, 9–12 klasėse – C++, o 11–12 klasėse ruošiamasi VBE.</p></section>
+  <div class="next gall">${all.map(p => { const g = PART[p].grade, tag = !g ? (p === 1 ? 'C++ · VBE I dalis' : 'C++ · VBE II dalis') : g <= 8 ? 'Blokai' : 'C++'; return `<a data-g="${GNUM(p)}" class="ncard gnc" href="#${PART[p].hash}"><span class="nk">${tag} · ${mods(p).length} ${plur(mods(p).length, 'tema', 'temos', 'temų')}</span><b>${g ? PART[p].name : (p === 1 ? '11 klasė' : '12 klasė')}</b><span>Atlikta ${pct(ready(p))}</span><span class="go">${ready(p) > 0 ? 'Tęsti' : 'Pradėti'} →</span></a>`; }).join('')}</div>`;
 }
 function modPage(m) {
   const nt = mTasks(m).length, tabs = [['th', 'Teorija', P.th[m.id] ? '✓' : '']];
@@ -12877,7 +12879,7 @@ function settingsPage() {
   const starts = [['', 'Pradžios puslapį'], ['klase', 'Mano klasės temas'], ['pazanga', 'Mano pažangą']].concat(teach ? [['mokytojas', 'Mokytojo skydelį']] : []);
   main.innerHTML = `<section class="thead"><h1>Sąranka</h1><p class="lede">Susidėliokite svetainę sau: klasė, ką rodyti pradžioje ir išvaizda. Nustatymai išsaugomi${ME ? ' jūsų paskyroje ir galioja visuose įrenginiuose' : ' šioje naršyklėje'}.</p></section>
   <section class="psec"><h2>Mano klasė</h2>${typeof pickerHTML === 'function' ? pickerHTML(mp) : ''}
-    <label class="axrow"><span><b>Meniu rodyti tik mano klasės skyrių</b><small>Viršutiniame meniu paslepiamos kitos klasės.</small></span><input type="checkbox" id="snav" ${P.navMine ? 'checked' : ''} ${mp ? '' : 'disabled'}></label></section>
+    </section>
   <section class="psec"><h2>Pradžia ir darbas</h2>
     <label class="axrow"><span><b>Atidarius svetainę rodyti</b></span><select id="sstart">${starts.map(([v, l]) => `<option value="${v}" ${(P.start || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="axrow"><span><b>Temos klausimai</b></span><select id="sqv"><option value="one" ${P.qv !== 'list' ? 'selected' : ''}>Po vieną ekrane</option><option value="list" ${P.qv === 'list' ? 'selected' : ''}>Visi sąraše</option></select></label>
@@ -12887,7 +12889,6 @@ function settingsPage() {
   <section class="psec"><h2>Įvadas</h2><p>Trumpas pristatymas, kaip naudotis svetaine.</p><div class="row"><button type="button" id="stour">▶ Paleisti įvadą iš naujo</button></div></section>`;
   if (typeof pickerHTML === 'function') main.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { P.mg = String(b.dataset.mg); save(); navRefresh(); settingsPage(); });
   const on = (id, f) => { const e = document.getElementById(id); if (e) e.onchange = () => f(e); };
-  on('snav', e => { P.navMine = e.checked; save(); navRefresh(); });
   on('sstart', e => { P.start = e.value; save(); });
   on('sqv', e => { P.qv = e.value; save(); });
   on('scsort', e => { P.csort = e.value; if (typeof TV !== 'undefined') TV.sort = e.value; save(); });
@@ -12897,8 +12898,8 @@ function settingsPage() {
 // meniu: tik mano klasės skyrius
 function navRefresh() {
   const mp = typeof myPart === 'function' ? myPart() : null, only = P.navMine && mp, nav = document.getElementById('topnav'); if (!nav) return;
-  const want = mp == null ? null : /^g/.test(String(mp)) ? 'zemesnes' : String(mp) === '1' ? 'k11' : 'k12';
-  nav.querySelectorAll('a').forEach(a => { const h = (a.getAttribute('href') || '').slice(1); a.hidden = !!(only && ['zemesnes', 'k11', 'k12'].includes(h) && h !== want); });
+  // visos klasės (5–12) dabar viename puslapyje – meniu punktas nebeslepiamas
+  nav.querySelectorAll('a[hidden]').forEach(a => { a.hidden = false; }); void only;
 }
 // pradžios puslapis pagal sąranką (tik atidarant svetainę)
 let START_DONE = false;
