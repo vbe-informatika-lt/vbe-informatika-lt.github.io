@@ -9190,6 +9190,8 @@ addQ('ii1', [
 {
 let KEY = 'vbe-informatika-v1';
 let P = { th: {}, q: {}, tk: {}, ex: [], tab: {} };
+// prisijungęs mokinys savo pažangos ištrinti negali
+const STUDLOCK = () => typeof ME !== 'undefined' && !!ME && typeof PROF !== 'undefined' && PROF?.role !== 'teacher';
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) P = Object.assign(P, s); } catch (e) {}
 const save = () => { try { histTick(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} cloudQueue(); };
 
@@ -9442,7 +9444,7 @@ function renderNav(cur) {
   if (tn) { const mpn = myPart(), grOn = ['zemesnes', 'k11', 'k12'].some(h => on(h)), icon = { paieska: ['🔍', 'Paieška'], pagalba: ['❓', 'Pagalba'] };
     const gl = [['zemesnes', '5–10 klasės'], ['k11', '11 klasė (VBE I dalis)'], ['k12', '12 klasė (VBE II dalis)']];
     tn.innerHTML = top.filter(([h]) => !['zemesnes', 'k11', 'k12'].includes(h)).map(([h, n], i) => (i === 1 ? `<details class="tdd${grOn ? ' on' : ''}"><summary>📚 Mokytis</summary><div class="tddm" role="menu">${mpn && PART[mpn] ? `<a role="menuitem" href="#${PART[mpn].hash}" class="mine">⭐ Mano klasė: ${esc(PART[mpn].name)}</a>` : ''}${gl.map(([gh, gn]) => `<a role="menuitem" href="#${gh}" class="${on(gh)}">${gn}</a>`).join('')}${typeof trainerPage === 'function' ? '<a role="menuitem" href="#treniruoklis">🎯 Treniruoklis</a>' : ''}</div></details>` : '') + (icon[h] ? `<a href="#${h}" class="${on(h)} ico" title="${icon[h][1]}" aria-label="${icon[h][1]}">${icon[h][0]}</a>` : `<a href="#${h}" class="${on(h)}">${h === 'ikelti' ? n.replace('Įkelti darbą', '📤 Darbai') : h === 'pazanga' ? 'Pažanga' : n}</a>`)).join('');
-    const dd = tn.querySelector('.tdd'); if (dd) { dd.querySelectorAll('a').forEach(a => a.onclick = () => dd.open = false); } }
+    const dd = tn.querySelector('.tdd'); if (dd) { dd.querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); dd.open = false; const h = a.getAttribute('href'); if (location.hash !== h) location.hash = h; else route(); }); } }
   const g = p => `<div class="nav-part${p === p0 ? ' cur' : ''}"><p class="ng">${PART[p].name}</p><a href="#${PART[p].hash}" class="${cur === PART[p].hash ? 'on' : ''}"><span class="nm">Apžvalga</span></a>` +
     mods(p).map(m => { const v = Math.round(mastery(m) * 100); return `<a href="#${m.id}" class="${cur === m.id ? 'on' : ''}"><i class="dot" style="--c:${COL[m.id]};--f:${v}%"></i><span class="nm">${esc(m.short)}</span>${m.w || m.qs.length ? `<span class="pp${v >= 100 ? ' full' : ''}">${v} %</span>` : ''}</a>`; }).join('') +
     (PART[p].ex ? `<div class="sep"></div><a href="#${PART[p].ex}" class="exl ${cur === PART[p].ex ? 'on' : ''}"><span class="nm">⏱ Bandomasis egzaminas</span></a>` : '') + '</div>';
@@ -9562,7 +9564,7 @@ function modPage(m) {
     const okIn = () => IDX.filter(i => P.q[m.id]?.[i]?.ok).length;
     const fa = i => run.f[i] !== undefined ? run.f[i] : (P.q[m.id]?.[i]?.ok ? true : undefined);
     const head = `${m.id === 'ii2' ? `<div class="stickysheet"><h4>Duomenų lentelė</h4>${sheetHTML()}</div>` : ''}${typeof trGens === 'function' && trGens(m.id).length ? `<a class="ncard trlink" href="#treniruoklis-${m.id}"><span class="nk">Treniruoklis</span><b>Be galo naujų uždavinių</b><span>${trGens(m.id).map(g => esc(g.title)).join(' · ')}</span><span class="go">Treniruotis →</span></a>` : ''}`;
-    const restart = () => { delete P.q[m.id]; delete P.run[m.id]; save(); renderNav(m.id); modPage(m); };
+    const restart = () => { P.q[m.id] = {}; delete P.run[m.id]; save(); renderNav(m.id); modPage(m); };
     if (run.done && !run.review) {
       // ---- rezultatų langas ----
       const g = P.gr[m.id] || { g: run.g, ok: 0, n: N };
@@ -9805,9 +9807,9 @@ function progress(sel) {
   ${weak.length ? `<h2>Ką verta daryti toliau</h2><div class="mlist">${weak.map(m => `<a class="mrow" href="#${m.id}"><i class="bar" style="--c:${COL[m.id]}"><b style="--h:${mastery(m) * 100}%"></b></i><span class="mt"><b>${esc(m.title)}</b><span>atlikta ${pct(mastery(m))}</span></span></a>`).join('')}</div>` : `<p class="okt">Visos šios klasės temos atliktos! 🎉</p>`}
   <h2>Temos</h2><div class="scroll"><table class="stack"><thead><tr><th>Tema</th><th>Teorija</th><th>Klausimai</th><th>Užduotys</th><th>Atlikta</th><th>Įvertinimas</th></tr></thead><tbody>${ms.map(m => `<tr><td><a href="#${m.id}">${esc(m.title)}</a></td><td>${P.th[m.id] ? '✓' : '–'}</td><td class="num">${m.qs.length ? `${qOk(m)} / ${m.qs.length}` : '–'}</td><td class="num">${mTasks(m).length ? `${tOk(m)} / ${mTasks(m).length}` : '–'}</td><td class="num"><b>${pct(mastery(m))}</b></td><td class="num">${P.gr?.[m.id] ? `<b>${P.gr[m.id].g}</b>` : '–'}</td></tr>`).join('')}</tbody></table></div>
   ${PART[p].ex ? `<h2>Pasirengimo kitimas</h2>${histChart(P.hist)}<h2>Bandomieji egzaminai</h2>${hist.length ? `<div class="scroll"><table class="hist"><thead><tr><th>Data</th><th>Taškai</th><th>Procentai</th></tr></thead><tbody>${hist.map(h => `<tr><td>${new Date(h.d).toLocaleString('lt-LT', { dateStyle: 'medium', timeStyle: 'short' })}</td><td class="num">${h.got} / ${h.max}</td><td class="num">${Math.round(h.got / h.max * 100)} %</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">Dar nelaikei bandomojo egzamino. <a href="#${PART[p].ex}">Išbandyk →</a></p>`}` : ''}
-  <div class="done-row"><button id="rst">Ištrinti visą pažangą</button><span class="muted">Pažanga saugoma ${typeof ME !== 'undefined' && ME ? 'debesyje' : 'tik šioje naršyklėje'}.</span></div>`;
+  <div class="done-row">${STUDLOCK() ? '' : '<button id="rst">Ištrinti visą pažangą</button>'}<span class="muted">${STUDLOCK() ? 'Pažanga saugoma debesyje. Ją ištrinti gali tik mokytojas.' : `Pažanga saugoma ${typeof ME !== 'undefined' && ME ? 'debesyje' : 'tik šioje naršyklėje'}.`}</span></div>`;
   let armed = false; const rb = document.getElementById('rst');
-  rb.onclick = () => { if (!armed) { armed = true; rb.textContent = 'Paspausk dar kartą – viskas bus ištrinta'; return; } const mg = P.mg; P = { th: {}, q: {}, tk: {}, ex: [], tab: {} }; if (mg) P.mg = mg; save(); route(); };
+  if (rb) rb.onclick = () => { if (!armed) { armed = true; rb.textContent = 'Paspausk dar kartą – viskas bus ištrinta'; return; } const mg = P.mg; P = { th: {}, q: {}, tk: {}, ex: [], tab: {} }; if (mg) P.mg = mg; save(); route(); };
 }
 
 function searchPage() {
@@ -10118,7 +10120,7 @@ function topUser() {
     : PROF?.role === 'pending' ? '<a href="#mokytojas">⏳ Mokytojo paskyra (laukia)</a>' : `${MYCLASS ? `<a href="#uzduotys">📋 Mano užduotys${ABADGE ? ` <span class="abadge">${ABADGE}</span>` : ''}</a>` : ''}<a href="#ikelti-mano">📂 Mano darbai${typeof WKUNSEEN !== 'undefined' && WKUNSEEN ? ` <span class="abadge">${WKUNSEEN}</span>` : ''}</a>`;
   box.innerHTML = ME ? `<span id="syncdot" class="sync"></span>${PROF?.role === 'teacher' ? '<a href="#mokytojas" class="btn sm pri tdash">Mokytojo skydelis</a>' : MYCLASS ? `<a href="#uzduotys" class="btn sm tdash">Užduotys${ABADGE ? ` <span class="abadge">${ABADGE}</span>` : ''}</a>` : ''}<details class="umenu"><summary aria-label="Paskyros meniu"><span class="uav">${esc((PROF?.display_name || '?').trim()[0] || '?').toUpperCase()}</span><span class="un">${esc(PROF?.display_name || '')}</span>${bad ? `<span class="abadge">${bad}</span>` : ''}</summary><div class="tddm right" role="menu">${items}<a href="#paskyra">👤 Mano paskyra</a><a href="#nustatymai">⚙ Sąranka</a><button type="button" id="logout">↪ Atsijungti</button></div></details>`
     : `<a href="#prisijungti" class="btn pri sm">Prisijungti</a>`;
-  const um = box.querySelector('.umenu'); if (um) um.querySelectorAll('a').forEach(a => a.onclick = () => um.open = false);
+  const um = box.querySelector('.umenu'); if (um) um.querySelectorAll('a[href^="#"]').forEach(a => a.onclick = e => { e.preventDefault(); um.open = false; const h = a.getAttribute('href'); if (location.hash !== h) location.hash = h; else route(); });
   const lo = document.getElementById('logout'); if (lo) lo.onclick = async () => { clearTimeout(syncTimer); if (SYNC === 'busy' || SYNC === 'err') await cloudPush(); await SB.auth.signOut(); afterLogout(); location.hash = 'pradzia'; route(); };
   setSync(SYNC);
 }
@@ -10199,14 +10201,14 @@ async function accountPage() {
   <div class="st"><h3>Vardas</h3><div class="row"><label class="grow">Rodomas vardas<input id="pn" maxlength="60" value="${esc(PROF.display_name)}"></label><button id="pns">Išsaugoti</button></div></div>
   ${PROF.role !== 'teacher' ? `<div class="st"><h3>Klasė</h3><p>${MYCLASS ? `Dabar priklausote klasei <b>${esc(MYCLASS)}</b>. Jūsų pažangą mato tos klasės mokytojas.` : 'Klasė nepriskirta – mokytojas jūsų pažangos nemato.'}</p><div class="row"><label class="grow">Klasės kodas<input id="pc" maxlength="8" style="text-transform:uppercase"></label><button id="pcs">Prisijungti prie klasės</button></div></div>` : ''}
   <div class="st"><h3>Slaptažodis</h3><div class="row"><label class="grow">Naujas slaptažodis (bent 8 simboliai)<input type="password" id="np1" autocomplete="new-password"></label><label class="grow">Pakartokite<input type="password" id="np2" autocomplete="new-password"></label><button id="nps">Pakeisti</button></div></div>
-  <div class="st"><h3>Duomenys</h3><p>Pažanga sinchronizuojama automatiškai. Galite ištrinti visą savo pažangą debesyje ir atsijungti nuo klasės. Visiškai ištrinti paskyrą gali mokytojas – parašykite jam.</p><button id="pdel">Ištrinti mano pažangą</button></div>
+  <div class="st"><h3>Duomenys</h3>${PROF.role === 'teacher' ? '<p>Pažanga sinchronizuojama automatiškai. Galite ištrinti savo asmeninę pažangą debesyje.</p><button id="pdel">Ištrinti mano pažangą</button>' : '<p>Pažanga sinchronizuojama automatiškai. Ištrinti pažangą ar visą paskyrą gali tik mokytojas – parašykite jam.</p>'}</div>
   </div><p id="pmsg" aria-live="polite"></p>`;
   const msg = (t, ok) => { const m = document.getElementById('pmsg'); m.className = ok ? 'okt' : 'badt'; m.textContent = t; };
   document.getElementById('pns').onclick = async () => { const v = document.getElementById('pn').value.trim().slice(0, 60); if (!v) return; const { error } = await SB.from('profiles').update({ display_name: v }).eq('id', ME.id); if (error) return msg(ERRLT(error.message)); PROF.display_name = v; topUser(); msg('Vardas pakeistas.', true); };
   document.getElementById('nps').onclick = async () => { const a = document.getElementById('np1').value, b = document.getElementById('np2').value; if (a.length < 8) return msg('Slaptažodis turi būti bent 8 simbolių.'); if (a !== b) return msg('Slaptažodžiai nesutampa.'); const { error } = await SB.auth.updateUser({ password: a }); if (error) return msg(ERRLT(error.message)); document.getElementById('np1').value = document.getElementById('np2').value = ''; msg('Slaptažodis pakeistas.', true); };
   const pcs = document.getElementById('pcs'); if (pcs) pcs.onclick = async () => { const { data, error } = await SB.rpc('join_class', { code: document.getElementById('pc').value.trim().toUpperCase() }); if (error) return msg(ERRLT(error.message)); MYCLASS = data; accountPage(); };
   let armed = false; const pd = document.getElementById('pdel');
-  pd.onclick = async () => { if (!armed) { armed = true; pd.textContent = 'Paspauskite dar kartą – visa pažanga bus ištrinta'; return; } if (typeof worksRemoveFiles === 'function') await worksRemoveFiles([ME.id]); const { error } = await SB.rpc('delete_my_data'); if (error) return msg(ERRLT(error.message)); P = { th: {}, q: {}, tk: {}, ex: [], tab: {} }; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} MYCLASS = null; accountPage(); msg('Pažanga ištrinta.', true); };
+  if (pd) pd.onclick = async () => { if (!armed) { armed = true; pd.textContent = 'Paspauskite dar kartą – visa pažanga bus ištrinta'; return; } if (typeof worksRemoveFiles === 'function') await worksRemoveFiles([ME.id]); const { error } = await SB.rpc('delete_my_data'); if (error) return msg(ERRLT(error.message)); P = { th: {}, q: {}, tk: {}, ex: [], tab: {} }; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} accountPage(); msg('Pažanga ištrinta.', true); };
 }
 
 // ---------- Mokytojo skydelis ----------
@@ -12990,13 +12992,13 @@ const HLP = (() => {
           'Paspausk savo vardą viršuje → <b>👤 Mano paskyra</b>.',
           'Ten gali pakeisti rodomą vardą ir slaptažodį.',
           'Skiltyje <b>Klasė</b> gali įvesti naują klasės kodą ir pereiti į kitą klasę.',
-          'Ten pat gali ištrinti savo pažangą. Visiškai ištrinti paskyrą gali mokytojas.'
+          'Pažangos ištrinti negalima – tai gali padaryti tik mokytojas.'
         ], '', L('paskyra', 'Mano paskyra'))
       ],
       faq: [
         ['Neturiu klasės kodo.', 'Paprašyk mokytojo. Kol kodo neturi, gali mokytis neprisijungęs.'],
         ['Užsiregistravau ne į tą klasę.', 'Gauk iš mokytojo teisingą kodą ir įvesk jį <b>👤 Mano paskyra</b> → <b>Klasė</b> → <b>Prisijungti prie klasės</b>.'],
-        ['Dingo mano pažanga.', 'Ar prisijungei? Neprisijungus pažanga saugoma tik tame kompiuteryje.'],
+        ['Dingo mano pažanga.', 'Ar prisijungei? Prisijungus pažanga saugoma debesyje ir niekur nedingsta. Neprisijungus ji saugoma tik tame kompiuteryje.'],
         ['Įgarsinimas skamba keistai.', 'Prisijunk – tada naudojamas aiškesnis balsas. Jei vis tiek nepavyksta, pabandyk Microsoft Edge naršyklę.']
       ]
     },
