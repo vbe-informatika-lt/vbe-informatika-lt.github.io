@@ -943,6 +943,52 @@ body.wkopen{overflow:hidden}
 .tai{font-size:24px;flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--plane)}
 .tat.hot{border-color:color-mix(in srgb,var(--pri) 55%,var(--line));background:color-mix(in srgb,var(--pri) 6%,var(--bg))}.tat.warn .tai{background:#fef3c7}
 .wkpanel h3{margin-top:0}
+
+/* ===== v2: šiuolaikiška ir švari išvaizda ===== */
+:root{--gc:var(--pri);--r:16px;--sh2:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06);--sh3:0 2px 4px rgba(16,24,40,.06),0 12px 28px rgba(16,24,40,.10)}
+:root[data-theme=dark]{--sh2:0 1px 2px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.25);--sh3:0 2px 4px rgba(0,0,0,.5),0 12px 28px rgba(0,0,0,.35)}
+[data-g="5"]{--gc:#e11d48}[data-g="6"]{--gc:#c2410c}[data-g="7"]{--gc:#b45309}[data-g="8"]{--gc:#15803d}
+[data-g="9"]{--gc:#0e7490}[data-g="10"]{--gc:#2563eb}[data-g="11"]{--gc:#7c3aed}[data-g="12"]{--gc:#a21caf}
+:root[data-theme=dark] [data-g="5"],:root[data-theme=dark][data-g="5"]{--gc:#fb7185}:root[data-theme=dark] [data-g="6"]{--gc:#fb923c}:root[data-theme=dark] [data-g="7"]{--gc:#fbbf24}:root[data-theme=dark] [data-g="8"]{--gc:#4ade80}
+:root[data-theme=dark] [data-g="9"]{--gc:#22d3ee}:root[data-theme=dark] [data-g="10"]{--gc:#7aa2ff}:root[data-theme=dark] [data-g="11"]{--gc:#a78bfa}:root[data-theme=dark] [data-g="12"]{--gc:#e879f9}
+body:not(.present){background:var(--page)}
+body:not(.present) .top{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
+h1{letter-spacing:-.025em;line-height:1.08}h2{letter-spacing:-.01em}
+/* antraštės juosta su klasės spalva */
+body[data-g] .thead{position:relative;border:0;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 13%,var(--bg)),var(--bg) 70%);border-radius:var(--r);padding:22px 26px 6px;box-shadow:var(--sh2);margin-bottom:24px;overflow:hidden}
+body[data-g] .thead::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--gc)}
+body[data-g] .thead .kicker a{color:var(--gc);font-weight:700}
+body[data-g] .thead.mhead::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--mc,var(--gc)) 22%,transparent),transparent 70%);pointer-events:none}
+/* pradžia */
+.hero{padding:6px 0 4px}.hero h1{background:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--pri) 70%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gcard{border:0;border-radius:var(--r);box-shadow:var(--sh2);position:relative;overflow:hidden;padding:16px 8px 12px;transition:transform .15s,box-shadow .15s}
+.gcard::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--gc)}
+.gcard>b{color:var(--gc);font-size:30px}.gcard .hb b{background:var(--gc)!important}
+.gcard:hover,.ncard:hover,.mrow:hover{transform:translateY(-2px);box-shadow:var(--sh3)}
+.gcard.mine{outline:2px solid var(--gc);outline-offset:2px;border:0}
+.ncard{border:0;border-radius:var(--r);box-shadow:var(--sh2);transition:transform .15s,box-shadow .15s}
+.ncard.main{background:linear-gradient(135deg,var(--pribg),color-mix(in srgb,var(--pribg) 65%,#7c3aed))}
+.ncard.gnc{border-top:5px solid var(--gc)}.ncard.gnc .nk{color:var(--gc)}
+.cpick button[data-g]{border-top:4px solid var(--gc)}.cpick button[data-g]>b{color:var(--gc)}.cpick button.on{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,var(--bg))}
+.pchips a[data-g]{border-top:4px solid var(--gc)}.pchips a.on{border-color:var(--gc);color:var(--gc);background:color-mix(in srgb,var(--gc) 10%,var(--bg))}
+.st,.pickbox{border-radius:var(--r);box-shadow:var(--sh2)}
+.pickbox{border:0;border-top:5px solid var(--pri)}
+/* temų sąrašas */
+.mrow{border:0;border-radius:14px;box-shadow:var(--sh2);transition:transform .15s,box-shadow .15s}
+.pstats>div,.today,.lstep,.lplan,.ppst{border-color:transparent;box-shadow:var(--sh2);border-radius:var(--r)}
+body[data-g] .today{border:0;border-left:5px solid var(--gc)}
+/* teorija: skyriai kaip kortelės */
+body[data-g] .prose h3{position:relative;padding-left:16px;margin-top:2em}
+body[data-g] .prose h3::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;border-radius:3px;background:var(--mc,var(--gc))}
+.prose table{border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.prose thead th{background:color-mix(in srgb,var(--gc) 10%,var(--plane))}
+.prose pre{border-radius:12px}
+.subnav a.on,.subnav button.on{box-shadow:inset 3px 0 0 var(--gc)}
+body[data-g]{--pri:var(--gc);--prih:color-mix(in srgb,var(--gc) 80%,#000);--prisoft:color-mix(in srgb,var(--gc) 10%,var(--bg))}
+:root:not([data-theme=dark]) body[data-g]{--pribg:var(--gc)}
+footer{background:var(--bg)}
+@media (max-width:640px){body[data-g] .thead{padding:16px 16px 4px;border-radius:12px}.gcard>b{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.gcard,.ncard,.mrow{transition:none}.gcard:hover,.ncard:hover,.mrow:hover{transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -8950,6 +8996,179 @@ function codeHelpHTML(q, open) {
 // Sugeneruota automatiškai (vbechk/gentr.js): C++ kodo vykdymo lentelės
 const TRACES = {"187a742":[{"loop":"for (int i = 1; i <= 5; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","5"],["3","14"],["4","30"],["5","55"]]}],"1j40xox":[{"loop":"for (int i = 10; i > 0; i -= 3)","h":["i","k"],"r":[["-","0"],["10","1"],["7","2"],["4","3"],["1","4"]]}],"1e1bg":[{"loop":"for (int i = 1; i < 5; i++)","h":["i","m"],"r":[["-","0"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"11rn11p":[{"loop":"while (n > 0)","h":["n","s"],"r":[["1234","0"],["123","4"],["12","7"],["1","9"],["0","10"]]}],"1e7g4vp":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","0"],["3","0"],["4","0"],["5","1"],["6","1"],["7","2"]]}],"5l1vbt":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","s"],"r":[["-","0"],["2","2"],["6","8"],["10","18"]]}],"8lrn0w":[{"loop":"for (int i = k; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 7, 1}"],["1","{5, 7, 7, 1}"],["2","{5, 7, 1, 1}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","5 "],["1","7 "],["2","1 "]]}],"1gmi6eb":[{"loop":"for (int i = 1; i <= 3; i++)","h":["i","k"],"r":[["-","0"],["1","3"],["2","5"],["3","6"]]}],"1vxrgs9":[{"loop":"for (int i = 0; i < 4; i++)","h":["i","b"],"r":[["-","0"],["0","0"],["1","8"],["2","8"],["3","14"]]}],"vkkhdp":[{"loop":"for (int j = 0; j < n - 1; j++)","h":["j","a"],"r":[["-","{7, 3, 9, 4}"],["0","{3, 7, 9, 4}"],["1","{3, 7, 9, 4}"],["2","{3, 7, 4, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","3 "],["1","7 "],["2","4 "],["3","9 "]]}],"hqncwk":[{"loop":"while (x > 1)","h":["x"],"r":[["10"],["3"],["1"]]}],"5ups7p":[{"loop":"for (int i = 0; i < 10; i += 3)","h":["i","išvesta"],"r":[["-",""],["0","0 "],["3","3 "],["6","6 "],["9","9 "]]}],"2g3g4y":[{"loop":"for (int i = 1; i <= 10; i++)","h":["i","s"],"r":[["-","0"],["1","0"],["2","0"],["3","3"],["4","3"],["5","3"],["6","9"],["7","9"],["8","9"],["9","18"],["10","18"]]}],"80onuw":[{"loop":"for (int i = n; i > 2; i--)","h":["i","a"],"r":[["-","{1, 3, 5, 7, 9, 0}"],["5","{1, 3, 5, 7, 9, 9}"],["4","{1, 3, 5, 7, 7, 9}"],["3","{1, 3, 5, 5, 7, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","3 "],["2","4 "],["3","5 "],["4","7 "],["5","9 "]]}],"gdx0qa":[{"loop":"for (int i = 1; i < n - 1; i++)","h":["i","a"],"r":[["-","{2, 4, 6, 8, 10}"],["1","{2, 6, 6, 8, 10}"],["2","{2, 6, 8, 8, 10}"],["3","{2, 6, 8, 10, 10}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","2 "],["1","6 "],["2","8 "],["3","10 "]]}],"osca3t":[{"loop":"for (int i = 1; i <= 30; i++)","h":["i","išvesta"],"r":[["-",""],["1",""],["2",""],["3",""],["4",""],["5",""],["6","6;"],["7",""],["8",""],["9",""],["10",""],["11",""],["12","12;"]],"more":18}],"ippf8t":[{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0",""],["1","2 "],["2",""],["3","4 "],["4",""],["5","6 "],["6",""],["7","8 "],["8",""]]},{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1",""],["2","3 "],["3",""],["4","5 "],["5",""],["6","7 "],["7",""],["8","9 "]]}],"110eqbz":[{"loop":"for (int i = 10; i > 0; i -= 2)","h":["i","s"],"r":[["-","0"],["10","10"],["8","18"],["6","24"],["4","28"],["2","30"]]}],"1fjuvf2":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","1"],["5","2"],["6","2"],["7","3"]]}],"wq33mk":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","2"]]}],"5u4kw9":[{"loop":"for (int i = s.length() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["2","\"c\""],["1","\"cb\""],["0","\"cba\""]]}],"trvfva":[{"loop":"while (ss >> z)","h":["k"],"r":[["0"],["1"],["2"],["3"]]}],"13rtpnr":[{"loop":"for (char c : s)","h":["c","k"],"r":[["-","0"],["'a'","0"],["','","1"],["'b'","1"],["','","2"],["','","3"],["'c'","3"]]}],"octvrn":[{"loop":"for (int i = s.size() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["4","\"s\""],["3","\"sa\""],["2","\"sab\""],["1","\"saba\""],["0","\"sabaL\""]]}],"f7t5lb":[{"loop":"while (getline(ss, x, ';'))","h":["k"],"r":[["0"],["1"],["2"],["3"],["4"]]}],"ncxffw":[{"loop":"while (x != 1)","h":["x","k"],"r":[["6","0"],["3","1"],["10","2"],["5","3"],["16","4"],["8","5"],["4","6"],["2","7"],["1","8"]]}],"74tson":[{"loop":"for (int i = 0; i < 3; i++)","h":["i","s"],"r":[["-","0"],["0","9"],["1","16"],["2","26"]]}],"1lnh1iu":[{"loop":"for (int i = 0; i < s.n; i++)","h":["i","suma"],"r":[["-","0"],["0","2"],["1","9"],["2","13"]]}],"192wixu":[{"loop":"for (auto &r : v)","h":["išvesta"],"r":[[""],["Iguana "],["Katinas "],["Suo "]]}],"7anjvf":[{"loop":"for (auto x : g)","h":["išvesta"],"r":[[""],["Ida "],["Ada "],["Eva "],["Ona "]]}],"8d6oqc":[{"loop":"for (auto x : m)","h":["išvesta"],"r":[[""],["ku2 "],["sp5 "]]}],"wn8a0o":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["9","9 "],["1","1 "],["3","3 "],["4","4 "]]}],"sem1wk":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["4","4"],["3","3"],["1","1"]]}],"nwr40m":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mn"],"r":[["-","0"],["1","1"],["2","1"],["3","3"]]}],"sv9fd0":[{"loop":"for (int i = 0; i < 2; i++)","h":["i","a","k"],"r":[["-","{3, 1, 2}","0"],["0","{1, 2, 3}","2"],["1","{1, 2, 3}","2"]]}],"i4ilbd":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"]]}],"1bltt9p":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"1if68ax":[{"loop":"while (n > 0)","h":["n","k"],"r":[["40521","0"],["4052","1"],["405","2"],["40","3"],["4","4"],["0","5"]]}],"1km2ryx":[{"loop":"while (n > 0)","h":["n","s"],"r":[["40521","0"],["4052","1"],["405","3"],["40","8"],["4","8"],["0","12"]]}],"1ic0tne":[{"loop":"while (b != 0)","h":["a","b"],"r":[["48","18"],["18","12"],["12","6"],["6","0"]]}],"qsyops":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mx"],"r":[["-","0"],["1","1"],["2","2"],["3","2"]]}],"1iun8jx":[{"loop":"while (l <= r)","h":["l","r","z"],"r":[["0","6","0"],["4","6","1"]]}],"14xxjne":[{"loop":"for (int i = v.size() - 1; i >= 0; i--)","h":["i","v"],"r":[["-","{3, 0, 5, 0, 7}"],["4","{3, 0, 5, 0, 7}"],["3","{3, 0, 5, 7}"],["2","{3, 0, 5, 7}"],["1","{3, 5, 7}"],["0","{3, 5, 7}"]]},{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["3","3 "],["5","5 "],["7","7 "]]}],"wncsfb":[{"loop":"while (i < v.size() && v[i] < x)","h":["i"],"r":[["0"],["1"],["2"]]},{"loop":"for (int y : v)","h":["y","išvesta"],"r":[["-",""],["1","1 "],["3","3 "],["5","5 "],["7","7 "],["9","9 "]]}],"pyrbii":[{"loop":"for (int x : a)","h":["x","p"],"r":[["-","1"],["3","3"],["4","12"],["2","24"],["5","120"]]}],"aucyqp":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","išvesta"],"r":[["-",""],["2","2 "],["6","6 "],["10","10 "]]}],"s5esby":[{"loop":"while (n > 1)","h":["n","k"],"r":[["100","0"],["50","1"],["25","2"],["12","3"],["6","4"],["3","5"],["1","6"]]}],"4a25iq":[{"loop":"for (int i = 1; i <= 4; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","3"],["3","6"],["4","10"]]}],"1ec91bx":[{"loop":"for (int i = 2; i <= 10; i += 2)","h":["i","s"],"r":[["-","0"],["2","4"],["4","20"],["6","56"],["8","120"],["10","220"]]}],"1e6gq17":[{"loop":"while (n > 0)","h":["n","k"],"r":[["2026","0"],["202","0"],["20","1"],["2","1"],["0","2"]]}],"1svrrqt":[{"loop":"for (int i = 1; i <= 20; i++)","h":["i","k"],"r":[["-","0"],["1","1"],["2","2"],["3","2"],["4","3"],["5","4"],["6","4"],["7","4"],["8","4"],["9","4"],["10","5"],["11","5"],["12","5"]],"more":8}],"1sz3830":[{"loop":"for (int j = 0; j < 3; j++)","h":["j","a"],"r":[["-","{5, 1, 4, 2}"],["0","{1, 5, 4, 2}"],["1","{1, 4, 5, 2}"],["2","{1, 4, 2, 5}"]]},{"loop":"for (int i = 0; i < 4; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","4 "],["2","2 "],["3","5 "]]}],"1qbt3le":[{"loop":"for (int i = 0; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 9, 1}"],["0","{1, 2, 9, 5}"],["1","{1, 2, 9, 5}"],["2","{1, 2, 5, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","2 "],["2","5 "],["3","9 "]]}],"1ja8lv3":[{"loop":"for (int i = 0; i < 6; i++)","h":["i","k","p"],"r":[["-","0","-1"],["0","0","-1"],["1","1","1"],["2","2","1"],["3","2","1"],["4","3","1"],["5","3","1"]]}],"ozb85f":[{"loop":"for (int i = 10; i >= 1; i -= 3)","h":["i","išvesta"],"r":[["-",""],["10","10 "],["7","7 "],["4","4 "],["1","1 "]]}],"v47knm":[{"loop":"for (int i = 1; i <= 4; i++)","h":["i","s"],"r":[["-","0"],["1","2"],["2","6"],["3","12"],["4","20"]]}],"tdlkdk":[{"loop":"while (n > 1)","h":["n","k"],"r":[["100","0"],["50","1"],["25","2"],["12","3"],["6","4"],["3","5"],["1","6"]]}],"9qoe6k":[{"loop":"for (int i = 1; i <= 6; i++)","h":["i","p"],"r":[["-","1"],["1","1"],["2","2"],["3","6"],["4","24"],["5","120"],["6","720"]]}],"nkmzxc":[{"loop":"for (int i = 0; i < 4; i++)","h":["i","k"],"r":[["-","0"],["0","3"],["1","6"],["2","9"],["3","12"]]}],"1ld1e82":[{"loop":"for (int i = 1; i <= 30; i++)","h":["i","k"],"r":[["-","0"],["1","0"],["2","0"],["3","1"],["4","1"],["5","1"],["6","2"],["7","2"],["8","2"],["9","3"],["10","3"],["11","3"],["12","4"]],"more":18}],"1a6hnbo":[{"loop":"for (int i = 1; i <= 100; i *= 3)","h":["i","išvesta"],"r":[["-",""],["1","1 "],["3","3 "],["9","9 "],["27","27 "],["81","81 "]]}],"d49zgu":[{"loop":"for (int i = 0; i < 6; i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","1"],["2","1"],["3","2"],["4","2"],["5","3"]]}],"94w68c":[{"loop":"for (int i = 0; i < 5 / 2; i++)","h":["i","a"],"r":[["-","{1, 2, 3, 4, 5}"],["0","{5, 2, 3, 4, 1}"],["1","{5, 4, 3, 2, 1}"]]},{"loop":"for (int i = 0; i < 5; i++)","h":["i","išvesta"],"r":[["-",""],["0","5 "],["1","4 "],["2","3 "],["3","2 "],["4","1 "]]}],"1yj5g7m":[{"loop":"for (int i = 1; i < 5; i++)","h":["i","m"],"r":[["-","0"],["1","1"],["2","1"],["3","1"],["4","1"]]}],"7pifbx":[{"loop":"for (int i = 0; i < (int)s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","1"],["2","1"],["3","1"],["4","2"],["5","2"]]}],"mb6ylf":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","3 "],["2","0 "],["3","2 "],["4","1 "]]}]};
 
+// ===== Papildymai pagal Informatikos BP ir 2026 m. vertinimo gaires (atitikties peržiūra) =====
+// Įterpia trūkstamas potemes į esamus modulius (prieš „Naudingi vaizdo įrašai“, jei toks skyrius yra).
+const thIns = (id, html) => {
+  const m = MODS.find(x => x.id === id); if (!m) return;
+  const k = m.theory.indexOf('<h3>Naudingi vaizdo įrašai');
+  m.theory = k < 0 ? m.theory + html : m.theory.slice(0, k) + html + m.theory.slice(k);
+};
+
+// ---------- 5–6 kl. C: klaidos duomenyse ir jų aptikimas ----------
+thIns('g6c', `
+<h3>Klaidos perduodant duomenis: lyginumo bitas</h3>
+<p>Perduodant duomenis (pvz., per belaidį ryšį) kartais vienas bitas „apsiverčia“: 0 virsta 1 arba atvirkščiai. Kad tokią klaidą būtų galima <b>pastebėti</b>, prie duomenų pridedamas papildomas <b>lyginumo bitas</b>.</p>
+<ul>
+<li>Suskaičiuojame, kiek duomenyse vienetų.</li>
+<li>Jei vienetų <b>nelyginis</b> skaičius, pridedame 1, jei lyginis – 0. Tada vienetų visada būna <b>lyginis</b> skaičius.</li>
+<li>Gavėjas vėl suskaičiuoja vienetus. Jei jų nelyginis skaičius – duomenys sugadinti, juos reikia atsiųsti iš naujo.</li>
+</ul>
+<table><thead><tr><th>Duomenys</th><th>Vienetų</th><th>Lyginumo bitas</th><th>Siunčiama</th></tr></thead><tbody>
+<tr><td>1011001</td><td>4</td><td>0</td><td>1011001<b>0</b></td></tr>
+<tr><td>1110000</td><td>3</td><td>1</td><td>1110000<b>1</b></td></tr></tbody></table>
+<p>Lyginumo bitas parodo, kad <b>įvyko</b> klaida, bet nepasako, <b>kuris</b> bitas pasikeitė. Jei apsiverčia du bitai, klaida lieka nepastebėta – todėl tikrinimas ne visada patikimas.</p>
+`);
+addQ('g6c', [
+  { t: 'in', q: 'Duomenys: 1101000. Kokį lyginumo bitą reikia pridėti, kad vienetų būtų lyginis skaičius?', ans: ['1'], e: 'Vienetų yra 3 (nelyginis skaičius), todėl pridedamas 1.' },
+  { t: 'mc', q: 'Gautas baitas 10110011 (paskutinis bitas – lyginumo). Ką galima pasakyti?', a: ['Duomenys tikrai teisingi', 'Įvyko klaida – vienetų nelyginis skaičius', 'Klaida įvyko paskutiniame bite', 'Lyginumo bitas nieko nerodo'], c: 1, e: 'Vienetų yra 5. Pagal taisyklę jų turi būti lyginis skaičius, todėl duomenys sugadinti.' },
+  { t: 'mc', q: 'Kodėl lyginumo bitas ne visada aptinka klaidą?', a: ['Jis per ilgas', 'Jei pasikeičia du bitai, vienetų skaičiaus lyginumas nepasikeičia', 'Jis tikrina tik raides', 'Jis veikia tik internete'], c: 1, e: 'Du pasikeitę bitai lyginumo nepakeičia, todėl klaida lieka nepastebėta.' }
+]);
+
+// ---------- 7–8 kl. A: skaičiuoklės spausdinimas ----------
+thIns('g7a', `
+<h3>Lentelės paruošimas spausdinti</h3>
+<ul>
+<li><b>Spausdinimo sritis</b> – pažymimi tik tie langeliai, kuriuos reikia atspausdinti.</li>
+<li><b>Orientacija</b>: plati lentelė spausdinama <i>gulsčiai</i>, ilga ir siaura – <i>stačiai</i>.</li>
+<li><b>Mastelis</b> „Sutalpinti į vieną puslapį“ – kad stulpeliai nenukeltų į atskirą lapą.</li>
+<li><b>Kartojamos antraštės eilutės</b> – ilgos lentelės kiekviename puslapyje matosi stulpelių pavadinimai.</li>
+<li><b>Antraštė ir poraštė</b> – puslapio numeris, data, autorius.</li>
+<li>Prieš spausdinant visada peržiūrimas <b>spaudinio vaizdas</b> – taip taupomas popierius.</li>
+</ul>
+`);
+addQ('g7a', [
+  { t: 'mc', q: 'Lentelė turi 14 stulpelių ir 20 eilučių. Kokia orientacija tiks spausdinti?', a: ['Stačia', 'Gulsčia', 'Nesvarbu', 'Tik PDF'], c: 1, e: 'Plačiai lentelei tinka gulsčias lapas.' },
+  { t: 'mc', q: 'Ilga lentelė spausdinama 5 lapuose. Kaip padaryti, kad kiekviename lape matytųsi stulpelių pavadinimai?', a: ['Kopijuoti antraštę kas 30 eilučių', 'Nustatyti kartojamas antraštės eilutes', 'Padidinti šriftą', 'Pakeisti orientaciją'], c: 1, e: 'Kartojamos eilutės automatiškai spausdinamos kiekvieno puslapio viršuje.' }
+]);
+
+// ---------- 9–10 kl. D: skaitmeninių gebėjimų įsivertinimas ----------
+thIns('g9c', `
+<h3>Savo skaitmeninių gebėjimų įsivertinimas ir savarankiškas mokymasis</h3>
+<p>Technologijos keičiasi greitai, todėl svarbu mokėti <b>pačiam pastebėti, ko trūksta</b>, ir to išmokti.</p>
+<ol>
+<li><b>Įsivertink.</b> Europoje naudojamas skaitmeninės kompetencijos modelis <i>DigComp</i> skiria 5 sritis: informacija ir duomenys, komunikacija ir bendradarbiavimas, turinio kūrimas, saugumas, problemų sprendimas. Kiekvienai sričiai įvertink, ką moki gerai, o kur dar kyla sunkumų.</li>
+<li><b>Išsikelk konkretų tikslą:</b> ne „išmokti skaičiuoklę“, o „per dvi savaites išmokti kurti suvestinę lentelę“.</li>
+<li><b>Rask šaltinį:</b> programos pagalba, oficiali dokumentacija, nemokami kursai, vaizdo pamokos.</li>
+<li><b>Išbandyk praktiškai</b> su savo užduotimi.</li>
+<li><b>Patikrink rezultatą</b> ir užsirašyk, ko išmokai.</li>
+</ol>
+`);
+addQ('g9c', [
+  { t: 'mc', q: 'Kuris mokymosi tikslas suformuluotas geriausiai?', a: ['Geriau mokėti kompiuterį', 'Per savaitę išmokti įterpti turinį į ilgą dokumentą automatiškai', 'Žinoti viską apie internetą', 'Būti programuotoju'], c: 1, e: 'Geras tikslas yra konkretus ir turi terminą.' },
+  { t: 'ord', q: 'Surikiuok savarankiško mokymosi žingsnius.', items: ['Įsivertinti, ko trūksta', 'Išsikelti konkretų tikslą', 'Rasti patikimą mokymosi šaltinį', 'Išbandyti praktiškai', 'Patikrinti rezultatą'], e: 'Pirmiausia nustatoma spraga, pabaigoje – patikrinama, ar tikslas pasiektas.' }
+]);
+
+// ---------- III gimn. (VBE I) B: naudotojai, programuotojai ir grupinis programavimas ----------
+thIns('i2', `
+<h3>Naudotojų ir programuotojų bendravimas</h3>
+<p>Programa kuriama <b>naudotojams</b>, todėl pirmiausia išsiaiškinama, ko jiems reikia.</p>
+<ul>
+<li><b>Reikalavimai</b>: <i>funkciniai</i> (ką programa turi daryti, pvz., „rodyti pažymių vidurkį“) ir <i>nefunkciniai</i> (kaip gerai: greitis, saugumas, patogumas, prieinamumas).</li>
+<li><b>Naudotojo istorija</b>: „Kaip <i>mokinys</i>, noriu <i>matyti savo vidurkį</i>, kad <i>žinočiau, ar reikia taisyti pažymius</i>.“</li>
+<li><b>Specifikacija</b> – dokumentas, kuriame tiksliai aprašyti duomenys, rezultatai ir apribojimai. Egzamino užduoties sąlyga taip pat yra specifikacija.</li>
+<li><b>Grįžtamasis ryšys</b>: prototipas parodomas naudotojams, jų pastabos padeda taisyti programą.</li>
+</ul>
+<h3>Grupinio programavimo sistemos</h3>
+<p>Kai prie programos dirba keli žmonės, naudojama <b>versijų valdymo sistema</b> (dažniausiai <b>Git</b>, saugykla – pvz., GitHub ar GitLab).</p>
+<table><thead><tr><th>Sąvoka</th><th>Reikšmė</th></tr></thead><tbody>
+<tr><td>Saugykla (repository)</td><td>projekto failai kartu su visa jų pakeitimų istorija</td></tr>
+<tr><td>Įrašas (commit)</td><td>išsaugota pakeitimų versija su paaiškinimu</td></tr>
+<tr><td>Šaka (branch)</td><td>atskira darbo linija, pvz., naujai funkcijai kurti</td></tr>
+<tr><td>Sujungimas (merge)</td><td>šakos pakeitimų įtraukimas į pagrindinę versiją</td></tr>
+<tr><td>Konfliktas</td><td>du žmonės pakeitė tą pačią eilutę – reikia nuspręsti, kuris variantas teisingas</td></tr></tbody></table>
+<p>Nauda: galima grįžti prie ankstesnės versijos, matyti, kas ir kada ką pakeitė, dirbti lygiagrečiai neperrašant vienas kito darbo.</p>
+`);
+addQ('i2', [
+  { t: 'mc', q: 'Kuris reikalavimas yra nefunkcinis?', a: ['Programa skaičiuoja vidurkį', 'Programa leidžia įvesti pažymį', 'Puslapis įsikelia greičiau nei per 2 sekundes', 'Programa rikiuoja mokinius pagal pavardę'], c: 2, e: 'Nefunkciniai reikalavimai nusako kokybę (greitį, saugumą, patogumą), o ne veiksmą.' },
+  { t: 'mc', q: 'Du programuotojai pakeitė tą pačią failo eilutę skirtingai ir bando sujungti darbą. Kaip tai vadinama?', a: ['Įrašas', 'Konfliktas', 'Šaka', 'Saugykla'], c: 1, e: 'Konfliktą sistema parodo, o žmogus turi nuspręsti, kurį variantą palikti.' },
+  { t: 'match', q: 'Priskirk Git sąvoką jos paaiškinimui.', pairs: [['Commit', 'išsaugota pakeitimų versija su paaiškinimu'], ['Branch', 'atskira darbo linija'], ['Merge', 'pakeitimų įtraukimas į pagrindinę versiją'], ['Repository', 'projektas su visa pakeitimų istorija']], e: 'Šios keturios sąvokos – versijų valdymo pagrindas.' },
+  { t: 'multi', q: 'Kurie du dalykai yra versijų valdymo sistemos privalumai?', a: ['Galima grįžti prie ankstesnės versijos', 'Programa veikia greičiau', 'Matoma, kas ir kada ką pakeitė', 'Nereikia testuoti', 'Kodas tampa trumpesnis', 'Nereikia komentarų'], c: [0, 2], e: 'Versijų valdymas saugo istoriją ir autorystę, bet programos savaime nepagerina.' }
+]);
+
+// ---------- III gimn. (VBE I) C: vieši ir automatiškai renkami duomenys, dideli duomenys, Turingo testas ----------
+thIns('i3', `
+<h3>Viešai prieinami ir automatizuotai renkami duomenys</h3>
+<ul>
+<li><b>Atvirieji duomenys</b> – institucijų skelbiami duomenys, kuriuos galima laisvai naudoti (pvz., Lietuvos atvirųjų duomenų portalas data.gov.lt, Valstybės duomenų agentūra, Eurostatas). Dažniausi formatai: CSV, JSON, XLSX.</li>
+<li><b>Automatizuotas rinkimas</b>:
+<ul><li><b>jutikliai</b> ir daiktų internetas (oro stotelės, skaitikliai);</li>
+<li><b>API</b> – programinė sąsaja, per kurią programa užklausa gauna duomenis (pvz., orų prognozę JSON formatu);</li>
+<li><b>tinklalapių nuskaitymas</b> (angl. <i>web scraping</i>) – programa automatiškai renka duomenis iš tinklalapių; būtina laikytis svetainės taisyklių, autorių teisių ir BDAR.</li></ul></li>
+<li>Prieš naudojant duomenis tikrinama: <b>šaltinis, data, licencija, ar nėra trūkstamų ir klaidingų reikšmių</b>.</li>
+</ul>
+<h3>Dideli duomenys</h3>
+<p><b>Dideli duomenys</b> (angl. <i>big data</i>) – tokie dideli ar greitai atsirandantys duomenų kiekiai, kad jų neįmanoma apdoroti įprasta skaičiuokle. Apibūdinami „V“ savybėmis:</p>
+<table><thead><tr><th>Savybė</th><th>Reikšmė</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td>Apimtis (volume)</td><td>labai daug duomenų</td><td>milijardai paieškos užklausų</td></tr>
+<tr><td>Greitis (velocity)</td><td>duomenys atsiranda nuolat</td><td>banko kortelių mokėjimai realiuoju laiku</td></tr>
+<tr><td>Įvairovė (variety)</td><td>skirtingi formatai</td><td>tekstai, nuotraukos, jutiklių signalai</td></tr>
+<tr><td>Patikimumas (veracity)</td><td>duomenyse būna klaidų ir triukšmo</td><td>netikslūs GPS taškai</td></tr>
+<tr><td>Vertė (value)</td><td>iš jų gaunama naudinga informacija</td><td>eismo spūsčių prognozė</td></tr></tbody></table>
+<h3>Turingo testas ir sprendimų medis</h3>
+<p><b>Turingo testą</b> 1950 m. pasiūlė Alanas Turingas: žmogus teisėjas raštu bendrauja su žmogumi ir su mašina jų nematydamas. Jei teisėjas negali patikimai atskirti, kuris pašnekovas yra mašina, laikoma, kad mašina testą išlaikė. Testas tikrina, ar elgesys <i>panašus</i> į žmogaus, bet neįrodo, kad mašina iš tikrųjų „supranta“.</p>
+<p><b>Sprendimų medis</b> – mašininio mokymosi modelis, kuris sprendimą priima atsakydamas į klausimų seką (pvz., „Ar temperatūra &gt; 25 °C?“ → „Ar savaitgalis?“ → „Eisime maudytis“). Jis lengvai suprantamas, nes kiekvieną sprendimą galima paaiškinti.</p>
+`);
+addQ('i3', [
+  { t: 'mc', q: 'Programa kas valandą gauna oro temperatūrą iš orų tarnybos JSON formatu. Koks duomenų rinkimo būdas naudojamas?', a: ['Apklausa', 'API', 'Rankinis įvedimas', 'Glaudinimas'], c: 1, e: 'API – programinė sąsaja, per kurią viena programa gauna duomenis iš kitos.' },
+  { t: 'match', q: 'Priskirk didelių duomenų savybę pavyzdžiui.', pairs: [['Apimtis', 'milijardai įrašų'], ['Greitis', 'duomenys gaunami kas sekundę'], ['Įvairovė', 'tekstai, vaizdai ir jutiklių signalai kartu'], ['Patikimumas', 'dalis GPS taškų netikslūs']], e: 'Penkios V savybės: apimtis, greitis, įvairovė, patikimumas ir vertė.' },
+  { t: 'mc', q: 'Ką patikrina Turingo testas?', a: ['Ar kompiuteris skaičiuoja greičiau nei žmogus', 'Ar teisėjas gali pokalbyje atskirti mašiną nuo žmogaus', 'Ar programa neturi klaidų', 'Ar neuroninis tinklas apmokytas'], c: 1, e: 'Jei teisėjas negali patikimai atskirti pašnekovų, mašina testą išlaiko.' },
+  { t: 'multi', q: 'Kuriuos du dalykus būtina patikrinti prieš naudojant atviruosius duomenis?', a: ['Licenciją (ar galima naudoti)', 'Failo spalvą', 'Ar nėra trūkstamų ir klaidingų reikšmių', 'Ar failas didesnis nei 1 MB', 'Šrifto dydį', 'Ar failas suglaudintas'], c: [0, 2], e: 'Svarbu teisė naudoti ir duomenų kokybė.' }
+]);
+
+// ---------- III gimn. (VBE I) F: aplinkosauga ----------
+thIns('i6', `
+<h3>Skaitmeninės technologijos ir aplinka</h3>
+<ul>
+<li><b>Elektronikos atliekos</b> turi sunkiųjų metalų, todėl seni įrenginiai atiduodami į surinkimo punktus, o ne išmetami su buitinėmis atliekomis. Juose esančios medžiagos (auksas, varis) perdirbamos.</li>
+<li><b>Ilgesnis naudojimas</b> labiausiai mažina poveikį – daugiausia taršos susidaro gaminant įrenginį. Telefoną verta taisyti, keisti bateriją, atnaujinti programinę įrangą.</li>
+<li><b>Duomenų centrai</b> naudoja daug elektros energijos ir vandens aušinimui. Mažiau energijos sunaudojama, kai trinami nereikalingi failai debesyje, žiūrima mažesnės raiškos vaizdo įrašų, o išjungti įrenginiai neliekami budėjimo režime.</li>
+<li>Technologijos padeda ir <b>saugoti aplinką</b>: jutikliai matuoja oro taršą, išmanieji tinklai taupo energiją, nuotolinis darbas mažina keliones.</li>
+</ul>
+`);
+addQ('i6', [
+  { t: 'mc', q: 'Kuris veiksmas labiausiai sumažina išmaniojo telefono poveikį aplinkai?', a: ['Kasmet pirkti naują modelį', 'Naudoti telefoną ilgiau ir taisyti, o ne keisti', 'Dažniau krauti bateriją', 'Išjungti Wi-Fi'], c: 1, e: 'Didžiausia tarša susidaro gamybos metu, todėl ilgesnis naudojimas – veiksmingiausias.' },
+  { t: 'mc', q: 'Kur reikia atiduoti nebenaudojamą nešiojamąjį kompiuterį?', a: ['Į buitinių atliekų konteinerį', 'Į elektronikos atliekų surinkimo punktą', 'Į popieriaus konteinerį', 'Palikti rūsyje'], c: 1, e: 'Elektronikos atliekos surenkamos atskirai, kad pavojingos medžiagos nepatektų į gamtą.' }
+]);
+
+// ---------- IV gimn. (VBE II): leidiniai, 3D, projektavimas, testavimas ----------
+thIns('ii1', `
+<h3>Elektroniniai leidiniai</h3>
+<p><b>Elektroninis leidinys</b> – knyga, žurnalas ar kitas leidinys, skirtas skaityti ekrane.</p>
+<table><thead><tr><th></th><th>PDF</th><th>EPUB</th></tr></thead><tbody>
+<tr><td>Maketas</td><td><b>fiksuotas</b> – atrodo kaip popierinis puslapis</td><td><b>takusis</b> – tekstas prisitaiko prie ekrano</td></tr>
+<tr><td>Tinka</td><td>spausdinti, dokumentams, plakatams</td><td>skaityklėms ir telefonams</td></tr>
+<tr><td>Šrifto dydis</td><td>keičiamas tik didinant visą puslapį</td><td>skaitytojas keičia pats</td></tr></tbody></table>
+<p>Rengiant leidinį svarbu: <b>stiliai</b> antraštėms (iš jų sudaromas interaktyvus turinys), <b>metaduomenys</b> (pavadinimas, autorius, kalba, ISBN), paveikslų <b>alternatyvusis tekstas</b>, nuorodos, kontrastingos spalvos ir licencija.</p>
+<h3>3D grafika ir animacija</h3>
+<ul>
+<li><b>3D modelis</b> sudarytas iš <b>viršūnių</b>, <b>briaunų</b> ir <b>daugiakampių</b> (poligonų). Kuo daugiau poligonų, tuo modelis glotnesnis, bet sunkiau apdorojamas.</li>
+<li><b>Tekstūra</b> – paveikslėlis, „užklijuojamas“ ant modelio paviršiaus; <b>medžiaga</b> nusako, kaip paviršius atspindi šviesą.</li>
+<li>Scenoje dar būna <b>šviesos šaltiniai</b> ir <b>kamera</b>. Galutinio vaizdo apskaičiavimas vadinamas <b>atvaizdavimu</b> (angl. <i>rendering</i>).</li>
+<li><b>Animacija raktiniais kadrais</b>: nurodomos objekto padėtys tik svarbiausiuose kadruose, o tarpinius kadrus programa apskaičiuoja pati (<b>interpoliacija</b>). 25 kadrai per sekundę – sklandus judesys.</li>
+<li>2D animacija kuriama piešiant kadrus arba judinant vektorinius objektus; 3D – judinant modelį, kamerą ar jo „griaučius“.</li>
+</ul>
+<h3>Programinės įrangos projektavimas ir testavimas</h3>
+<p><b>Kūrimo etapai</b>: reikalavimų analizė → projektavimas (duomenų struktūros, funkcijos, sąsaja) → programavimas → testavimas → diegimas → priežiūra. <b>Krioklio</b> modelyje etapai vyksta vienas po kito, <b>judriajame</b> (angl. <i>agile</i>) – programa kuriama trumpais ciklais, kiekvieną kartą parodant naudotojams veikiančią dalį.</p>
+<table><thead><tr><th>Testavimo rūšis</th><th>Kas tikrinama</th></tr></thead><tbody>
+<tr><td>Vienetų (modulių) testavimas</td><td>atskira funkcija, pvz., ar <code>vidurkis()</code> grąžina teisingą reikšmę</td></tr>
+<tr><td>Integracinis</td><td>ar kelios dalys veikia kartu</td></tr>
+<tr><td>Juodosios dėžės</td><td>tikrinami tik įvesties ir rezultatų atitikimai, kodo nežiūrint</td></tr>
+<tr><td>Baltosios dėžės</td><td>testai parenkami žiūrint į kodą, kad būtų išbandyta kiekviena šaka</td></tr>
+<tr><td>Priėmimo</td><td>ar programa tenkina naudotojų reikalavimus</td></tr></tbody></table>
+<p><b>Geri testai</b> apima įprastą atvejį, <b>ribinius</b> atvejus (0, 1 elementas, didžiausia reikšmė, vienodos reikšmės) ir neteisingus duomenis. Rastą klaidą reikia <b>atkartoti</b>, ištaisyti ir vėl paleisti visus testus.</p>
+<h3>Asmens duomenų teisėtas naudojimas</h3>
+<p>Pagal <b>BDAR</b> asmens duomenis tvarkyti galima tik turint <b>teisinį pagrindą</b>: asmens sutikimą, sutartį, teisės aktų reikalavimą, gyvybinius interesus, viešąjį interesą arba teisėtą interesą. Taikomi principai: renkama tik tiek, kiek reikia (<b>duomenų kiekio mažinimas</b>), naudojama tik nurodytam tikslui, saugoma ne ilgiau nei būtina. Asmuo turi teisę susipažinti su savo duomenimis, juos ištaisyti ir prašyti ištrinti.</p>
+`);
+addQ('ii1', [
+  { t: 'open', q: 'Mokykla nori išleisti metraštį, kurį mokiniai skaitys telefonuose. Kurį formatą – PDF ar EPUB – rinktumėtės? Pagrįskite.', model: 'EPUB, nes jo maketas takusis: tekstas prisitaiko prie mažo telefono ekrano, o skaitytojas gali pasididinti šriftą. PDF puslapis fiksuotas, todėl telefone jį tektų didinti ir slinkti į šonus.', crit: ['Pasirinktas EPUB', 'Paminėtas takusis maketas arba prisitaikymas prie ekrano', 'Palyginta su PDF fiksuotu puslapiu'], e: 'Telefonams tinka takusis maketas.' },
+  { t: 'mc', q: 'Animatorius nustato kamuolio padėtį 1-ame ir 25-ame kadre, o tarpinius kadrus apskaičiuoja programa. Kaip tai vadinama?', a: ['Atvaizdavimas', 'Interpoliacija tarp raktinių kadrų', 'Tekstūravimas', 'Glaudinimas'], c: 1, e: 'Tarp raktinių kadrų programa tarpines padėtis apskaičiuoja interpoliacijos būdu.' },
+  { t: 'match', q: 'Priskirk 3D grafikos sąvoką paaiškinimui.', pairs: [['Poligonas', 'daugiakampis, iš kurių sudarytas modelio paviršius'], ['Tekstūra', 'paveikslėlis ant modelio paviršiaus'], ['Atvaizdavimas', 'galutinio vaizdo apskaičiavimas'], ['Raktinis kadras', 'kadras, kuriame nurodyta objekto padėtis']], e: 'Tai pagrindinės 3D modeliavimo ir animacijos sąvokos.' },
+  { t: 'open', q: 'Funkcija grąžina didžiausią masyvo elementą. Kokius tris testus parinktumėte? Paaiškinkite kiekvieno paskirtį.', model: '1) Įprastas atvejis, pvz., {3, 8, 5} → 8. 2) Ribinis atvejis – masyvas iš vieno elemento, pvz., {7} → 7. 3) Visi elementai neigiami arba didžiausias pirmas ar paskutinis, pvz., {-4, -2, -9} → -2 – patikrina, ar pradinė reikšmė nėra 0.', crit: ['Pateiktas įprastas atvejis', 'Pateiktas ribinis atvejis (vienas elementas, max krašte)', 'Pateiktas atvejis su neigiamais skaičiais ar kitokia klaidos rizika', 'Paaiškinta testų paskirtis'], e: 'Testai turi apimti įprastus ir ribinius atvejus.' },
+  { t: 'mc', q: 'Testuotojas tikrina programą tik pagal įvestį ir laukiamą rezultatą, į kodą nežiūri. Kokia tai testavimo rūšis?', a: ['Baltosios dėžės', 'Juodosios dėžės', 'Integracinis', 'Derinimas'], c: 1, e: 'Juodosios dėžės testavime kodas nematomas.' },
+  { t: 'mc', q: 'Mokykla renka mokinių telefono numerius, nors skambinti jais neketina. Kurį BDAR principą ji pažeidžia?', a: ['Duomenų kiekio mažinimo', 'Skaidrumo apie slapukus', 'Autorių teisių', 'Atvirųjų duomenų'], c: 0, e: 'Galima rinkti tik tiek duomenų, kiek būtina tikslui.' },
+  { t: 'open', q: 'Kuo skiriasi krioklio ir judrusis (agile) programinės įrangos kūrimo modeliai?', model: 'Krioklio modelyje etapai (analizė, projektavimas, programavimas, testavimas, diegimas) atliekami vienas po kito, o grįžti atgal sunku; naudotojai rezultatą pamato tik pabaigoje. Judriajame modelyje programa kuriama trumpais ciklais, po kiekvieno parodoma veikianti dalis ir pagal naudotojų pastabas keičiami planai.', crit: ['Paaiškinta nuosekli krioklio etapų tvarka', 'Paaiškinti trumpi judriojo modelio ciklai', 'Paminėtas naudotojų grįžtamasis ryšys'], e: 'Svarbiausias skirtumas – nuoseklūs etapai prieš trumpus pasikartojančius ciklus.' }
+]);
+
 // ===== Programa =====
 {
 let KEY = 'vbe-informatika-v1';
@@ -8964,6 +9183,7 @@ for (const g of [5, 6, 7, 8, 9, 10]) PART['g' + g] = { name: g + ' klasė', shor
 const GRADES = ['g5', 'g6', 'g7', 'g8', 'g9', 'g10'];
 const AREACOL = { a: '#2f6fdf', b: '#e0533d', c: '#1f9d6b', d: '#c78a00', e: '#8a4fd1', f: '#0e9aa7', g: '#d4567a' };
 MODS.forEach(m => { if (!COL[m.id]) COL[m.id] = AREACOL[m.id.slice(-1)] || '#555'; });
+const GNUM = p => PART[p] && PART[p].grade ? PART[p].grade : p == 1 ? 11 : p == 2 ? 12 : 0;
 const partLabel = m => PART[m.part]?.short || '';
 // Dalys (klasės), kuriose jau yra pažangos; jei niekur – 11 ir 12 kl.
 const activeParts = f => { const ps = Object.keys(PART).map(k => isNaN(+k) ? k : +k).filter(p => mods(p).some(m => f(m) > 0)); return ps.length ? ps : [1, 2]; };
@@ -9193,7 +9413,7 @@ function myPart() {
   try { if (typeof MYCLASS !== 'undefined' && MYCLASS && typeof clsPart === 'function') { const p = pnorm(clsPart({ id: '_', name: MYCLASS })); if (p && PART[p]) return p; } } catch (e) {}
   return null;
 }
-const pickerHTML = mp => `<div class="cpick" role="group" aria-label="Mano klasė">${PART_ORDER.map(p => `<button type="button" data-mg="${p}" class="${String(p) === String(mp) ? 'on' : ''}"><b>${PART[p].grade || (p === 1 ? 11 : 12)}</b><small>${PART[p].grade ? 'klasė' : p === 1 ? 'VBE I d.' : 'VBE II d.'}</small></button>`).join('')}</div>`;
+const pickerHTML = mp => `<div class="cpick" role="group" aria-label="Mano klasė">${PART_ORDER.map(p => `<button type="button" data-mg="${p}" data-g="${GNUM(p)}" class="${String(p) === String(mp) ? 'on' : ''}"><b>${PART[p].grade || (p === 1 ? 11 : 12)}</b><small>${PART[p].grade ? 'klasė' : p === 1 ? 'VBE I d.' : 'VBE II d.'}</small></button>`).join('')}</div>`;
 const pickerBind = () => main.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { P.mg = String(b.dataset.mg); save(); route(); });
 function curPart(cur) { const m = MODS.find(x => x.id === cur); if (m) return m.part; if (cur === 'k11' || cur === 'egz1') return 1; if (cur === 'k12' || cur === 'egz2') return 2; const g = /^k(5|6|7|8|9|10)$/.exec(cur); return g ? 'g' + g[1] : 0; }
 function renderNav(cur) {
@@ -9233,7 +9453,7 @@ function home() {
   const stud = typeof ME !== 'undefined' && ME && PROF?.role !== 'teacher';
   const teach = typeof ME !== 'undefined' && ME && PROF?.role === 'teacher';
   const nQ = MODS.reduce((s, m) => s + m.qs.length, 0);
-  const pcard = p => `<a class="gcard${String(p) === String(mp) ? ' mine' : ''}" href="#${PART[p].hash}"><b>${PART[p].grade || (p === 1 ? 11 : 12)}</b><span>${PART[p].grade ? 'klasė' : p === 1 ? 'VBE I dalis' : 'VBE II dalis'}</span><i class="hb"><b style="width:${ready(p) * 100}%"></b></i><small>${pct(ready(p))}</small></a>`;
+  const pcard = p => `<a data-g="${GNUM(p)}" class="gcard${String(p) === String(mp) ? ' mine' : ''}" href="#${PART[p].hash}"><b>${PART[p].grade || (p === 1 ? 11 : 12)}</b><span>${PART[p].grade ? 'klasė' : p === 1 ? 'VBE I dalis' : 'VBE II dalis'}</span><i class="hb"><b style="width:${ready(p) * 100}%"></b></i><small>${pct(ready(p))}</small></a>`;
   main.innerHTML = `
   ${examCountdown()}
   <section class="hero">
@@ -9280,7 +9500,7 @@ function partPage(p) {
 }
 function gradesPage() {
   main.innerHTML = `<section class="thead"><h1>5–10 klasės</h1><p class="lede">Informatikos pagrindai pagal bendrąją programą: skaitmeninis turinys, algoritmai ir programavimas, duomenys, technologijos, bendravimas ir saugus elgesys. 5–8 klasėse programuojama blokais, 9–10 klasėse – C++.</p></section>
-  <div class="next">${GRADES.map(p => `<a class="ncard" href="#${PART[p].hash}"><span class="nk">${PART[p].grade <= 8 ? 'Blokai' : 'C++'} · ${mods(p).length} ${plur(mods(p).length, 'tema', 'temos', 'temų')}</span><b>${PART[p].name}</b><span>Atlikta ${pct(ready(p))}</span><span class="go">${ready(p) > 0 ? 'Tęsti' : 'Pradėti'} →</span></a>`).join('')}</div>`;
+  <div class="next">${GRADES.map(p => `<a data-g="${GNUM(p)}" class="ncard gnc" href="#${PART[p].hash}"><span class="nk">${PART[p].grade <= 8 ? 'Blokai' : 'C++'} · ${mods(p).length} ${plur(mods(p).length, 'tema', 'temos', 'temų')}</span><b>${PART[p].name}</b><span>Atlikta ${pct(ready(p))}</span><span class="go">${ready(p) > 0 ? 'Tęsti' : 'Pradėti'} →</span></a>`).join('')}</div>`;
 }
 function modPage(m) {
   const nt = mTasks(m).length, tabs = [['th', 'Teorija', P.th[m.id] ? '✓' : '']];
@@ -9561,7 +9781,7 @@ function progress(sel) {
   const hist = P.ex.filter(h => h.p === p).slice().reverse();
   const tq = ms.reduce((s, m) => s + m.qs.length, 0), oq = ms.reduce((s, m) => s + qOk(m), 0), tt = ms.reduce((s, m) => s + mTasks(m).length, 0), ot = ms.reduce((s, m) => s + tOk(m), 0), th = ms.filter(m => P.th[m.id]).length;
   main.innerHTML = `<section class="thead"><h1>Mano pažanga</h1><p class="lede">Pasirink klasę – matysi tik jos temas: kiek perskaityta, atsakyta ir išspręsta.</p></section>
-  <nav class="pchips" aria-label="Klasės">${PART_ORDER.map(x => `<a href="#pazanga-${x}" class="${String(x) === String(p) ? 'on' : ''}${String(x) === String(mp) ? ' mine' : ''}"><b>${pShort(x)}</b><small>${pct(ready(x))}</small></a>`).join('')}</nav>
+  <nav class="pchips" aria-label="Klasės">${PART_ORDER.map(x => `<a href="#pazanga-${x}" data-g="${GNUM(x)}" class="${String(x) === String(p) ? 'on' : ''}${String(x) === String(mp) ? ' mine' : ''}"><b>${pShort(x)}</b><small>${pct(ready(x))}</small></a>`).join('')}</nav>
   <h2>${PART[p].name}${String(p) === String(mp) ? ' <small class="muted">· mano klasė</small>' : ''}</h2>
   ${readyBar(p)}
   <div class="pstats">${(c => c ? `<div class="pcum"><b>${fmtG(c.avg)}</b><span>kaupiamasis įvertinimas (${c.n} ${c.n === 1 ? 'klausimynas' : c.n < 10 ? 'klausimynai' : 'klausimynų'})</span></div>` : '')(cumGrade(p))}<div><b>${th} / ${ms.length}</b><span>temų teorija perskaityta</span></div><div><b>${oq} / ${tq}</b><span>klausimų atsakyta teisingai</span></div>${tt ? `<div><b>${ot} / ${tt}</b><span>užduočių išspręsta</span></div>` : ''}${rvAll().length ? `<div><a href="#klaidos"><b>${rvDue().length}</b><span>klaidų laukia kartoti</span></a></div>` : ''}</div>
@@ -12867,6 +13087,7 @@ function route() {
   if (EX && !EX.done && h !== PART[EX.p].ex) { clearInterval(TIMER); EX = null; }
   if (typeof assignLeave === 'function') assignLeave(h);
   renderNav(h);
+  { const gp = m ? m.part : /^k(\d+)$/.test(h) ? (+h.slice(1) >= 11 ? +h.slice(1) - 10 : 'g' + h.slice(1)) : /^egz[12]$/.test(h) ? +h.slice(3) : /^pazanga-/.test(h) ? (/^\d$/.test(h.slice(8)) ? +h.slice(8) : h.slice(8)) : null; const g = gp != null && PART[gp] ? GNUM(gp) : 0; if (g) document.body.dataset.g = g; else delete document.body.dataset.g; }
   document.body.classList.toggle('present', /^rodyti-/.test(h));
   if (m) modPage(m); else if (h === 'zemesnes') gradesPage(); else if (/^k(5|6|7|8|9|10)$/.test(h)) partPage('g' + h.slice(1)); else if (h === 'k11') partPage(1); else if (h === 'k12') partPage(2); else if (h === 'egz1') examPage(1); else if (h === 'egz2') examPage(2); else if (h === 'pazanga') progress(); else if (/^pazanga-/.test(h)) progress(h.slice(8)); else if (h === 'paieska') searchPage(); else if (h === 'ikelti') reviewPage(); else if (h === 'ikelti-failas' && typeof worksFilePage === 'function') worksFilePage(); else if (h === 'ikelti-mano' && typeof worksMinePage === 'function') worksMinePage(); else if (h === 'darbai' && typeof worksTeacherPage === 'function') worksTeacherPage(); else if (h.startsWith('darbas-') && typeof workReviewPage === 'function') workReviewPage(h.slice(7)); else if (h === 'prisijungti') { if (!route.fromLogin) loginPage.mode = loginPage.mode || 'in'; loginPage(); } else if (h === 'paskyra') accountPage(); else if (h === 'mokytojas') teacherPage(); else if (h === 'admin') adminPage(); else if (h === 'nustatymai') settingsPage(); else if (h === 'pagalba') helpPage(); else if (h === 'privatumas') privacyPage(); else if (h === 'uzduotys') assignListPage(); else if (h === 'klaidos') mistakesPage(); else if (h === 'pasiruosk') prepPage(''); else if (/^pasiruosk-/.test(h)) prepPage(h.slice(10)); else if (/^pamoka-/.test(h)) lessonPage(h.slice(7)); else if (/^rodyti-/.test(h)) presentPage(h.slice(7)); else if (h === 'planai') planIndex(); else if (/^planai-(g?\d+)$/.test(h)) planPart(h.slice(7)); else if (/^planas-/.test(h)) planModule(h.slice(7)); else if (h === 'treniruoklis') trainerPage(); else if (/^treniruoklis-g?[0-9a-z]+$/.test(h)) trainerPage(h.slice(13)); else if (h === 'bankas') bankPage(); else if (h === 'uzd-naujas') assignNewPage(); else if (h === 'uzd-generuoti') assignGenPage(); else if (/^spausdinti-[0-9a-z-]+$/i.test(h)) printPage(h.slice(11)); else if (/^uzd-[0-9a-z-]+$/i.test(h)) assignPage(h.slice(4)); else home();
   document.title = m ? `${m.short} – Informatikos VBE` : 'Informatikos VBE';
