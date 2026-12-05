@@ -1006,6 +1006,32 @@ footer{background:var(--bg)}
 .hsteps li::before{content:counter(hs);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;background:var(--prisoft,var(--plane));color:var(--pri);font-weight:800;display:grid;place-items:center;font-size:14px}
 .hgo{font-weight:700}.hfoot{margin-top:22px;font-size:13.5px;word-break:break-all}
 @media print{.top,footer,.hbar,.htabs,.htoc,.hfoot,#a11ybar{display:none!important}.hlpc,.hstart li{box-shadow:none;border:1px solid #ccc!important;break-inside:avoid}body{background:#fff!important}}
+
+/* ===== ikonos ir patobulinti valdikliai ===== */
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;stroke-width:2}
+.icw{display:inline-flex;align-items:center;margin-right:.38em;line-height:1}
+.icw.i0{margin-right:0!important}
+button .icw,.btn .icw{margin-right:.45em}
+.topnav a .icw,.tdd summary .icw{color:var(--gc,var(--pri));opacity:.9;margin-right:7px}.topnav a .ic,.tdd summary .ic{width:18px;height:18px}
+.topnav a.ico{padding:0 10px}.topnav a.ico .icw{margin:0;color:inherit}.topnav a.ico .ic{width:20px;height:20px}
+.tdd summary .icw:last-child .ic{width:.9em;height:.9em;opacity:.6}
+.tddm a,.umenu a,.umenu button{display:flex;align-items:center;gap:0}
+.tddm a .icw,.umenu a .icw,.umenu button .icw{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--gc,var(--pri)) 11%,transparent);color:var(--gc,var(--pri));margin-right:10px}
+.tddm a .ic,.umenu a .ic,.umenu button .ic{width:17px;height:17px}
+.themebtn .icw,.menubtn .icw{margin:0}.themebtn .ic{width:19px;height:19px}
+.menubtn .icw+span{margin-left:6px}
+.thead h1 .icw{display:inline-grid;place-items:center;width:1.35em;height:1.35em;border-radius:.32em;background:color-mix(in srgb,var(--gc,var(--pri)) 13%,transparent);color:var(--gc,var(--pri));margin-right:.35em;vertical-align:-.12em}
+.thead h1 .ic{width:.78em;height:.78em;stroke-width:2.2}
+.hstart .hic .icw,.hlpc>summary .icw{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--prisoft,var(--plane));color:var(--pri);margin:0}
+.hstart .hic .ic{width:22px;height:22px}
+.hlpc>summary{display:flex;align-items:center;gap:10px}.hlpc>summary .icw{width:34px;height:34px;border-radius:10px}.hlpc>summary .ic{width:19px;height:19px}
+.htoc a .icw{color:var(--pri)}
+.tact a .icw,.tat .icw,.ncard .icw{color:var(--gc,var(--pri))}
+button,.btn{gap:0;letter-spacing:.005em}
+button.pri .icw,.btn.pri .icw{color:inherit}
+button:active,.btn:active{transform:translateY(1px)}
+.btn.big{min-height:52px;padding:10px 24px;font-size:17px}
+@media(max-width:640px){.menubtn span.icw{display:inline-flex}.menubtn .ic{width:22px;height:22px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -9442,7 +9468,7 @@ function renderNav(cur) {
   const on = h => (h === cur || (h === 'pazanga' && /^pazanga-/.test(cur)) || (h === 'k11' && p0 === 1) || (h === 'k12' && p0 === 2) || (h === 'zemesnes' && GRADES.includes(p0))) ? 'on' : '';
   const tn = document.getElementById('topnav');
   if (tn) { const mpn = myPart(), grOn = ['zemesnes', 'k11', 'k12'].some(h => on(h)), icon = { paieska: ['🔍', 'Paieška'], pagalba: ['❓', 'Pagalba'] };
-    const gl = [['zemesnes', '5–10 klasės'], ['k11', '11 klasė (VBE I dalis)'], ['k12', '12 klasė (VBE II dalis)']];
+    const gl = [['zemesnes', '🏫 5–10 klasės'], ['k11', '🎓 11 klasė (VBE I dalis)'], ['k12', '🎓 12 klasė (VBE II dalis)']];
     tn.innerHTML = top.filter(([h]) => !['zemesnes', 'k11', 'k12'].includes(h)).map(([h, n], i) => (i === 1 ? `<details class="tdd${grOn ? ' on' : ''}"><summary>📚 Mokytis</summary><div class="tddm" role="menu">${mpn && PART[mpn] ? `<a role="menuitem" href="#${PART[mpn].hash}" class="mine">⭐ Mano klasė: ${esc(PART[mpn].name)}</a>` : ''}${gl.map(([gh, gn]) => `<a role="menuitem" href="#${gh}" class="${on(gh)}">${gn}</a>`).join('')}${typeof trainerPage === 'function' ? '<a role="menuitem" href="#treniruoklis">🎯 Treniruoklis</a>' : ''}</div></details>` : '') + (icon[h] ? `<a href="#${h}" class="${on(h)} ico" title="${icon[h][1]}" aria-label="${icon[h][1]}">${icon[h][0]}</a>` : `<a href="#${h}" class="${on(h)}">${h === 'ikelti' ? n.replace('Įkelti darbą', '📤 Darbai') : h === 'pazanga' ? 'Pažanga' : n}</a>`)).join('');
     const dd = tn.querySelector('.tdd'); if (dd) { dd.querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); dd.open = false; const h = a.getAttribute('href'); if (location.hash !== h) location.hash = h; else route(); }); } }
   const g = p => `<div class="nav-part${p === p0 ? ' cur' : ''}"><p class="ng">${PART[p].name}</p><a href="#${PART[p].hash}" class="${cur === PART[p].hash ? 'on' : ''}"><span class="nm">Apžvalga</span></a>` +
@@ -10256,7 +10282,7 @@ async function teacherPage() {
   <p id="tmsg" aria-live="polite"></p>
   ${!cur ? '<p class="muted">Dar nesukūrėte nė vienos klasės. Sukurkite klasę ir mokiniams duokite jos kodą.</p>' : `
   <div class="excard"><div><h2>${esc(cur.name)}</h2><p>Klasės kodas mokiniams: <b class="jcode">${esc(cur.join_code)}</b> · mokinių: ${rows.length}</p></div>
-   <div class="row"><a class="btn sm" href="#uzd-naujas">+ Nauja užduotis</a><a class="btn sm" href="#uzd-generuoti">⚡ Kontrolinis</a><a class="btn sm" href="#bankas">Klausimų bankas</a><a class="btn sm" href="#planai">📘 Metų planai</a><a class="btn sm" href="#pasiruosk">🎓 Mano pasiruošimas</a><a class="btn sm" href="#darbai" id="wkbtn">📥 Pateikti darbai</a></div></div>
+   <div class="row"><a class="btn sm" href="#uzd-naujas">+ Nauja užduotis</a><a class="btn sm" href="#uzd-generuoti">⚡ Kontrolinis</a><a class="btn sm" href="#bankas">🗂 Klausimų bankas</a><a class="btn sm" href="#planai">📘 Metų planai</a><a class="btn sm" href="#pasiruosk">🎓 Mano pasiruošimas</a><a class="btn sm" href="#darbai" id="wkbtn">📥 Pateikti darbai</a></div></div>
   ${typeof todayCardHTML === 'function' ? todayCardHTML(cur) : ''}
   <div class="tabs ttabs" role="tablist">${[['mok', `Mokiniai <small>${rows.length}</small>`], ['uzd', 'Užduotys'], ['set', 'Klasės nustatymai']].map(([k, n]) => `<button role="tab" data-tt="${k}" aria-selected="${TV.tab === k}">${n}</button>`).join('')}</div>
   <div class="tpane" data-tp="uzd" ${TV.tab === 'uzd' ? '' : 'hidden'}><div id="asgbox"></div></div>
@@ -11514,7 +11540,7 @@ function todayCardHTML(cur) {
   const nq = lesItems(x).reduce((s, it) => s + (it.n || 1), 0), id = `${x.m.id}-${x.i + 1}`;
   return `<div class="today"><div class="tdtop"><span class="nk">Kita pamoka · ${k + 1} iš ${seq.length}</span>${pick}</div>
   <h2>${esc(lesTitle(x))}</h2><p class="muted">Tema: ${esc(x.m.title)} · ${x.i + 1} pamoka iš ${x.n}</p>
-  <div class="row"><a class="btn pri big" href="#rodyti-${id}">▶ Rodyti klasei</a>${x.l.review ? '<a class="btn big" href="#uzd-generuoti">⚡ Sugeneruoti kontrolinį</a>' : `<button type="button" class="big" id="tdasg">📝 Priskirti klausimus (${nq})</button>`}<a class="btn big" href="#pamoka-${id}">Pamokos planas</a><button type="button" class="big" id="tdppt">⬇ PowerPoint</button></div>
+  <div class="row"><a class="btn pri big" href="#rodyti-${id}">▶ Rodyti klasei</a>${x.l.review ? '<a class="btn big" href="#uzd-generuoti">⚡ Sugeneruoti kontrolinį</a>' : `<button type="button" class="big" id="tdasg">📝 Priskirti klausimus (${nq})</button>`}<a class="btn big" href="#pamoka-${id}">📄 Pamokos planas</a><button type="button" class="big" id="tdppt">⬇ PowerPoint</button></div>
   ${lessonDiaryHTML(x)}
   ${(st => `<a class="tdprep ${st.cls}" href="#pasiruosk-${id}"><span>🎓 ${st.k === 'ok' ? 'Pasiruošta šiai pamokai ✓' : st.k === 'stale' ? 'Verta pasikartoti prieš pamoką' : 'Pasiruoškite pamokai (~15 min.)'}</span><b>${st.label}</b></a>`)(prepState(id))}
   <div class="row tdnav"><button type="button" class="sm" id="tdprev" ${k ? '' : 'disabled'}>← Ankstesnė</button><button type="button" class="sm" id="tddone" ${k < seq.length - 1 ? '' : 'disabled'}>✓ Pamoka įvyko – rodyti kitą</button><a class="sm" href="#planai-${p}">Visų metų planas</a></div></div>`;
@@ -13273,6 +13299,118 @@ VZ.caesar = el => {
 };
 
 new MutationObserver(() => main.querySelectorAll('.vz[data-vz]:not([data-on])').forEach(el => { el.dataset.on = 1; try { (VZ[el.dataset.vz] || (() => {}))(el); } catch (e) { el.textContent = ''; } })).observe(main, { childList: true, subtree: true });
+
+// ===== Vienodo stiliaus linijinės ikonos (vietoje jaustukų sąsajoje) =====
+const ICONS = {
+  book: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  settings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  volume: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+  mute: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
+  cap: '<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/><path d="M22 10v6"/>',
+  clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
+  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  teacher: '<rect x="2" y="3" width="20" height="13" rx="2"/><path d="M8 21h8M12 16v5"/><path d="m7 11 3-3 2 2 4-4"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  clip: '<path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+  notebook: '<path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M15 2v20"/>',
+  bulb: '<path d="M9 18h6M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0 1.3.4 2.5 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+  alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+  trend: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
+  puzzle: '<path d="M19.4 14.5a2.5 2.5 0 1 0 0-5H18V6a2 2 0 0 0-2-2h-3.5v1.4a2.5 2.5 0 1 1-5 0V4H4a2 2 0 0 0-2 2v3.5h1.4a2.5 2.5 0 1 1 0 5H2V18a2 2 0 0 0 2 2h3.5v-1.4a2.5 2.5 0 1 1 5 0V20H16a2 2 0 0 0 2-2v-3.5z"/>',
+  stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  school: '<path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M18 5v17M6 5v17"/><path d="m4 6 8-4 8 4"/><circle cx="12" cy="9" r="2"/>',
+  printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+  coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+  keyboard: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/>',
+  sparkles: '<path d="m12 3-1.9 5.8L4 10.7l6.1 1.9L12 18.5l1.9-5.9 6.1-1.9-6.1-1.9z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  present: '<path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  expand: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  ear: '<path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>',
+  sprout: '<path d="M7 20h10M12 20v-8"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 10c0-3 2.5-5 6-5 0 3.5-2.5 5-6 5z"/>',
+  hand: '<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>',
+  heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  backpack: '<path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5M8 10h8"/>',
+  check: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',
+  play: '<path d="M7 4v16l13-8z" fill="currentColor"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  mirror: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>'
+};
+const EMO2IC = {
+  '📚': 'book', '📖': 'book', '📘': 'book', '📤': 'upload', '⬇': 'download', '📥': 'inbox', '🔍': 'search', '❓': 'help',
+  '⚙️': 'settings', '⚙': 'settings', '🔊': 'volume', '🔇': 'mute', '🎓': 'cap', '📋': 'clipboard', '👤': 'user', '📝': 'pen', '✍️': 'pen',
+  '🎯': 'target', '📂': 'folder', '⚡': 'zap', '💻': 'code', '🧑‍🏫': 'teacher', '🛡': 'shield', '💬': 'chat', '🗂': 'layers', '⏳': 'clock', '⏱': 'clock',
+  '📎': 'clip', '📒': 'notebook', '💡': 'bulb', '📄': 'file', '☾': 'moon', '☀': 'sun', '⚠': 'alert', '📊': 'chart', '📈': 'trend', '🧩': 'puzzle',
+  '⏹': 'stop', '🔑': 'key', '🔐': 'lock', '🔒': 'lock', '🏫': 'school', '🖨': 'printer', '⭐': 'star', '★': 'star', '↺': 'refresh', '↻': 'refresh',
+  '☕': 'coffee', '⌨': 'keyboard', '🎉': 'sparkles', '↪': 'logout', '🖼': 'image', '📽': 'present', '➕': 'plus', '⛶': 'expand', '👁️': 'eye',
+  '👂': 'ear', '🌱': 'sprout', '🖐️': 'hand', '💛': 'heart', '🤝': 'users', '🎒': 'backpack', '✅': 'check', '▶': 'play', '☰': 'menu', '▾': 'chevron', '🪞': 'mirror', '📅': 'calendar'
+};
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const sp = document.createElementNS(NS, 'svg'); sp.setAttribute('aria-hidden', 'true'); sp.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+  sp.innerHTML = Object.entries(ICONS).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${v}</symbol>`).join('');
+  document.body.prepend(sp);
+})();
+window.icon = n => `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
+const ICRE = new RegExp('(' + Object.keys(EMO2IC).sort((a, b) => b.length - a.length).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\uFE0F?', 'g');
+// sąsajos vietos, kuriose jaustukai keičiami ikonomis (mokomojo turinio – teorijos, klausimų, kodo – neliečiame)
+const ICSEL = '.top, .thead p a, .mlink, #nav, .thead h1, .thead .kicker, .lede, button, .btn, a.btn, .tddm, .umenu, .tact, .tat, .wktabs, .htabs, .htoc, .hlpc > summary, .hstart, .ncard, .gcard, .pchips, .subnav, .tabs, .qtabs, .tourbox h2, .done-row, .st h3, .card h3, .pbar, .psbar, .dash h2, .cpick, summary, .hint-btn, .lstep h3, .tdash';
+const ICSKIP = 'textarea, input, select, code, pre, script, style, svg, .prose, .qcard .qh, .opts, .noic';
+function iconize(root) {
+  const scopes = root.matches?.(ICSEL) ? [root] : [];
+  root.querySelectorAll?.(ICSEL).forEach(e => scopes.push(e));
+  for (const sc of scopes) {
+    if (sc.closest(ICSKIP)) continue;
+    if (sc.matches('button, .btn') && !sc.querySelector('.icw')) {   // „+ Nauja …“ → pliuso ikona
+      const t0 = [...sc.childNodes].find(x => x.nodeType === 3 && x.nodeValue.trim());
+      if (t0 && /^\s*\+\s/.test(t0.nodeValue) && t0 === [...sc.childNodes].find(x => x.nodeType !== 3 || x.nodeValue.trim())) { const sp = document.createElement('span'); sp.className = 'icw'; sp.innerHTML = icon('plus'); t0.nodeValue = t0.nodeValue.replace(/^\s*\+\s+/, ''); sc.insertBefore(sp, t0); }
+    }
+    const w = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, { acceptNode: n => (ICRE.lastIndex = 0, ICRE.test(n.nodeValue) && !n.parentElement.closest(ICSKIP)) ? 1 : 2 });
+    const list = []; while (w.nextNode()) list.push(w.currentNode);
+    for (const n of list) {
+      const f = document.createDocumentFragment(); let last = 0; const s = n.nodeValue; ICRE.lastIndex = 0; let m;
+      while ((m = ICRE.exec(s))) {
+        if (m.index > last) f.append(s.slice(last, m.index));
+        const t = document.createElement('span'); t.className = 'icw'; t.innerHTML = icon(EMO2IC[m[1]]); f.append(t);
+        last = m.index + m[0].length; if (s[last] === ' ') last++;
+        if (!s.slice(last).trim() && !(n.nextSibling && (n.nextSibling.nodeType === 1 || n.nextSibling.nodeValue.trim()))) t.classList.add('i0');
+      }
+      if (last < s.length) f.append(s.slice(last));
+      n.replaceWith(f);
+    }
+  }
+}
+let ICPEND = false;
+const icRun = () => { ICPEND = false; iconize(document.body); };
+new MutationObserver(() => { if (!ICPEND) { ICPEND = true; requestAnimationFrame(icRun); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+icRun();
 
 function route() {
   const h = location.hash.slice(1) || 'pradzia'; const m = MODS.find(x => x.id === h);
