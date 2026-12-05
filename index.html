@@ -879,6 +879,70 @@ body.wkopen{overflow:hidden}
 .psrfq{font-size:20pt;font-weight:700;color:var(--ac)}
 .pschk{list-style:none;padding:0;font-size:22pt}.pschk li{position:relative;padding-left:40px;margin-bottom:12px}.pschk li::before{content:"✓";position:absolute;left:0;color:var(--ac);font-weight:700}
 .pslink{position:absolute;left:0;right:0;bottom:12px;background:color-mix(in srgb,var(--ac) 10%,#fff);border-radius:12px;padding:22px 28px;font-size:18pt}
+
+/* ---- Darbų pateikimas ---- */
+.wktabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px;border-bottom:1px solid var(--line)}
+.wktabs a{padding:9px 14px;border-radius:10px 10px 0 0;text-decoration:none;color:var(--mut);font-weight:600;border:1px solid transparent;border-bottom:0;margin-bottom:-1px}
+.wktabs a.on{color:var(--pri);background:var(--bg);border-color:var(--line)}.wktabs a:hover{color:var(--ink)}
+.wksend{margin:0 0 16px}.wksendin{border:2px solid var(--pri);border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--pri) 6%,var(--bg));display:grid;gap:10px}
+.wksendin>div:first-child{display:flex;flex-direction:column;gap:2px}.wknote{display:grid;gap:4px;font-size:14px}.wknote input{font:inherit}
+.wkform label{display:grid;gap:4px;margin:8px 0;font-weight:600;font-size:14px}.wkform select,.wkform input,.wkform textarea{font:inherit;font-weight:400;width:100%}
+.wkfl{list-style:none;padding:0;margin:8px 0}.wkfl li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}.wkfl.dl li{display:block}
+.wkimg{max-width:100%;max-height:340px;border-radius:8px;border:1px solid var(--line);margin-top:6px}
+.wklist{display:grid;gap:8px;margin:8px 0 18px}
+.wkrow{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;height:auto;min-height:0}
+.wkrow:hover,.wkrow.on{border-color:var(--pri)}.wkrow.new{border-left:5px solid var(--pri)}
+.wki{font-size:22px}.wkt{flex:1;display:flex;flex-direction:column;min-width:0}.wkt b{overflow:hidden;text-overflow:ellipsis}.wkt small{color:var(--mut)}
+.wkr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.wkg{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;font-size:15px}
+.wknew{font-size:12px;font-weight:700;color:var(--pri)}
+.wkdet{border:1px solid var(--line);border-radius:16px;padding:16px 20px;background:var(--bg)}.wkdet header h2{margin:2px 0 10px}
+.wkfb{border-radius:12px;padding:12px 16px;margin:0 0 12px;border:1px solid var(--line)}.wkfb.wk-good{background:color-mix(in srgb,#16a34a 8%,var(--bg))}.wkfb.wk-weak{background:color-mix(in srgb,#dc2626 7%,var(--bg))}.wkfb.wk-mid{background:var(--plane)}
+.wkfbh{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.wkfb p{margin:8px 0 0;max-width:none}
+.wknotep{background:var(--plane);border-radius:10px;padding:8px 12px}
+.wkauto{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.cl{border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--plane);font-family:ui-monospace,Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;max-height:620px}
+.clr{display:flex;min-width:max-content}.cln{flex:none;width:44px;text-align:right;padding-right:10px;color:var(--mut);user-select:none;border-right:1px solid var(--line);background:color-mix(in srgb,var(--plane) 60%,var(--bg))}
+.clr code{white-space:pre;padding:0 12px;background:none;color:var(--ink)}
+.clr.has{background:color-mix(in srgb,#facc15 22%,var(--bg))}.cl.ed .clr{cursor:pointer}.cl.ed .clr:hover{background:color-mix(in srgb,var(--pri) 10%,var(--bg))}
+.clc{margin:2px 8px 6px 54px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,#facc15 30%,var(--bg));font-family:system-ui,sans-serif;font-size:14px;white-space:normal}
+.clin{display:flex;gap:6px;margin:4px 8px 8px 54px}.clin input{flex:1;font:inherit;font-family:system-ui,sans-serif}
+.wkrev{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media(max-width:900px){.wkrev{grid-template-columns:1fr}}
+.wkpanel{position:sticky;top:76px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}
+.wkpanel label{display:grid;gap:4px;margin:8px 0;font-weight:600;font-size:14px}.wkpanel textarea,.wkpanel select{font:inherit;font-weight:400;width:100%}
+.wkbtns{display:grid;gap:8px;margin-top:8px}.danger{color:#b91c1c}
+.wkfil{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 12px}.wkfil label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.wktab td{vertical-align:middle}
+.acode{margin-top:14px}.acode textarea{width:100%;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+
+/* ---- Viršutinis meniu: išskleidžiami sąrašai ---- */
+.topnav{overflow:visible}
+.tdd{position:relative;display:flex;align-items:stretch}
+.tdd>summary{display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:15px;color:var(--mut);cursor:pointer;list-style:none;border-bottom:3px solid transparent;white-space:nowrap}
+.tdd>summary::-webkit-details-marker{display:none}.tdd>summary::after{content:"▾";margin-left:5px;font-size:12px}
+.tdd.on>summary{color:var(--pri);border-bottom-color:var(--pri)}.tdd>summary:hover{color:var(--ink)}
+.tddm{position:absolute;top:calc(100% + 4px);left:0;z-index:40;min-width:240px;display:flex;flex-direction:column;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.tddm.right{left:auto;right:0}
+.tddm a,.tddm button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;border:0;background:none;text-align:left;min-height:0;height:auto;box-shadow:none;width:100%;white-space:nowrap}
+.tddm button{justify-content:flex-start;font-family:inherit}.tddm a:hover,.tddm button:hover,.tddm a.on{background:var(--plane)}.tddm a.mine{font-weight:700;color:var(--pri)}
+.topnav a.ico{font-size:18px;padding:0 9px}
+.umenu{position:relative}.umenu>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:4px 8px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.umenu>summary::-webkit-details-marker{display:none}.umenu>summary:hover{border-color:var(--pri)}
+.uav{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--pri);color:#fff;font-weight:700}
+.un{font-weight:600;font-size:14.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.userbox{flex-wrap:nowrap}
+@media(max-width:1340px){.un{display:none}}
+@media(max-width:1180px){.userbox .tdash{display:none}.userbox .sync{font-size:0}.userbox .sync::before{margin:0}}
+@media(max-width:640px){.wktabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.wktabs a{white-space:nowrap;font-size:14px;padding:8px 10px}.pres .pbar #pfs,.pres .pbar #pdl{display:none}.pres .pbar{gap:6px}.umenu{display:none}.logo span{display:none}.menubtn span{display:none}.top .gearbtn{display:none}.userbox .tdash{display:none}}
+
+.tact:empty{display:none}.tah{font-size:18px;margin:0 0 8px}
+.tagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:0 0 18px}
+.tat{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.tat:hover{border-color:var(--pri);transform:translateY(-1px)}.tat b{display:block;font-size:15.5px}.tat small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.tai{font-size:24px;flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--plane)}
+.tat.hot{border-color:color-mix(in srgb,var(--pri) 55%,var(--line));background:color-mix(in srgb,var(--pri) 6%,var(--bg))}.tat.warn .tai{background:#fef3c7}
+.wkpanel h3{margin-top:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -9135,17 +9199,23 @@ function curPart(cur) { const m = MODS.find(x => x.id === cur); if (m) return m.
 function renderNav(cur) {
   const p0 = curPart(cur);
   const nDue = rvDue().length;
-  const top = [['pradzia', 'Pradžia'], ['zemesnes', '5–10 kl.'], ['k11', '11 kl.'], ['k12', '12 kl.'], ['klaidos', `Klaidos${nDue ? ` <span class="abadge">${nDue}</span>` : ''}`], ['pazanga', 'Mano pažanga'], ['ikelti', 'Įkelti darbą'], ['paieska', '🔍 Paieška'], ['pagalba', '❓ Pagalba']];
+  const top = [['pradzia', 'Pradžia'], ['zemesnes', '5–10 kl.'], ['k11', '11 kl.'], ['k12', '12 kl.'], ['klaidos', `Klaidos${nDue ? ` <span class="abadge">${nDue}</span>` : ''}`], ['pazanga', 'Mano pažanga'], ['ikelti', `Įkelti darbą${typeof WKUNSEEN !== 'undefined' && WKUNSEEN ? ` <span class="abadge">${WKUNSEEN}</span>` : ''}`], ['paieska', '🔍 Paieška'], ['pagalba', '❓ Pagalba']];
   const on = h => (h === cur || (h === 'pazanga' && /^pazanga-/.test(cur)) || (h === 'k11' && p0 === 1) || (h === 'k12' && p0 === 2) || (h === 'zemesnes' && GRADES.includes(p0))) ? 'on' : '';
-  const tn = document.getElementById('topnav'); if (tn) tn.innerHTML = top.map(([h, n]) => `<a href="#${h}" class="${on(h)}">${n}</a>`).join('');
+  const tn = document.getElementById('topnav');
+  if (tn) { const mpn = myPart(), grOn = ['zemesnes', 'k11', 'k12'].some(h => on(h)), icon = { paieska: ['🔍', 'Paieška'], pagalba: ['❓', 'Pagalba'] };
+    const gl = [['zemesnes', '5–10 klasės'], ['k11', '11 klasė (VBE I dalis)'], ['k12', '12 klasė (VBE II dalis)']];
+    tn.innerHTML = top.filter(([h]) => !['zemesnes', 'k11', 'k12'].includes(h)).map(([h, n], i) => (i === 1 ? `<details class="tdd${grOn ? ' on' : ''}"><summary>📚 Mokytis</summary><div class="tddm" role="menu">${mpn && PART[mpn] ? `<a role="menuitem" href="#${PART[mpn].hash}" class="mine">⭐ Mano klasė: ${esc(PART[mpn].name)}</a>` : ''}${gl.map(([gh, gn]) => `<a role="menuitem" href="#${gh}" class="${on(gh)}">${gn}</a>`).join('')}${typeof trainerPage === 'function' ? '<a role="menuitem" href="#treniruoklis">🎯 Treniruoklis</a>' : ''}</div></details>` : '') + (icon[h] ? `<a href="#${h}" class="${on(h)} ico" title="${icon[h][1]}" aria-label="${icon[h][1]}">${icon[h][0]}</a>` : `<a href="#${h}" class="${on(h)}">${h === 'ikelti' ? n.replace('Įkelti darbą', '📤 Darbai') : h === 'pazanga' ? 'Pažanga' : n}</a>`)).join('');
+    const dd = tn.querySelector('.tdd'); if (dd) { dd.querySelectorAll('a').forEach(a => a.onclick = () => dd.open = false); } }
   const g = p => `<div class="nav-part${p === p0 ? ' cur' : ''}"><p class="ng">${PART[p].name}</p><a href="#${PART[p].hash}" class="${cur === PART[p].hash ? 'on' : ''}"><span class="nm">Apžvalga</span></a>` +
     mods(p).map(m => { const v = Math.round(mastery(m) * 100); return `<a href="#${m.id}" class="${cur === m.id ? 'on' : ''}"><i class="dot" style="--c:${COL[m.id]};--f:${v}%"></i><span class="nm">${esc(m.short)}</span>${m.w || m.qs.length ? `<span class="pp${v >= 100 ? ' full' : ''}">${v} %</span>` : ''}</a>`; }).join('') +
     (PART[p].ex ? `<div class="sep"></div><a href="#${PART[p].ex}" class="exl ${cur === PART[p].ex ? 'on' : ''}"><span class="nm">⏱ Bandomasis egzaminas</span></a>` : '') + '</div>';
-  nav.innerHTML = `<div class="nav-main">${top.map(([h, n]) => `<a href="#${h}" class="${on(h)}">${n}</a>`).join('')}${typeof ME !== 'undefined' && ME ? `${PROF?.role === 'teacher' ? '<a href="#mokytojas">Mokytojo skydelis</a><a href="#bankas">Klausimų bankas</a>' : MYCLASS ? `<a href="#uzduotys">Mano užduotys${ABADGE ? ` <span class="abadge">${ABADGE}</span>` : ''}</a>` : ''}<a href="#paskyra">Mano paskyra</a><button type="button" data-logout>Atsijungti</button>` : ''}</div>` + (p0 ? g(p0) : '');
+  nav.innerHTML = `<div class="nav-main">${top.map(([h, n]) => `<a href="#${h}" class="${on(h)}">${n}</a>`).join('')}${typeof ME !== 'undefined' && ME ? `${PROF?.role === 'teacher' ? '<a href="#mokytojas">🧑‍🏫 Mokytojo skydelis</a><a href="#darbai">📥 Pateikti darbai</a><a href="#bankas">🗂 Klausimų bankas</a>' : `${MYCLASS ? `<a href="#uzduotys">📋 Mano užduotys${ABADGE ? ` <span class="abadge">${ABADGE}</span>` : ''}</a>` : ''}<a href="#ikelti-mano">📂 Mano darbai${typeof WKUNSEEN !== 'undefined' && WKUNSEEN ? ` <span class="abadge">${WKUNSEEN}</span>` : ''}</a>`}<a href="#paskyra">👤 Mano paskyra</a><a href="#nustatymai">⚙ Sąranka</a><button type="button" data-logout>Atsijungti</button>` : ''}</div>` + (p0 ? g(p0) : '');
   document.getElementById('layout').classList.toggle('wide', !p0);
   const lb = nav.querySelector('[data-logout]'); if (lb) lb.onclick = () => document.getElementById('logout')?.click();
 }
 document.getElementById('menubtn').onclick = () => { const o = document.body.classList.toggle('menu-open'); document.getElementById('menubtn').setAttribute('aria-expanded', o); };
+document.addEventListener('click', e => document.querySelectorAll('details.tdd[open], details.umenu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('details.tdd[open], details.umenu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
 addEventListener('hashchange', () => { document.body.classList.remove('menu-open'); document.getElementById('menubtn').setAttribute('aria-expanded', false); });
 
 function readyBar(p) {
@@ -9175,6 +9245,7 @@ function home() {
   <h2>Ką daryti toliau</h2>
   <div class="next">
     ${teach ? `<a class="ncard main" href="#mokytojas"><span class="nk">Mokytojui</span><b>Mokytojo skydelis</b><span>Kita pamoka, klasės, užduotys ir mokinių rezultatai.</span><span class="go">Atidaryti →</span></a>` : ''}
+    ${stud && typeof WKUNSEEN !== 'undefined' && WKUNSEEN ? `<a class="ncard warn" href="#ikelti-mano"><span class="nk">Mokytojo atsiliepimas</span><b>${WKUNSEEN === 1 ? 'Naujas atsiliepimas apie tavo darbą' : `Nauji atsiliepimai: ${WKUNSEEN}`}</b><span>Mokytojas peržiūrėjo pateiktą darbą – pažiūrėk komentarus.</span><span class="go">Skaityti →</span></a>` : ''}
     ${stud && typeof ABADGE !== 'undefined' && ABADGE ? `<a class="ncard warn" href="#uzduotys"><span class="nk">Mokytojo užduotys</span><b>Neatliktų užduočių: ${ABADGE}</b><span>Klasės darbai, namų darbai ar kontroliniai.</span><span class="go">Žiūrėti užduotis →</span></a>` : ''}
     <a class="ncard${teach ? '' : ' main'}" href="#${cont.id}"><span class="nk">${last && cont === last ? 'Tęsti nuo ten, kur baigei' : 'Pradėk nuo čia'}</span><b>${esc(cont.title)}</b><span>${PART[cont.part].name} · atlikta ${pct(mastery(cont))}${last && cont === last ? ` · ${nextTab(cont)}` : ''}</span><span class="go">${last && cont === last ? 'Tęsti' : 'Pradėti'} →</span></a>
     ${rvDue().length ? `<a class="ncard" href="#klaidos"><span class="nk">Klaidų kartojimas</span><b>Laukia kartoti: ${rvDue().length}</b><span>Klausimai, į kuriuos anksčiau atsakei neteisingai.</span><span class="go">Kartoti →</span></a>` : ''}
@@ -9630,7 +9701,7 @@ function reviewPage() {
   const sel = REV.task || TASKS[0].id; const t = TASKS.find(x => x.id === sel);
   if (!REV.test || REV.testFor !== t.id) { REV.test = t.sample; REV.testFor = t.id; }
   const hist = (P.sub || []).slice(-8).reverse();
-  main.innerHTML = `<section class="thead"><p class="kicker">Programavimo užduotys</p><h1>Pateikti darbą vertinti</h1>
+  main.innerHTML = `${window.worksTabs ? window.worksTabs('code') : ''}<section class="thead"><p class="kicker">Programavimo užduotys</p><h1>Pateikti darbą vertinti</h1>
   <p class="lede">Įkelk savo C++ programą. Svetainė patikrins rezultatus, įvertins kodą pagal egzamino kriterijus ir parašys komentarus, ką pataisyti.</p></section>
   <div class="steps2">
   <div class="st"><h3><span>1</span> Pasirink užduotį</h3><select id="rvT">${MODS.filter(m => mTasks(m).length).map(m => `<optgroup label="${esc(m.short)}">${mTasks(m).map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${x.id}. ${esc(x.title)}</option>`).join('')}</optgroup>`).join('')}</select>
@@ -9684,6 +9755,7 @@ async function evaluate(t) {
   ${runs.length ? `<h3>Testai</h3>${runs.map(r => `<div class="trow ${r.cmp.ok ? 'ok' : 'bad'}"><b>${r.cmp.ok ? '✓' : '✗'} ${esc(r.name)}</b> – sutampa ${r.cmp.same} iš ${r.cmp.total} eilučių${r.cmp.ok ? '' : `. ${r.cmp.first + 1}-oje eilutėje laukta „${esc(r.cmp.a[r.cmp.first] ?? '')}“, gauta „${esc(r.cmp.b[r.cmp.first] ?? '(nieko)')}“`}.
    ${r.cmp.ok ? '' : `<details><summary>Rodyti duomenis ir rezultatus</summary><div class="io3"><div><h4>Duomenys</h4><pre class="tall">${esc(r.input)}</pre></div><div><h4>Laukta</h4><pre class="tall">${esc(r.exp)}</pre></div><div><h4>Gauta</h4><pre class="tall">${esc(r.got)}</pre></div></div></details>`}</div>`).join('')}` : ''}
   <p class="note">Tai automatinis įvertinimas pagal egzamino tipo kriterijus: rezultatai tikrinami pagal įkeltą rezultatų failą, o kodas – automatine analize. Jis gali suklysti, todėl galutinį sprendimą priima mokytojas. Tikrame egzamine taškų paskirstymas priklauso nuo konkrečios užduoties.</p></div>`;
+  if (window.worksAfterEval) window.worksAfterEval(t, g, an, res);
   res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -9792,19 +9864,24 @@ async function afterLogin(user) {
   const ci = await SB.rpc('my_class_info');
   if (!ci.error) { MYCLASS = ci.data?.name || null; MYEXAM = ci.data?.exam_date || null; } else { const { data: cn } = await SB.rpc('my_class'); MYCLASS = cn || null; MYEXAM = null; }
   if (typeof loadSupport === 'function') await loadSupport();
+  if (typeof worksUnseen === 'function') worksUnseen().then(n => { if (n) renderNav(location.hash.slice(1)); }).catch(() => { });
   topUser(); route(); assignBadge(); adminBadge();
 }
 function afterLogout() {
   loginPage.mode = 'in';
   try { localStorage.removeItem(KEY); } catch (e) {}   // bendro naudojimo kompiuteryje neliekame duomenų
-  ME = null; PROF = null; MYCLASS = null; MYEXAM = null; ABADGE = 0; ADM_PEND = 0; if (typeof SUPPORT !== 'undefined') { SUPPORT = {}; applyA11y(); } KEY = ANON_KEY; P = loadLocal(KEY) || { th: {}, q: {}, tk: {}, ex: [], tab: {} };
+  ME = null; PROF = null; MYCLASS = null; if (typeof WKUNSEEN !== 'undefined') WKUNSEEN = 0; MYEXAM = null; ABADGE = 0; ADM_PEND = 0; if (typeof SUPPORT !== 'undefined') { SUPPORT = {}; applyA11y(); } KEY = ANON_KEY; P = loadLocal(KEY) || { th: {}, q: {}, tk: {}, ex: [], tab: {} };
   setSync('off'); topUser();
 }
 function topUser() {
   const box = document.getElementById('userbox'); if (!box) return;
   if (!CLOUD_ON) { box.innerHTML = ''; return; }
-  box.innerHTML = ME ? `<span id="syncdot" class="sync"></span><a href="#paskyra" class="who">${esc(PROF?.display_name || '')}</a>${PROF?.role === 'teacher' ? `<a href="#mokytojas" class="btn sm">Mokytojo skydelis</a>${PROF.is_admin ? `<a href="#admin" class="btn sm">Administravimas${ADM_PEND ? ` <span class="abadge">${ADM_PEND}</span>` : ''}</a>` : ''}` : PROF?.role === 'pending' ? '<a href="#mokytojas" class="btn sm">Mokytojo paskyra (laukia)</a>' : MYCLASS ? `<a href="#uzduotys" class="btn sm">Užduotys${ABADGE ? ` <span class="abadge">${ABADGE}</span>` : ''}</a>` : ''}<button type="button" id="logout" class="sm">Atsijungti</button>`
+  const bad = (ABADGE || 0) + (ADM_PEND || 0) + (typeof WKUNSEEN !== 'undefined' ? WKUNSEEN : 0);
+  const items = !ME ? '' : PROF?.role === 'teacher' ? `<a href="#mokytojas">🧑‍🏫 Mokytojo skydelis</a><a href="#darbai">📥 Pateikti darbai</a><a href="#bankas">🗂 Klausimų bankas</a>${PROF.is_admin ? `<a href="#admin">🛡 Administravimas${ADM_PEND ? ` <span class="abadge">${ADM_PEND}</span>` : ''}</a>` : ''}`
+    : PROF?.role === 'pending' ? '<a href="#mokytojas">⏳ Mokytojo paskyra (laukia)</a>' : `${MYCLASS ? `<a href="#uzduotys">📋 Mano užduotys${ABADGE ? ` <span class="abadge">${ABADGE}</span>` : ''}</a>` : ''}<a href="#ikelti-mano">📂 Mano darbai${typeof WKUNSEEN !== 'undefined' && WKUNSEEN ? ` <span class="abadge">${WKUNSEEN}</span>` : ''}</a>`;
+  box.innerHTML = ME ? `<span id="syncdot" class="sync"></span>${PROF?.role === 'teacher' ? '<a href="#mokytojas" class="btn sm pri tdash">Mokytojo skydelis</a>' : MYCLASS ? `<a href="#uzduotys" class="btn sm tdash">Užduotys${ABADGE ? ` <span class="abadge">${ABADGE}</span>` : ''}</a>` : ''}<details class="umenu"><summary aria-label="Paskyros meniu"><span class="uav">${esc((PROF?.display_name || '?').trim()[0] || '?').toUpperCase()}</span><span class="un">${esc(PROF?.display_name || '')}</span>${bad ? `<span class="abadge">${bad}</span>` : ''}</summary><div class="tddm right" role="menu">${items}<a href="#paskyra">👤 Mano paskyra</a><a href="#nustatymai">⚙ Sąranka</a><button type="button" id="logout">↪ Atsijungti</button></div></details>`
     : `<a href="#prisijungti" class="btn pri sm">Prisijungti</a>`;
+  const um = box.querySelector('.umenu'); if (um) um.querySelectorAll('a').forEach(a => a.onclick = () => um.open = false);
   const lo = document.getElementById('logout'); if (lo) lo.onclick = async () => { clearTimeout(syncTimer); if (SYNC === 'busy' || SYNC === 'err') await cloudPush(); await SB.auth.signOut(); afterLogout(); location.hash = 'pradzia'; route(); };
   setSync(SYNC);
 }
@@ -9892,7 +9969,7 @@ async function accountPage() {
   document.getElementById('nps').onclick = async () => { const a = document.getElementById('np1').value, b = document.getElementById('np2').value; if (a.length < 8) return msg('Slaptažodis turi būti bent 8 simbolių.'); if (a !== b) return msg('Slaptažodžiai nesutampa.'); const { error } = await SB.auth.updateUser({ password: a }); if (error) return msg(ERRLT(error.message)); document.getElementById('np1').value = document.getElementById('np2').value = ''; msg('Slaptažodis pakeistas.', true); };
   const pcs = document.getElementById('pcs'); if (pcs) pcs.onclick = async () => { const { data, error } = await SB.rpc('join_class', { code: document.getElementById('pc').value.trim().toUpperCase() }); if (error) return msg(ERRLT(error.message)); MYCLASS = data; accountPage(); };
   let armed = false; const pd = document.getElementById('pdel');
-  pd.onclick = async () => { if (!armed) { armed = true; pd.textContent = 'Paspauskite dar kartą – visa pažanga bus ištrinta'; return; } const { error } = await SB.rpc('delete_my_data'); if (error) return msg(ERRLT(error.message)); P = { th: {}, q: {}, tk: {}, ex: [], tab: {} }; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} MYCLASS = null; accountPage(); msg('Pažanga ištrinta.', true); };
+  pd.onclick = async () => { if (!armed) { armed = true; pd.textContent = 'Paspauskite dar kartą – visa pažanga bus ištrinta'; return; } if (typeof worksRemoveFiles === 'function') await worksRemoveFiles([ME.id]); const { error } = await SB.rpc('delete_my_data'); if (error) return msg(ERRLT(error.message)); P = { th: {}, q: {}, tk: {}, ex: [], tab: {} }; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} MYCLASS = null; accountPage(); msg('Pažanga ištrinta.', true); };
 }
 
 // ---------- Mokytojo skydelis ----------
@@ -9934,13 +10011,13 @@ async function teacherPage() {
   const allQ = MODS.reduce((s, m) => s + m.qs.length, 0);
   const avgM = m => rows.length ? rows.reduce((s, r) => s + masteryP(m, r.X), 0) / rows.length : 0;
   const cp = cur ? clsPart(cur) : null, gcls = cp && /^g/.test(cp), cms = gcls ? MODS.filter(m => m.part === cp) : [], cmQ = cms.reduce((s, m) => s + m.qs.length, 0);
-  main.innerHTML = `<section class="thead"><h1>Mokytojo skydelis</h1><p class="lede">Klasių kūrimas, prisijungimo kodai ir mokinių pažanga.</p></section>
+  main.innerHTML = `<section class="thead"><h1>Mokytojo skydelis</h1><p class="lede">Klasių kūrimas, prisijungimo kodai ir mokinių pažanga.</p></section><div id="tact" class="tact" aria-live="polite"></div>
   <div class="cls"><span class="muted">Klasė:</span><button type="button" class="sm csort" id="csort" title="Keisti klasių tvarką" aria-label="Rikiuoti klases: ${TV.sort === 'asc' ? 'nuo mažiausios' : 'nuo didžiausios'}">${TV.sort === 'asc' ? '1 → 12' : '12 → 1'}</button>${classes.map(c => `<button type="button" class="${c.id === TV.cls ? 'on' : ''}" data-cls="${c.id}">${esc(c.name)}</button>`).join('')}
    <form id="ncf" class="row inl"><input id="ncn" maxlength="40" placeholder="Nauja klasė, pvz., 3A" aria-label="Naujos klasės pavadinimas"><button>+ Sukurti klasę</button></form></div>
   <p id="tmsg" aria-live="polite"></p>
   ${!cur ? '<p class="muted">Dar nesukūrėte nė vienos klasės. Sukurkite klasę ir mokiniams duokite jos kodą.</p>' : `
   <div class="excard"><div><h2>${esc(cur.name)}</h2><p>Klasės kodas mokiniams: <b class="jcode">${esc(cur.join_code)}</b> · mokinių: ${rows.length}</p></div>
-   <div class="row"><a class="btn sm" href="#uzd-naujas">+ Nauja užduotis</a><a class="btn sm" href="#uzd-generuoti">⚡ Kontrolinis</a><a class="btn sm" href="#bankas">Klausimų bankas</a><a class="btn sm" href="#planai">📘 Metų planai</a><a class="btn sm" href="#pasiruosk">🎓 Mano pasiruošimas</a></div></div>
+   <div class="row"><a class="btn sm" href="#uzd-naujas">+ Nauja užduotis</a><a class="btn sm" href="#uzd-generuoti">⚡ Kontrolinis</a><a class="btn sm" href="#bankas">Klausimų bankas</a><a class="btn sm" href="#planai">📘 Metų planai</a><a class="btn sm" href="#pasiruosk">🎓 Mano pasiruošimas</a><a class="btn sm" href="#darbai" id="wkbtn">📥 Pateikti darbai</a></div></div>
   ${typeof todayCardHTML === 'function' ? todayCardHTML(cur) : ''}
   <div class="tabs ttabs" role="tablist">${[['mok', `Mokiniai <small>${rows.length}</small>`], ['uzd', 'Užduotys'], ['set', 'Klasės nustatymai']].map(([k, n]) => `<button role="tab" data-tt="${k}" aria-selected="${TV.tab === k}">${n}</button>`).join('')}</div>
   <div class="tpane" data-tp="uzd" ${TV.tab === 'uzd' ? '' : 'hidden'}><div id="asgbox"></div></div>
@@ -9977,11 +10054,13 @@ async function teacherPage() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = `${cur.name}_pazanga.csv`; document.body.appendChild(a); a.click(); a.remove();
   };
   hmBind(cur, rows);
+  if (typeof worksNewCount === 'function') worksNewCount().then(n => { const b = document.getElementById('wkbtn'); if (b && n) b.innerHTML = `📥 Pateikti darbai <span class="abadge">${n}</span>`; });
+  if (typeof teacherActions === 'function') teacherActions(cur, rows);
   main.querySelectorAll('[data-sen]').forEach(b => b.onclick = () => { const r = rows.find(x => x.id === b.dataset.sen); senPanel(r, cur, () => teacherPage()); });
   main.querySelectorAll('[data-det]').forEach(b => b.onclick = () => { const r = rows[+b.dataset.det]; TV.open = TV.open === r.id ? null : r.id; teacherPage(); });
   main.querySelectorAll('[data-wkm]').forEach(b => b.onclick = () => wkOpenStudent(rows.find(x => x.id === b.dataset.wkr), MODS.find(x => x.id === b.dataset.wkm)));
   main.querySelectorAll('[data-rm]').forEach(b => { let armed = false; b.onclick = async () => { if (!armed) { armed = true; b.textContent = 'Paspauskite dar kartą'; return; } const { error } = await SB.rpc('remove_student', { student: b.dataset.rm }); if (error) return msg(ERRLT(error.message)); TV.open = null; teacherPage(); }; });
-  document.getElementById('clr').onclick = async () => { if (document.getElementById('clrn').value.trim() !== cur.name) return msg('Įrašykite tikslų klasės pavadinimą.'); const { error } = await SB.rpc('clear_class', { cls: cur.id }); if (error) return msg(ERRLT(error.message)); msg('Klasė išvalyta.', true); teacherPage(); };
+  document.getElementById('clr').onclick = async () => { if (document.getElementById('clrn').value.trim() !== cur.name) return msg('Įrašykite tikslų klasės pavadinimą.'); if (typeof worksRemoveFiles === 'function') await worksRemoveFiles(rows.map(r => r.id)); const { error } = await SB.rpc('clear_class', { cls: cur.id }); if (error) return msg(ERRLT(error.message)); msg('Klasė išvalyta.', true); teacherPage(); };
   let armedD = false; const cd = document.getElementById('cdel');
   cd.onclick = async () => { if (!armedD) { armedD = true; cd.textContent = 'Paspauskite dar kartą – klasė bus ištrinta'; return; } const { error } = await SB.from('classes').delete().eq('id', cur.id); if (error) return msg(ERRLT(error.message)); TV.cls = null; teacherPage(); };
 }
@@ -10222,7 +10301,7 @@ function assignIntro(asg, sub, again) {
     if (asg.items.some(x => x.t === 'bq' || x.t === 'br')) { const br = await SB.rpc('assignment_bank', { a: asg.id }); if (br.error) { b.disabled = false; document.getElementById('amsg2').textContent = ERRLT(br.error.message); return; } bq = br.data || []; }
     let L = draft ? draft.L : buildLayout(asg, ME.id);
     if (!draft && bq.length) { L.q = L.q.concat(bq.map(x => ({ b: x.id }))); if ((asg.opts || {}).shuffle) { const r = prng(asg.id + ':b:' + ME.id); L.q = shufR(L.q, r).map(x => { if (!x.b) return x; const z = bq.find(y => y.id === x.b); return z && z.kind === 'mc' ? { b: x.b, p: shufR(z.opts.map((_, i) => i), r) } : x; }); } }
-    AR = { asg, L, BQ: bankMap(bq), A: { a: draft?.a || {}, g: draft?.g || {} }, done: false,
+    AR = { asg, L, BQ: bankMap(bq), A: { a: draft?.a || {}, g: draft?.g || {}, c: draft?.c || {} }, done: false,
       end: asg.time_limit ? new Date(d.started_at).getTime() + asg.time_limit * 60000 * (typeof axAll === 'function' && axAll().time ? 1.5 : 1) - off : null };
     AR.M = matL(AR.L, AR.BQ);
     if (!draft) saveDraft();
@@ -10234,7 +10313,7 @@ function saveDraft() {
   const sc = scoreL(AR.L, AR.A, { BQ: AR.BQ });
   return SB.rpc('submit_assignment', { a: AR.asg.id, ans: ansPayload(), pts: 0, total: sc.max, final: false }).then(r => { const el = document.getElementById('asave'); if (el) el.textContent = r.error ? 'Nepavyko išsaugoti – patikrink ryšį' : 'Išsaugota ' + new Date().toLocaleTimeString('lt-LT', { timeStyle: 'short' }); });
 }
-function ansPayload() { const b = {}; AR.M.qs.forEach((x, i) => { if (!x || !x.bank) return; const v = AR.A.a[i] ?? null, p = AR.L.q[i].p; b[x.id] = p && typeof v === 'number' ? p[v] : v; }); return { L: AR.L, a: AR.A.a, g: AR.A.g, b }; }
+function ansPayload() { const b = {}; AR.M.qs.forEach((x, i) => { if (!x || !x.bank) return; const v = AR.A.a[i] ?? null, p = AR.L.q[i].p; b[x.id] = p && typeof v === 'number' ? p[v] : v; }); return { L: AR.L, a: AR.A.a, g: AR.A.g, c: AR.A.c || {}, b }; }
 const queueDraft = () => { clearTimeout(ASAVE); const el = document.getElementById('asave'); if (el) el.textContent = 'Saugoma…'; ASAVE = setTimeout(saveDraft, 2500); };
 function assignRun() {
   const { asg, M } = AR;
@@ -10245,9 +10324,11 @@ function assignRun() {
     renderQ(d, x.q, ++n, { mode: 'exam', pts: x.q.t === 'open' ? OPEN_PTS : 1, saved: AR.A.a[i] !== undefined ? { v: AR.A.a[i] } : null, onChange(v) { AR.A.a[i] = v; queueDraft(); } }); });
   const tb = document.getElementById('at');
   M.tasks.forEach((x, j) => { if (!x) return; const t = x.t;
-    tb.insertAdjacentHTML('beforeend', `<h2 class="sec">Programavimas</h2><article class="task" id="atask-${j}"><header><span class="tid">${x.pts} tšk.</span><h2>${esc(t.title)}</h2></header>${ioSwitchHTML(t)}<div class="prose">${t.text}</div>${ioBoxHTML(t, ioMode(t))}${checkerHTML(t, true, ioMode(t))}</article>`);
+    tb.insertAdjacentHTML('beforeend', `<h2 class="sec">Programavimas</h2><article class="task" id="atask-${j}"><header><span class="tid">${x.pts} tšk.</span><h2>${esc(t.title)}</h2></header>${ioSwitchHTML(t)}<div class="prose">${t.text}</div>${ioBoxHTML(t, ioMode(t))}${checkerHTML(t, true, ioMode(t))}<div class="acode"><h4>3. Įklijuok savo programos kodą</h4><p class="muted small">Mokytojas matys kodą ir galės parašyti komentarus prie eilučių. Galima ir įkelti .cpp failą.</p><label class="drop sm"><input type="file" accept=".cpp,.cc,.cxx,.txt" data-acf="${j}"><b>Pasirinkti .cpp failą</b></label><textarea rows="8" spellcheck="false" data-ac="${j}" placeholder="#include <iostream>…"></textarea></div></article>`);
     const el = document.getElementById('atask-' + j); el.querySelectorAll('[data-io]').forEach(b => b.onclick = () => { P.iomode = b.dataset.io; save(); assignRun(); }); el.querySelector('.ck-io .code code').textContent = x.tin; el.querySelector('.ck-io .code pre').classList.add('tall');
-    const ta = el.querySelector('textarea'); ta.value = AR.A.g[j] || ''; ta.oninput = () => { AR.A.g[j] = ta.value; queueDraft(); }; });
+    const ta = el.querySelector('.check textarea') || el.querySelector('textarea:not([data-ac])'); ta.value = AR.A.g[j] || ''; ta.oninput = () => { AR.A.g[j] = ta.value; queueDraft(); };
+    const ca = el.querySelector('[data-ac]'); AR.A.c ||= {}; ca.value = AR.A.c[j] || ''; ca.oninput = () => { AR.A.c[j] = ca.value.slice(0, 60000); queueDraft(); };
+    el.querySelector('[data-acf]').onchange = e => { const f = e.target.files[0]; if (!f || f.size > 200000) return; const r = new FileReader(); r.onload = () => { ca.value = String(r.result); ca.oninput(); }; r.readAsText(f); }; });
   clearInterval(ATIMER);
   if (AR.end) { const tick = () => { const c = document.getElementById('aclock'); if (!c) { clearInterval(ATIMER); return; } const left = Math.max(0, AR.end - Date.now()), s = Math.floor(left / 1000);
     c.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; c.classList.toggle('late', s < 300); if (left <= 0) { clearInterval(ATIMER); assignSubmit(true); } };
@@ -10261,7 +10342,7 @@ async function assignSubmit(auto) {
   document.querySelectorAll('#afin, #afin2').forEach(b => { b.disabled = true; b.textContent = 'Pateikiama…'; });
   for (let k = 0; k < 5; k++) {
     const { data, error } = await SB.rpc('submit_assignment', { a: AR.asg.id, ans: ansPayload(), pts: sc.auto, total: sc.max, final: true });
-    if (!error) { AR.done = true; clearInterval(ATIMER); const asg = AR.asg; AR = null; assignBadge();
+    if (!error) { AR.done = true; clearInterval(ATIMER); const asg = AR.asg; if (typeof worksFromAssignment === 'function') worksFromAssignment(asg, AR.M, AR.A, sc); AR = null; assignBadge();
       const { data: sub } = await SB.from('submissions').select('*').eq('assignment_id', asg.id).eq('student_id', ME.id).maybeSingle();
       assignResult(asg, sub || { ...data, answers: {} }, auto); scrollTo(0, 0); return; }
     if (/jau pateiktas/.test(error.message)) { AR.done = true; AR = null; return route(); }
@@ -10293,7 +10374,7 @@ function reviewHTMLInto(box, L, A, showAns, ext, gradeMode) {
   sc.M.tasks.forEach((x, j) => { if (!x) return; const r = sc.tper[j];
     box.insertAdjacentHTML('beforeend', `<article class="task"><header><span class="tid">${r.g} / ${x.pts} tšk.</span><h2>${esc(x.t.title)}</h2></header>
     <p class="${r.r.ok ? 'okt' : 'badt'}">Sutampa ${r.r.same} iš ${r.r.total} rezultatų eilučių.</p>
-    <details><summary>Duomenys ir rezultatai</summary><div class="io3"><div><h4>Duomenys</h4><pre class="tall">${esc(x.tin)}</pre></div><div><h4>Pateikta</h4><pre class="tall">${esc(A?.g?.[j] || '(nieko)')}</pre></div>${showAns ? `<div><h4>Laukta</h4><pre class="tall">${esc(x.tout)}</pre></div>` : ''}</div></details></article>`); });
+    <details><summary>Duomenys ir rezultatai</summary><div class="io3"><div><h4>Duomenys</h4><pre class="tall">${esc(x.tin)}</pre></div><div><h4>Pateikta</h4><pre class="tall">${esc(A?.g?.[j] || '(nieko)')}</pre></div>${showAns ? `<div><h4>Laukta</h4><pre class="tall">${esc(x.tout)}</pre></div>` : ''}</div></details>${A?.c?.[j] ? `<details${gradeMode ? ' open' : ''}><summary>Programos kodas</summary>${typeof codeLinesHTML === 'function' ? codeLinesHTML(A.c[j]) : C(A.c[j])}</details>` : ''}</article>`); });
   sc.collect = () => { const out = {}; box.querySelectorAll('.openq').forEach(d => { const i = +d.dataset.i, q = sc.M.qs[i].q; const cs = q.crit.map((_, k) => d.querySelector(`[data-gc="${k}"]`).checked); out[i] = { p: Math.round(OPEN_PTS * cs.filter(Boolean).length / q.crit.length * 2) / 2, c: cs }; }); return out; };
   return sc;
 }
@@ -11888,6 +11969,251 @@ function lessonDeck(x) {
   return { slides: S, ac };
 }
 
+// ===== Darbų pateikimas mokytojui: C++ programos ir failai; mokytojo peržiūra =====
+const WK_EXT = ['sb3', 'sb2', 'pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'csv', 'ppt', 'pptx', 'odp', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'txt', 'cpp', 'html', 'zip'];
+const WK_MAX = 10 * 1024 * 1024, WK_FILES = 5;
+const WKST = { pateikta: ['Laukia peržiūros', 'wk-mid'], perziureta: ['Peržiūrėta', 'wk-good'], grazinta: ['Grąžinta taisyti', 'wk-weak'] };
+const wkBadge = w => `<span class="wkb ${WKST[w.status][1]}">${WKST[w.status][0]}</span>`;
+const wkSize = n => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const wkIcon = n => { const e = (n.split('.').pop() || '').toLowerCase(); return e === 'sb3' || e === 'sb2' ? '🐱' : /^(png|jpe?g|gif|webp|svg)$/.test(e) ? '🖼' : /^(xlsx?|ods|csv)$/.test(e) ? '📊' : /^(pptx?|odp)$/.test(e) ? '📽' : /^(docx?|odt|pdf|txt)$/.test(e) ? '📄' : e === 'cpp' ? '💻' : '📎'; };
+const isStudent = () => typeof ME !== 'undefined' && ME && PROF && PROF.role === 'student';
+const isTeacherU = () => typeof ME !== 'undefined' && ME && PROF && PROF.role === 'teacher';
+
+// Kodo peržiūra su eilučių numeriais (ir komentarais prie eilučių)
+function codeLinesHTML(code, lc, editable) {
+  lc = lc || {};
+  return `<div class="cl${editable ? ' ed' : ''}">${String(code).replace(/\r/g, '').split('\n').map((l, i) => { const n = i + 1, c = lc[n];
+    return `<div class="clr${c ? ' has' : ''}" data-ln="${n}"><span class="cln">${n}</span><code>${esc(l) || ' '}</code></div>${c ? `<div class="clc" data-lc="${n}"><b>💬 Mokytojas:</b> ${esc(c)}</div>` : ''}`; }).join('')}</div>`;
+}
+
+// ---------- Skirtukai įkėlimo puslapyje ----------
+window.worksTabs = cur => {
+  const t = [['ikelti', 'code', '💻 C++ programa'], ['ikelti-failas', 'file', '📎 Failas (Scratch, Word, Excel…)'], ['ikelti-mano', 'mine', `📂 Mano darbai${WKUNSEEN ? ` <span class="abadge">${WKUNSEEN}</span>` : ''}`]];
+  return `<nav class="wktabs" aria-label="Darbų įkėlimas">${t.map(([h, k, l]) => `<a href="#${h}"${k === cur ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+};
+var WKUNSEEN = 0;
+async function worksUnseen() {
+  if (!isStudent()) { WKUNSEEN = 0; return 0; }
+  const { data } = await SB.from('works').select('id, reviewed_at, seen_at').eq('student_id', ME.id);
+  WKUNSEEN = (data || []).filter(w => w.reviewed_at && !w.seen_at).length; return WKUNSEEN;
+}
+
+// ---------- C++ darbas po automatinio įvertinimo ----------
+window.worksAfterEval = (t, g, an, res) => {
+  const box = document.createElement('div'); box.className = 'wksend';
+  if (!isStudent() || !PROF.class_id) { box.innerHTML = `<p class="muted">${typeof ME !== 'undefined' && ME ? 'Prisijungus prie klasės, darbą galėsi pateikti mokytojui.' : '<a href="#prisijungti">Prisijunk</a>, kad galėtum pateikti darbą mokytojui – jis matys kodą ir parašys komentarus.'}</p>`; res.prepend(box); return; }
+  box.innerHTML = `<div class="wksendin"><div><b>📤 Pateikti mokytojui?</b><span class="muted">Mokytojas matys tavo kodą, šį automatinį įvertinimą ir galės parašyti komentarus prie eilučių.</span></div>
+    <label class="wknote">Pastaba mokytojui (nebūtina)<input type="text" maxlength="300" placeholder="Pvz., nežinau, kodėl neveikia 3 testas"></label>
+    <div class="row"><button type="button" class="pri">📤 Pateikti mokytojui</button><span class="muted wkst" aria-live="polite"></span></div></div>`;
+  res.prepend(box);
+  const b = box.querySelector('button'), st = box.querySelector('.wkst');
+  b.onclick = async () => {
+    b.disabled = true; st.textContent = 'Siunčiama…';
+    const auto = { got: g.got, max: g.max, corr: g.corr, crit: g.crit, cm: (an.R || []).slice(0, 30).map(c => ({ lv: c.lv, t: c.title, x: c.text, l: c.line || null })) };
+    const { data, error } = await SB.from('works').insert({ student_id: ME.id, kind: 'code', status: 'pateikta', files: [], task: t.id, title: `${t.id}. ${t.title}`.slice(0, 120), code: String(REV.code || '').slice(0, 100000), auto, note: box.querySelector('input').value.trim() || null }).select('id').single();
+    if (error) { b.disabled = false; st.textContent = 'Nepavyko: ' + ERRLT(error.message); return; }
+    box.innerHTML = `<p class="okt">✓ Darbas pateiktas mokytojui. Atsiliepimą rasi skiltyje <a href="#ikelti-mano">„Mano darbai“</a>.</p>`;
+  };
+};
+
+// Programavimo užduotys iš mokytojo skirto darbo: kodas išsaugomas kaip darbas
+window.worksFromAssignment = async (asg, M, A, sc) => {
+  if (!isStudent()) return;
+  const rows = (M.tasks || []).map((x, j) => { if (!x || !A.c || !String(A.c[j] || '').trim()) return null; const r = sc.tper && sc.tper[j];
+    return { student_id: ME.id, assignment_id: asg.id, kind: 'code', status: 'pateikta', files: [], task: x.t.id, title: `${asg.title}: ${x.t.title}`.slice(0, 120), code: String(A.c[j]).slice(0, 100000),
+      auto: r ? { got: r.g, max: x.pts, corr: r.r.total ? r.r.same / r.r.total : 0, cm: [{ lv: r.r.ok ? 'ok' : 'bad', t: 'Rezultatai', x: `Sutampa ${r.r.same} iš ${r.r.total} rezultatų eilučių.` }] } : {} }; }).filter(Boolean);
+  if (rows.length) await SB.from('works').insert(rows);
+};
+
+// ---------- Failų pateikimas ----------
+async function worksFilePage() {
+  main.innerHTML = `${worksTabs('file')}<section class="thead"><p class="kicker">Darbų įkėlimas</p><h1>Pateikti failą mokytojui</h1><p class="lede">Scratch projektas, Word ar Excel failas, pristatymas, paveikslėlis ar PDF – iki ${WK_FILES} failų, kiekvienas iki 10 MB.</p></section><div id="wkf"></div>`;
+  const box = document.getElementById('wkf');
+  if (typeof ME === 'undefined' || !ME) { box.innerHTML = '<p>Failus pateikti gali tik prisijungę mokiniai. <a class="btn pri" href="#prisijungti">Prisijungti</a></p>'; return; }
+  if (!isStudent() || !PROF.class_id) { box.innerHTML = '<p class="muted">Failus pateikia mokiniai, prisijungę prie klasės.</p>'; return; }
+  const { data: asx } = await SB.from('assignments').select('id, title, due_at, opts').order('due_at');
+  const open = (asx || []).filter(a => (!(a.opts && a.opts.only) || a.opts.only.includes(ME.id)) && new Date(a.due_at) > Date.now() - 14 * 864e5);
+  const grp = {}; MODS.forEach(m => { const g = (PART[m.part] || {}).name || 'Kita'; (grp[g] ||= []).push(m); });
+  const mp = typeof myPart === 'function' ? myPart() : null, pref = mp && PART[mp] ? PART[mp].name : '';
+  box.innerHTML = `<div class="steps2 wkform">
+   <div class="st"><h3><span>1</span> Kam skirtas darbas?</h3>
+    ${open.length ? `<label>Mokytojo skirta užduotis <select id="wkA"><option value="">– ne užduočiai –</option>${open.map(a => `<option value="${a.id}">${esc(a.title)} (iki ${fmtDT(a.due_at)})</option>`).join('')}</select></label>` : ''}
+    <label>Tema <select id="wkM"><option value="">– pasirink temą –</option>${Object.entries(grp).sort((a, b) => (b[0] === pref) - (a[0] === pref)).map(([g, ms]) => `<optgroup label="${esc(g)}">${ms.map(m => `<option value="${m.id}">${esc(m.title)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <label>Darbo pavadinimas <input id="wkT" maxlength="120" placeholder="Pvz., Žaidimas „Pagauk obuolį“"></label></div>
+   <div class="st"><h3><span>2</span> Failai</h3>
+    <label class="drop" id="wkDrop"><input type="file" id="wkF" multiple accept="${WK_EXT.map(e => '.' + e).join(',')}"><b>Pasirink failus</b><span>arba nutempk juos čia</span></label>
+    <ul class="wkfl" id="wkL"></ul><p class="muted small">Tinka: Scratch (.sb3), Word, Excel, PowerPoint, PDF, paveikslėliai, .cpp, .zip.</p></div>
+   <div class="st"><h3><span>3</span> Pastaba mokytojui</h3><textarea id="wkN" rows="4" maxlength="1000" placeholder="Nebūtina. Pvz., kas pavyko, ko nepavyko padaryti."></textarea></div>
+  </div><div class="row"><button type="button" class="pri big" id="wkGo">📤 Pateikti mokytojui</button><span class="muted" id="wkSt" aria-live="polite"></span></div>`;
+  let files = [];
+  const $ = id => document.getElementById(id), list = () => { $('wkL').innerHTML = files.map((f, i) => `<li>${wkIcon(f.name)} <b>${esc(f.name)}</b> <span class="muted">${wkSize(f.size)}</span> <button type="button" class="sm" data-rm="${i}" aria-label="Pašalinti ${esc(f.name)}">✕</button></li>`).join(''); $('wkL').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { files.splice(+b.dataset.rm, 1); list(); }); };
+  const add = fl => { const bad = []; [...fl].forEach(f => { const e = (f.name.split('.').pop() || '').toLowerCase(); if (!WK_EXT.includes(e)) bad.push(`${f.name} – netinkamas tipas`); else if (f.size > WK_MAX) bad.push(`${f.name} – didesnis nei 10 MB`); else if (files.length >= WK_FILES) bad.push(`${f.name} – daugiausia ${WK_FILES} failai`); else files.push(f); }); list(); $('wkSt').textContent = bad.join('; '); };
+  $('wkF').onchange = e => { add(e.target.files); e.target.value = ''; };
+  const dz = $('wkDrop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = () => dz.classList.remove('over'); dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); add(e.dataTransfer.files); };
+  if ($('wkA')) $('wkA').onchange = e => { const a = open.find(x => x.id === e.target.value); if (a && !$('wkT').value) $('wkT').value = a.title; };
+  $('wkGo').onclick = async () => {
+    const st = $('wkSt'), go = $('wkGo'), mod = $('wkM').value, asg = $('wkA') ? $('wkA').value : '', title = $('wkT').value.trim() || (MODS.find(m => m.id === mod) || {}).title || '';
+    if (!files.length) { st.textContent = 'Pasirink bent vieną failą.'; return; }
+    if (!title) { st.textContent = 'Pasirink temą arba įrašyk darbo pavadinimą.'; return; }
+    go.disabled = true; const tag = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), up = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i], safe = f.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\-]+/g, '_').slice(-80), path = `${ME.id}/${tag}/${i + 1}_${safe}`;
+      st.textContent = `Įkeliama ${i + 1} iš ${files.length}: ${f.name}…`;
+      const { error } = await SB.storage.from('darbai').upload(path, f, { contentType: f.type || 'application/octet-stream', upsert: false });
+      if (error) { if (up.length) await SB.storage.from('darbai').remove(up.map(x => x.path)); go.disabled = false; st.textContent = `Nepavyko įkelti ${f.name}: ${ERRLT(error.message)}`; return; }
+      up.push({ path, name: f.name, size: f.size, type: f.type || '' });
+    }
+    const { error } = await SB.from('works').insert({ student_id: ME.id, kind: 'file', status: 'pateikta', module: mod || null, assignment_id: asg || null, title: title.slice(0, 120), files: up, note: $('wkN').value.trim() || null });
+    if (error) { await SB.storage.from('darbai').remove(up.map(x => x.path)); go.disabled = false; st.textContent = 'Nepavyko: ' + ERRLT(error.message); return; }
+    location.hash = 'ikelti-mano';
+  };
+}
+
+// ---------- Mokinio darbų sąrašas ----------
+async function worksMinePage(openId) {
+  main.innerHTML = `${worksTabs('mine')}<section class="thead"><p class="kicker">Darbų įkėlimas</p><h1>Mano pateikti darbai</h1><p class="lede">Čia matysi mokytojo komentarus ir pažymius.</p></section><div id="wkm"><p class="muted">Kraunama…</p></div>`;
+  const box = document.getElementById('wkm');
+  if (typeof ME === 'undefined' || !ME) { box.innerHTML = '<p><a class="btn pri" href="#prisijungti">Prisijunk</a>, kad matytum pateiktus darbus.</p>'; return; }
+  const { data, error } = await SB.from('works').select('*').eq('student_id', ME.id);
+  if (error) { box.innerHTML = `<p class="badt">${esc(ERRLT(error.message))}</p>`; return; }
+  const W = (data || []).sort((a, b) => b.created_at < a.created_at ? -1 : 1);
+  if (!W.length) { box.innerHTML = '<p class="muted">Dar nepateikei nė vieno darbo. Pateik C++ programą arba failą viršuje esančiuose skirtukuose.</p>'; return; }
+  box.innerHTML = `<div class="wklist">${W.map(w => `<button type="button" class="wkrow${w.reviewed_at && !w.seen_at ? ' new' : ''}" data-w="${w.id}"><span class="wki">${w.kind === 'code' ? '💻' : wkIcon(((w.files || [])[0] || {}).name || '')}</span><span class="wkt"><b>${esc(w.title)}</b><small>${fmtDT(w.created_at)}${w.kind === 'code' && w.auto && w.auto.max ? ` · automatiškai ≈ ${w.auto.got} / ${w.auto.max} tšk.` : ''}</small></span><span class="wkr">${w.grade != null ? `<b class="wkg">${w.grade}</b>` : ''}${wkBadge(w)}${w.reviewed_at && !w.seen_at ? '<span class="wknew">Naujas atsiliepimas</span>' : ''}</span></button>`).join('')}</div><div id="wkd"></div>`;
+  const show = async id => {
+    const w = W.find(x => x.id === id); if (!w) return; const d = document.getElementById('wkd');
+    box.querySelectorAll('.wkrow').forEach(r => r.classList.toggle('on', r.dataset.w === id));
+    d.innerHTML = await workDetailHTML(w, false);
+    workDetailBind(d, w);
+    const del = d.querySelector('[data-wdel]'); if (del) del.onclick = async () => { if (!confirm('Atsiimti šį darbą? Jis bus ištrintas.')) return; if ((w.files || []).length) await SB.storage.from('darbai').remove((w.files || []).map(f => f.path)); await SB.from('works').delete().eq('id', w.id); worksMinePage(); };
+    if (w.reviewed_at && !w.seen_at) { await SB.rpc('work_seen', { w: w.id }); w.seen_at = new Date().toISOString(); WKUNSEEN = Math.max(0, WKUNSEEN - 1); box.querySelector(`[data-w="${id}"]`)?.classList.remove('new'); box.querySelector(`[data-w="${id}"] .wknew`)?.remove(); }
+    d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => show(b.dataset.w));
+  const first = openId || (W.find(w => w.reviewed_at && !w.seen_at) || {}).id; if (first) show(first);
+}
+
+// Darbo turinys (bendras mokiniui ir mokytojui)
+async function workDetailHTML(w, teacher, who) {
+  const a = w.auto || {}, links = (w.files || []).length ? await Promise.all((w.files || []).map(async f => { const { data } = await SB.storage.from('darbai').createSignedUrl(f.path, 3600, { download: f.name }); return { ...f, url: data && data.signedUrl }; })) : [];
+  const fb = w.reviewed_at ? `<div class="wkfb ${WKST[w.status][1]}"><div class="wkfbh">${wkBadge(w)}${w.grade != null ? `<span>Pažymys <b class="wkg">${w.grade}</b></span>` : ''}<small class="muted">${fmtDT(w.reviewed_at)}</small></div>${w.comment ? `<p>${esc(w.comment).replace(/\n/g, '<br>')}</p>` : ''}${Object.keys(w.line_comments || {}).length ? `<p class="muted small">Komentarai prie kodo eilučių pažymėti 💬.</p>` : ''}${w.status === 'grazinta' && !teacher ? `<p><b>Pataisyk ir pateik darbą iš naujo.</b></p>` : ''}</div>` : (teacher ? '' : '<p class="muted">Mokytojas darbo dar neperžiūrėjo.</p>');
+  return `<article class="wkdet"><header><p class="kicker">${who ? esc(who) + ' · ' : ''}${fmtDT(w.created_at)}${w.assignment_id ? ' · mokytojo užduotis' : ''}</p><h2>${esc(w.title)}</h2></header>
+  ${teacher ? '' : fb}
+  ${w.note ? `<p class="wknotep"><b>${teacher ? 'Mokinio pastaba' : 'Tavo pastaba'}:</b> ${esc(w.note)}</p>` : ''}
+  ${w.kind === 'code' ? `${a.max ? `<div class="wkauto"><b>Automatinis įvertinimas: ≈ ${a.got} / ${a.max} tšk.</b>${(a.crit || []).length ? `<table class="hist"><tbody>${a.crit.map(c => `<tr><td>${c[0]}</td><td class="num">${c[1]} / ${c[2]}</td></tr>`).join('')}</tbody></table>` : ''}${(a.cm || []).length ? `<details><summary>Automatiniai komentarai (${a.cm.length})</summary><ul class="cmts">${a.cm.map(c => `<li class="${c.lv}"><div><b>${esc(c.t)}</b>${c.l ? ` <small>(${c.l} eil.)</small>` : ''}<br>${esc(c.x)}</div></li>`).join('')}</ul></details>` : ''}</div>` : ''}
+    <h3>Programos kodas${teacher ? ' <small class="muted">– paspausk eilutę, kad parašytum komentarą</small>' : ''}</h3>${codeLinesHTML(w.code || '', w.line_comments, teacher)}`
+    : `<h3>Failai</h3><ul class="wkfl dl">${links.map(f => `<li>${wkIcon(f.name)} ${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener" download="${esc(f.name)}">${esc(f.name)}</a>` : esc(f.name)} <span class="muted">${wkSize(f.size)}</span>${f.url && /^image\//.test(f.type) ? `<br><img class="wkimg" src="${esc(f.url)}" alt="${esc(f.name)}" loading="lazy">` : ''}${/\.sb[23]$/i.test(f.name) ? ' <span class="muted small">– atsisiųsk ir atidaryk scratch.mit.edu (Failas → Įkelti iš kompiuterio)</span>' : ''}</li>`).join('')}</ul>`}
+  ${!teacher && w.status === 'pateikta' && !w.reviewed_at ? '<p><button type="button" class="sm" data-wdel>Atsiimti darbą</button></p>' : ''}
+  ${!teacher && w.kind === 'code' && w.status === 'grazinta' && w.task ? `<p><a class="btn pri" href="#ikelti" data-retry="${esc(w.task)}">Taisyti ir pateikti iš naujo</a></p>` : ''}
+  </article>`;
+}
+function workDetailBind(d, w) {
+  const r = d.querySelector('[data-retry]'); if (r) r.onclick = () => { REV.task = r.dataset.retry; REV.code = w.code || ''; REV.name = ''; REV.out = ''; REV.testFor = ''; };
+}
+
+// ---------- Mokytojo darbų sąrašas ----------
+const WV = { cls: '', st: 'pateikta', kind: '' };
+async function worksTeacherPage() {
+  if (!isTeacherU()) { location.hash = 'mokytojas'; return; }
+  main.innerHTML = `<section class="thead"><p class="kicker"><a href="#mokytojas">Mokytojo skydelis</a></p><h1>📥 Pateikti darbai</h1><p class="lede">Mokinių C++ programos ir failai. Atidarykite darbą, parašykite komentarą ir, jei norite, pažymį.</p></section><div id="wkt"><p class="muted">Kraunama…</p></div>`;
+  const [{ data: cls }, { data: studs }, { data: W, error }] = await Promise.all([
+    SB.from('classes').select('id, name').eq('teacher_id', ME.id),
+    SB.from('profiles').select('id, display_name, class_id'),
+    SB.from('works').select('id, student_id, kind, title, status, grade, created_at, reviewed_at, auto, files, assignment_id')]);
+  const box = document.getElementById('wkt'); if (!box) return;
+  if (error) { box.innerHTML = `<p class="badt">${esc(ERRLT(error.message))}</p>`; return; }
+  const C_ = (cls || []).slice().sort(typeof clsCmp === 'function' ? clsCmp : (a, b) => a.name.localeCompare(b.name)), S = new Map((studs || []).filter(s => s.id !== ME.id).map(s => [s.id, s]));
+  const all = (W || []).filter(w => S.has(w.student_id)).sort((a, b) => b.created_at < a.created_at ? -1 : 1);
+  const draw = () => {
+    const L = all.filter(w => (!WV.cls || S.get(w.student_id).class_id === WV.cls) && (!WV.st || w.status === WV.st) && (!WV.kind || w.kind === WV.kind));
+    const cnt = all.filter(w => w.status === 'pateikta').length;
+    box.innerHTML = `<div class="wkfil"><label>Klasė <select id="wfC"><option value="">Visos</option>${C_.map(c => `<option value="${c.id}"${WV.cls === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Būsena <select id="wfS"><option value="pateikta"${WV.st === 'pateikta' ? ' selected' : ''}>Laukia peržiūros (${cnt})</option><option value="grazinta"${WV.st === 'grazinta' ? ' selected' : ''}>Grąžinti taisyti</option><option value="perziureta"${WV.st === 'perziureta' ? ' selected' : ''}>Peržiūrėti</option><option value=""${!WV.st ? ' selected' : ''}>Visi</option></select></label>
+      <label>Tipas <select id="wfK"><option value="">Visi</option><option value="code"${WV.kind === 'code' ? ' selected' : ''}>C++ programos</option><option value="file"${WV.kind === 'file' ? ' selected' : ''}>Failai</option></select></label></div>
+    ${L.length ? `<div class="scroll"><table class="wktab"><thead><tr><th>Mokinys</th><th>Klasė</th><th>Darbas</th><th>Pateikta</th><th>Automatiškai</th><th>Būsena</th><th></th></tr></thead><tbody>${L.map(w => { const s = S.get(w.student_id), c = C_.find(x => x.id === s.class_id);
+      return `<tr><td>${esc(s.display_name)}</td><td>${esc(c ? c.name : '')}</td><td>${w.kind === 'code' ? '💻' : wkIcon(((w.files || [])[0] || {}).name || '')} ${esc(w.title)}${(w.files || []).length > 1 ? ` <small class="muted">(${(w.files || []).length} failai)</small>` : ''}</td><td>${fmtDT(w.created_at)}</td><td class="num">${w.auto && w.auto.max ? `${w.auto.got} / ${w.auto.max}` : '–'}</td><td>${wkBadge(w)}${w.grade != null ? ` <b class="wkg">${w.grade}</b>` : ''}</td><td><a class="btn sm${w.status === 'pateikta' ? ' pri' : ''}" href="#darbas-${w.id}">${w.status === 'pateikta' ? 'Vertinti' : 'Atidaryti'}</a></td></tr>`; }).join('')}</tbody></table></div>`
+      : `<p class="muted">${WV.st === 'pateikta' ? 'Naujų darbų peržiūrai nėra. ✓' : 'Darbų nerasta.'}</p>`}
+    <p class="muted small">Mokiniai pateikia darbus skiltyje „Įkelti darbą“: C++ programą (su automatiniu įvertinimu) arba failus. Programavimo užduotis su terminu galite skirti per „Skirti užduotį“ – mokinio kodas taip pat atsiras čia.</p>`;
+    box.querySelector('#wfC').onchange = e => { WV.cls = e.target.value; draw(); }; box.querySelector('#wfS').onchange = e => { WV.st = e.target.value; draw(); }; box.querySelector('#wfK').onchange = e => { WV.kind = e.target.value; draw(); };
+  };
+  draw();
+}
+async function worksNewCount() {
+  if (!isTeacherU()) return 0;
+  const [{ data: W }, { data: studs }] = await Promise.all([SB.from('works').select('id, student_id, status'), SB.from('profiles').select('id')]);
+  const ids = new Set((studs || []).map(s => s.id).filter(id => id !== ME.id));
+  return (W || []).filter(w => w.status === 'pateikta' && ids.has(w.student_id)).length;
+}
+
+// ---------- Vieno darbo vertinimas ----------
+async function workReviewPage(id) {
+  if (!isTeacherU()) { location.hash = 'mokytojas'; return; }
+  main.innerHTML = '<p class="muted">Kraunama…</p>';
+  const { data: w } = await SB.from('works').select('*').eq('id', id).maybeSingle();
+  if (!w) { main.innerHTML = '<section class="thead"><h1>Darbas nerastas</h1><p><a href="#darbai">← Visi darbai</a></p></section>'; return; }
+  const { data: s } = await SB.from('profiles').select('display_name').eq('id', w.student_id).maybeSingle();
+  const lc = { ...(w.line_comments || {}) };
+  main.innerHTML = `<p class="kicker"><a href="#darbai">← Pateikti darbai</a></p><div class="wkrev"><div id="wkdet">${await workDetailHTML(w, true, s ? s.display_name : '')}</div>
+  <aside class="wkpanel"><h3>Įvertinimas</h3>
+   <label>Bendras komentaras<textarea id="wrC" rows="6" maxlength="3000" placeholder="Kas pavyko, ką pataisyti…">${esc(w.comment || '')}</textarea></label>
+   <label>Pažymys <select id="wrG"><option value="">– be pažymio –</option>${[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(g => `<option${+w.grade === g ? ' selected' : ''}>${g}</option>`).join('')}</select></label>
+   ${w.auto && w.auto.max ? `<p class="muted small">Automatinis įvertinimas: ${w.auto.got} / ${w.auto.max} tšk. Pagal egzamino skalę siūloma ${typeof gradeOf === 'function' ? gradeOf(+w.auto.got, +w.auto.max) : ''}.</p>` : ''}
+   <p class="muted small" id="wrLc">${Object.keys(lc).length ? `Komentarų prie eilučių: ${Object.keys(lc).length}` : w.kind === 'code' ? 'Paspauskite kodo eilutę, kad prie jos parašytumėte komentarą.' : ''}</p>
+   <div class="wkbtns"><button type="button" class="pri" data-st="perziureta">✓ Pažymėti peržiūrėtu</button><button type="button" data-st="grazinta">↩ Grąžinti taisyti</button></div>
+   <p id="wrSt" class="muted" aria-live="polite"></p>
+   <hr><button type="button" class="sm danger" id="wrDel">Ištrinti darbą</button></aside></div>`;
+  const det = document.getElementById('wkdet'), upd = () => { const n = Object.keys(lc).length; document.getElementById('wrLc').textContent = n ? `Komentarų prie eilučių: ${n}` : 'Paspauskite kodo eilutę, kad prie jos parašytumėte komentarą.'; };
+  const redraw = () => { const cl = det.querySelector('.cl'); if (!cl) return; cl.outerHTML = codeLinesHTML(w.code || '', lc, true); bindLines(); upd(); };
+  const bindLines = () => det.querySelectorAll('.cl.ed .clr').forEach(r => r.onclick = () => {
+    const n = r.dataset.ln; if (det.querySelector('.clin')) det.querySelector('.clin').remove();
+    const f = document.createElement('div'); f.className = 'clin'; f.innerHTML = `<input type="text" maxlength="400" placeholder="Komentaras ${n} eilutei" value="${esc(lc[n] || '')}" aria-label="Komentaras ${n} eilutei"><button type="button" class="sm pri">Išsaugoti</button>${lc[n] ? '<button type="button" class="sm" data-x>Ištrinti</button>' : ''}`;
+    const after = r.nextElementSibling && r.nextElementSibling.classList.contains('clc') ? r.nextElementSibling : r; after.after(f);
+    const inp = f.querySelector('input'); inp.focus();
+    const ok = () => { const v = inp.value.trim(); if (v) lc[n] = v; else delete lc[n]; redraw(); };
+    f.querySelector('.pri').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') f.remove(); };
+    const x = f.querySelector('[data-x]'); if (x) x.onclick = () => { delete lc[n]; redraw(); };
+  });
+  bindLines();
+  main.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
+    const st = document.getElementById('wrSt'), g = document.getElementById('wrG').value;
+    main.querySelectorAll('[data-st]').forEach(x => x.disabled = true); st.textContent = 'Saugoma…';
+    const { error } = await SB.rpc('review_work', { w: w.id, st: b.dataset.st, g: g ? +g : null, cm: document.getElementById('wrC').value.trim(), lc });
+    main.querySelectorAll('[data-st]').forEach(x => x.disabled = false);
+    if (error) { st.textContent = 'Nepavyko: ' + ERRLT(error.message); return; }
+    st.innerHTML = `✓ Išsaugota – mokinys matys atsiliepimą. <a href="#darbai">Kitas darbas →</a>`;
+  });
+  document.getElementById('wrDel').onclick = async () => {
+    if (!confirm('Ištrinti šį darbą ir jo failus? To atšaukti negalima.')) return;
+    if ((w.files || []).length) await SB.storage.from('darbai').remove((w.files || []).map(f => f.path));
+    const { error } = await SB.from('works').delete().eq('id', w.id); if (error) { alert(ERRLT(error.message)); return; }
+    location.hash = 'darbai';
+  };
+}
+// Prieš išvalant klasę ar trinant duomenis – pašalinami ir failai iš saugyklos
+async function worksRemoveFiles(studentIds) {
+  if (!studentIds || !studentIds.length) return;
+  const { data } = await SB.from('works').select('student_id, files').in('student_id', studentIds);
+  const paths = (data || []).flatMap(w => (w.files || []).map(f => f.path));
+  for (let i = 0; i < paths.length; i += 100) await SB.storage.from('darbai').remove(paths.slice(i, i + 100));
+}
+
+// ---------- Mokytojo skydelio „Šiandien jums“ juosta ----------
+async function teacherActions(cur, rows) {
+  const box = document.getElementById('tact'); if (!box || !isTeacherU()) return;
+  const now = Date.now();
+  const [nW, { data: as }] = await Promise.all([worksNewCount(), cur ? SB.from('assignments').select('id, title, due_at, starts_at, kind, opts').eq('class_id', cur.id) : Promise.resolve({ data: [] })]);
+  const act = (as || []).filter(a => new Date(a.due_at) > now - 2 * 864e5).sort((a, b) => a.due_at < b.due_at ? -1 : 1).slice(0, 3);
+  const { data: ss } = act.length ? await SB.from('submissions').select('assignment_id, submitted_at').in('assignment_id', act.map(a => a.id)) : { data: [] };
+  if (!document.getElementById('tact')) return;
+  const n = rows ? rows.length : 0, tile = (href, ic, big, small, cls = '') => `<a class="tat ${cls}" href="${href}"><span class="tai">${ic}</span><span><b>${big}</b><small>${small}</small></span></a>`;
+  const T = [];
+  T.push(tile('#darbai', '📥', nW ? `${nW} ${plur(nW, 'darbas laukia', 'darbai laukia', 'darbų laukia')}` : 'Naujų darbų nėra', nW ? 'Peržiūrėkite ir parašykite komentarą' : 'Visi pateikti darbai peržiūrėti ✓', nW ? 'hot' : ''));
+  act.forEach(a => { const done = (ss || []).filter(x => x.assignment_id === a.id && x.submitted_at).length, tot = a.opts && a.opts.only ? a.opts.only.length : n, late = new Date(a.due_at) < now;
+    T.push(tile(`#uzd-${a.id}`, '📋', esc(a.title), `Pateikė ${done} iš ${tot} · ${late ? 'terminas baigėsi' : 'iki ' + fmtDT(a.due_at)}`, late && done < tot ? 'warn' : '')); });
+  if (!act.length && cur) T.push(tile('#uzd-naujas', '➕', 'Aktyvių užduočių nėra', `Skirti užduotį klasei ${esc(cur.name)}`));
+  if (PROF.is_admin && typeof ADM_PEND !== 'undefined' && ADM_PEND) T.push(tile('#admin', '🛡', `${ADM_PEND} ${plur(ADM_PEND, 'mokytojas laukia', 'mokytojai laukia', 'mokytojų laukia')}`, 'Patvirtinkite registraciją', 'hot'));
+  box.innerHTML = `<h2 class="tah">Šiandien jums</h2><div class="tagrid">${T.join('')}</div>`;
+}
+
 // ===== Silpnųjų vietų ataskaita: mokinys × tema ir klasė × tema =====
 // Kiekvienas temos klausimas priskiriamas potemei (pamokai), kurioje jis naudojamas pamokų plane.
 function wkGroups(m) {
@@ -12542,7 +12868,7 @@ function route() {
   if (typeof assignLeave === 'function') assignLeave(h);
   renderNav(h);
   document.body.classList.toggle('present', /^rodyti-/.test(h));
-  if (m) modPage(m); else if (h === 'zemesnes') gradesPage(); else if (/^k(5|6|7|8|9|10)$/.test(h)) partPage('g' + h.slice(1)); else if (h === 'k11') partPage(1); else if (h === 'k12') partPage(2); else if (h === 'egz1') examPage(1); else if (h === 'egz2') examPage(2); else if (h === 'pazanga') progress(); else if (/^pazanga-/.test(h)) progress(h.slice(8)); else if (h === 'paieska') searchPage(); else if (h === 'ikelti') reviewPage(); else if (h === 'prisijungti') { if (!route.fromLogin) loginPage.mode = loginPage.mode || 'in'; loginPage(); } else if (h === 'paskyra') accountPage(); else if (h === 'mokytojas') teacherPage(); else if (h === 'admin') adminPage(); else if (h === 'nustatymai') settingsPage(); else if (h === 'pagalba') helpPage(); else if (h === 'privatumas') privacyPage(); else if (h === 'uzduotys') assignListPage(); else if (h === 'klaidos') mistakesPage(); else if (h === 'pasiruosk') prepPage(''); else if (/^pasiruosk-/.test(h)) prepPage(h.slice(10)); else if (/^pamoka-/.test(h)) lessonPage(h.slice(7)); else if (/^rodyti-/.test(h)) presentPage(h.slice(7)); else if (h === 'planai') planIndex(); else if (/^planai-(g?\d+)$/.test(h)) planPart(h.slice(7)); else if (/^planas-/.test(h)) planModule(h.slice(7)); else if (h === 'treniruoklis') trainerPage(); else if (/^treniruoklis-g?[0-9a-z]+$/.test(h)) trainerPage(h.slice(13)); else if (h === 'bankas') bankPage(); else if (h === 'uzd-naujas') assignNewPage(); else if (h === 'uzd-generuoti') assignGenPage(); else if (/^spausdinti-[0-9a-z-]+$/i.test(h)) printPage(h.slice(11)); else if (/^uzd-[0-9a-z-]+$/i.test(h)) assignPage(h.slice(4)); else home();
+  if (m) modPage(m); else if (h === 'zemesnes') gradesPage(); else if (/^k(5|6|7|8|9|10)$/.test(h)) partPage('g' + h.slice(1)); else if (h === 'k11') partPage(1); else if (h === 'k12') partPage(2); else if (h === 'egz1') examPage(1); else if (h === 'egz2') examPage(2); else if (h === 'pazanga') progress(); else if (/^pazanga-/.test(h)) progress(h.slice(8)); else if (h === 'paieska') searchPage(); else if (h === 'ikelti') reviewPage(); else if (h === 'ikelti-failas' && typeof worksFilePage === 'function') worksFilePage(); else if (h === 'ikelti-mano' && typeof worksMinePage === 'function') worksMinePage(); else if (h === 'darbai' && typeof worksTeacherPage === 'function') worksTeacherPage(); else if (h.startsWith('darbas-') && typeof workReviewPage === 'function') workReviewPage(h.slice(7)); else if (h === 'prisijungti') { if (!route.fromLogin) loginPage.mode = loginPage.mode || 'in'; loginPage(); } else if (h === 'paskyra') accountPage(); else if (h === 'mokytojas') teacherPage(); else if (h === 'admin') adminPage(); else if (h === 'nustatymai') settingsPage(); else if (h === 'pagalba') helpPage(); else if (h === 'privatumas') privacyPage(); else if (h === 'uzduotys') assignListPage(); else if (h === 'klaidos') mistakesPage(); else if (h === 'pasiruosk') prepPage(''); else if (/^pasiruosk-/.test(h)) prepPage(h.slice(10)); else if (/^pamoka-/.test(h)) lessonPage(h.slice(7)); else if (/^rodyti-/.test(h)) presentPage(h.slice(7)); else if (h === 'planai') planIndex(); else if (/^planai-(g?\d+)$/.test(h)) planPart(h.slice(7)); else if (/^planas-/.test(h)) planModule(h.slice(7)); else if (h === 'treniruoklis') trainerPage(); else if (/^treniruoklis-g?[0-9a-z]+$/.test(h)) trainerPage(h.slice(13)); else if (h === 'bankas') bankPage(); else if (h === 'uzd-naujas') assignNewPage(); else if (h === 'uzd-generuoti') assignGenPage(); else if (/^spausdinti-[0-9a-z-]+$/i.test(h)) printPage(h.slice(11)); else if (/^uzd-[0-9a-z-]+$/i.test(h)) assignPage(h.slice(4)); else home();
   document.title = m ? `${m.short} – Informatikos VBE` : 'Informatikos VBE';
   if (typeof navRefresh === 'function') { navRefresh(); applyA11y(); tourMaybe(); }
 }
