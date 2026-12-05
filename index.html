@@ -9504,7 +9504,7 @@ function home() {
   <section class="hero">
     ${mp && !teach ? `<p class="kicker">${PART[mp].name} · <button type="button" class="linkbtn" id="chg">keisti klasę</button></p>` : ''}
     <h1>${stud || mp ? 'Ką šiandien mokysiesi?' : 'Informatika 5–12 klasėms'}</h1>
-    <p class="lede">Teorija, ${nQ} ${plur(nQ, 'klausimas', 'klausimai', 'klausimų')} su paaiškinimais, ${TASKS.length} programavimo ${plur(TASKS.length, 'užduotis', 'užduotys', 'užduočių')} ir pasiruošimas VBE 11–12 klasėse.</p>
+    <p class="lede">${mp ? `Tęsk nuo pasiūlytos temos arba pasirink kitą. ${stud ? (typeof MYCLASS !== 'undefined' && MYCLASS ? 'Rezultatai išsaugomi automatiškai, juos mato ir mokytojas.' : 'Rezultatai išsaugomi automatiškai.') : 'Rezultatai išsaugomi šioje naršyklėje.'}` : stud ? 'Pasirink savo klasę – tada čia matysi jos temas ir savo pažangą.' : `Teorija, ${nQ} ${plur(nQ, 'klausimas', 'klausimai', 'klausimų')} su paaiškinimais, ${TASKS.length} programavimo ${plur(TASKS.length, 'užduotis', 'užduotys', 'užduočių')} ir pasiruošimas VBE – viskas vienoje vietoje.`}</p>
   </section>
   ${!mp && !teach ? `<section class="st pickbox" id="pickbox"><h2>Kurioje klasėje mokaisi?</h2><p class="muted">Tada pirmiausia matysi savo klasės temas ir pažangą. Pasirinkimą bet kada galėsi pakeisti.</p>${pickerHTML(null)}</section>` : ''}
   <h2>Ką daryti toliau</h2>
