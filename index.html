@@ -989,6 +989,23 @@ body[data-g]{--pri:var(--gc);--prih:color-mix(in srgb,var(--gc) 80%,#000);--pris
 footer{background:var(--bg)}
 @media (max-width:640px){body[data-g] .thead{padding:16px 16px 4px;border-radius:12px}.gcard>b{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.gcard,.ncard,.mrow{transition:none}.gcard:hover,.ncard:hover,.mrow:hover{transform:none}}
+
+/* instrukcijos */
+.htabs{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}.htabs a{padding:9px 18px;border-radius:999px;background:var(--bg);box-shadow:var(--sh2);font-weight:700;text-decoration:none;color:var(--ink)}
+.htabs a.on{background:var(--pribg);color:#fff}
+.hwrap{max-width:880px}.hbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.hbar input{flex:1 1 260px;min-width:0}
+.hh{margin:26px 0 12px;font-size:20px}
+.hstart{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.hstart li{position:relative;background:var(--bg);border-radius:var(--r,16px);box-shadow:var(--sh2);padding:16px 16px 12px}
+.hstart .hn{position:absolute;top:12px;right:14px;width:26px;height:26px;border-radius:50%;background:var(--pribg);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.hstart .hic{font-size:26px;display:block;margin-bottom:6px}.hstart li>b{display:block;font-size:16px;margin-bottom:4px}.hstart p{margin:0;font-size:14.5px;color:var(--muted)}
+.htoc{display:flex;flex-wrap:wrap;gap:8px}.htoc a{padding:6px 12px;border-radius:999px;background:var(--prisoft,var(--plane));text-decoration:none;font-size:14.5px;color:var(--ink)}
+.htoc a:hover{background:var(--pribg);color:#fff}
+.hlpc{border:0!important;box-shadow:var(--sh2);scroll-margin-top:80px}.hlpc[open]>summary{margin-bottom:6px}
+.hsteps{counter-reset:hs;list-style:none;padding-left:0}.hsteps li{counter-increment:hs;position:relative;padding-left:38px;margin:10px 0}
+.hsteps li::before{content:counter(hs);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;background:var(--prisoft,var(--plane));color:var(--pri);font-weight:800;display:grid;place-items:center;font-size:14px}
+.hgo{font-weight:700}.hfoot{margin-top:22px;font-size:13.5px;word-break:break-all}
+@media print{.top,footer,.hbar,.htabs,.htoc,.hfoot,#a11ybar{display:none!important}.hlpc,.hstart li{box-shadow:none;border:1px solid #ccc!important;break-inside:avoid}body{background:#fff!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -12912,13 +12929,186 @@ function tourStart(force) {
 function tourMaybe() { if (window.__noTour) return; if (typeof CLOUD_ON !== 'undefined' && CLOUD_ON && !CLOUD_READY) return; if (document.body.classList.contains('present')) return; setTimeout(() => tourStart(false), 400); }
 
 // ---------- Pagalba: kaip naudotis svetaine ----------
+
+// ===== Instrukcijos mokiniams ir mokytojams (#pagalba, #pagalba-mokiniams, #pagalba-mokytojams) =====
+const HLP = (() => {
+  const L = (h, t) => `<a class="hgo" href="#${h}">${t} →</a>`;
+  const T = (id, ic, t, steps, more, link) => ({ id, ic, t, steps, more: more || '', link: link || '' });
+  return {
+    mok: {
+      name: 'Mokiniams', ic: '🎒',
+      start: [
+        ['🔑', 'Gauk klasės kodą', 'Jį pasako arba užrašo mokytojas – tai trumpas raidžių ir skaičių derinys.'],
+        ['📝', 'Užsiregistruok', 'Viršuje paspausk <b>Prisijungti</b> → <b>Registruotis</b> → <b>Mokinys</b>. Įrašyk vardą, el. paštą, slaptažodį ir klasės kodą.'],
+        ['📚', 'Pasirink temą', 'Meniu <b>📚 Mokytis</b> → savo klasė → tema.'],
+        ['✅', 'Mokykis ir pasitikrink', 'Perskaityk <b>Teoriją</b>, tada atsakyk į <b>Klausimus</b>. Rezultatas išsaugomas pats.']
+      ],
+      topics: [
+        T('reg', '🔐', 'Registracija ir prisijungimas', [
+          'Viršuje dešinėje paspausk <b>Prisijungti</b>.',
+          'Pirmą kartą pasirink <b>Registruotis</b> ir pažymėk <b>Mokinys</b>.',
+          'Įrašyk vardą ir pavardės raidę (pvz., „Ona P.“), el. paštą, slaptažodį (bent 8 simboliai) ir <b>klasės kodą</b>.',
+          'Kitą kartą užtenka el. pašto ir slaptažodžio – pažanga matysis bet kuriame kompiuteryje ar telefone.'
+        ], '<p>Mokytis galima ir neprisijungus, bet tada pažanga saugoma tik toje naršyklėje, o mokytojas jos nemato.</p><p><b>Pamiršai slaptažodį?</b> Kreipkis į mokytoją.</p>', L('prisijungti', 'Prisijungti')),
+        T('learn', '📖', 'Kaip mokytis temos', [
+          'Atidaryk temą per <b>📚 Mokytis</b> arba pradžios puslapyje.',
+          '<b>Teorija</b> – skaityk potemes iš eilės. Versti galima rodyklėmis ← → klaviatūroje.',
+          '<b>Klausimai</b> – po vieną. Jei suklysi, tas klausimas vėliau grįš dar kartą.',
+          'Paspaudus <b>Baigti klausimyną</b>, parodomas pažymys ir paaiškinimai.',
+          '<b>Užduotys</b> ir <b>Treniruoklis</b> – programavimo praktika (7–12 kl.).'
+        ], '<p>Teorijos pabaigoje gali užpildyti trumpą <b>refleksiją</b>: ką išmokai ir kas buvo sunku.</p>'),
+        T('asg', '📋', 'Užduotys iš mokytojo', [
+          'Kai mokytojas paskiria darbą, viršuje prie <b>Užduotys</b> atsiranda skaičius.',
+          'Atidaryk užduotį – matysi terminą ir ką reikia padaryti.',
+          'Atlik ir paspausk <b>Pateikti</b>. Klausimai įvertinami iš karto.',
+          'Rezultatai ir mokytojo komentarai lieka tame pačiame puslapyje.'
+        ], '', L('uzduotys', 'Mano užduotys')),
+        T('works', '📤', 'Darbų pateikimas mokytojui', [
+          'Meniu pasirink <b>📤 Įkelti darbą</b>.',
+          '<b>💻 C++ programa</b> – įklijuok kodą, programa pirmiausia patikrinama automatiškai, tada spausk <b>📤 Pateikti mokytojui</b>.',
+          '<b>📎 Failas</b> – Scratch projektas, Word, Excel, pristatymas, paveikslėlis ar PDF (iki 10 MB).',
+          '<b>📂 Mano darbai</b> – čia matysi pažymį ir komentarus. Komentarai prie kodo eilučių pažymėti 💬.',
+          'Jei darbas <b>grąžintas taisyti</b>, paspausk <b>Taisyti ir pateikti iš naujo</b>.'
+        ], '', L('ikelti', 'Įkelti darbą')),
+        T('prog', '📈', 'Pažanga ir klaidų kartojimas', [
+          '<b>Mano pažanga</b> rodo, kiek išmokai kiekvienoje temoje, ir kaupiamąjį įvertinimą.',
+          '<b>Klaidos</b> – klausimai, į kuriuos atsakei neteisingai. Pakartok juos, kol neliks.',
+          'Pradėk nuo temų, kuriose procentas mažiausias.'
+        ], '', L('pazanga', 'Mano pažanga')),
+        T('vbe', '🎓', 'Pasiruošimas VBE (11–12 kl.)', [
+          '11 klasė mokosi I egzamino dalies temų, 12 klasė – II dalies.',
+          '<b>Bandomasis egzaminas</b> – laikas ir užduotys kaip tikrame egzamine.',
+          '<b>Treniruoklis</b> – trumpos C++ užduotys su automatiniu tikrinimu.',
+          'Po bandomojo egzamino peržiūrėk klaidas ir grįžk į silpniausias temas.'
+        ], '', L('egz1', 'Bandomasis I dalies egzaminas')),
+        T('acc', '🔊', 'Įgarsinimas ir patogumas', [
+          'Mygtukas <b>🔊 Skaityti</b> perskaito teoriją ar klausimą lietuviškai.',
+          '<b>⚙ Sąranka</b> – tavo klasė, pradžios puslapis, šviesi arba tamsi tema.',
+          '<b>🔍 Paieška</b> viršuje – greitai randa temą ar sąvoką.'
+        ], '<p>Jei mokytojas tau įjungė pritaikymus, svetainė jau prisitaikė – nieko keisti nereikia.</p>', L('nustatymai', 'Sąranka')),
+        T('acct', '👤', 'Mano paskyra ir privatumas', [
+          'Paspausk savo vardą viršuje → <b>👤 Mano paskyra</b>.',
+          'Ten gali pakeisti rodomą vardą ir slaptažodį.',
+          'Skiltyje <b>Klasė</b> gali įvesti naują klasės kodą ir pereiti į kitą klasę.',
+          'Ten pat gali ištrinti savo pažangą. Visiškai ištrinti paskyrą gali mokytojas.'
+        ], '', L('paskyra', 'Mano paskyra'))
+      ],
+      faq: [
+        ['Neturiu klasės kodo.', 'Paprašyk mokytojo. Kol kodo neturi, gali mokytis neprisijungęs.'],
+        ['Užsiregistravau ne į tą klasę.', 'Gauk iš mokytojo teisingą kodą ir įvesk jį <b>👤 Mano paskyra</b> → <b>Klasė</b> → <b>Prisijungti prie klasės</b>.'],
+        ['Dingo mano pažanga.', 'Ar prisijungei? Neprisijungus pažanga saugoma tik tame kompiuteryje.'],
+        ['Įgarsinimas skamba keistai.', 'Prisijunk – tada naudojamas aiškesnis balsas. Jei vis tiek nepavyksta, pabandyk Microsoft Edge naršyklę.']
+      ]
+    },
+    mkt: {
+      name: 'Mokytojams', ic: '🧑‍🏫',
+      start: [
+        ['📝', 'Užsiregistruokite', '<b>Prisijungti</b> → <b>Registruotis</b> → <b>Mokytojas</b>. Paskyrą patvirtina svetainės administratorius.'],
+        ['🏫', 'Sukurkite klasę', '<b>Mokytojo skydelis</b> → <b>+ Sukurti klasę</b> (pvz., „7A“). Gausite klasės kodą.'],
+        ['🔑', 'Duokite kodą mokiniams', 'Mokiniai registruojasi su kodu ir patenka į jūsų klasę.'],
+        ['▶', 'Veskite pamoką', 'Kortelėje <b>Kita pamoka</b> spauskite <b>▶ Rodyti klasei</b>.']
+      ],
+      topics: [
+        T('treg', '🔐', 'Registracija ir patvirtinimas', [
+          'Viršuje <b>Prisijungti</b> → <b>Registruotis</b> → pažymėkite <b>Mokytojas</b>.',
+          'Įrašykite vardą ir pavardę, el. paštą ir slaptažodį.',
+          'Kol administratorius nepatvirtino, meniu rodoma <b>⏳ Mokytojo paskyra (laukia)</b>.',
+          'Patvirtinus atsiranda <b>🧑‍🏫 Mokytojo skydelis</b>. Matysite tik savo klases.'
+        ], '', L('prisijungti', 'Prisijungti')),
+        T('cls', '🏫', 'Klasės ir prisijungimo kodai', [
+          'Skydelyje paspauskite <b>+ Sukurti klasę</b> ir įrašykite pavadinimą.',
+          'Prie klasės matysite <b>kodą</b> – užrašykite jį lentoje arba nusiųskite mokiniams.',
+          'Mokiniai, užsiregistravę su kodu, iškart atsiranda klasės sąraše.',
+          'Klases galima rikiuoti mygtuku <b>12 → 1</b>.',
+          'Klasę ištrinti galima tik įrašius jos pavadinimą – taip apsisaugoma nuo klaidų.'
+        ], '', L('mokytojas', 'Mokytojo skydelis')),
+        T('les', '▶', 'Pamokos vedimas', [
+          'Kortelė <b>Kita pamoka</b> rodo, kurią pamoką vesti pagal metų planą.',
+          '<b>▶ Rodyti klasei</b> – pristatymas per visą ekraną. Skaidres verskite rodyklėmis arba pele.',
+          '<b>Pamokos planas</b> – tikslai, eiga minutėmis, klasės ir namų darbai, refleksija.',
+          '<b>⬇ PowerPoint</b> – redaguojamas pamokos pristatymas.',
+          '<b>📒 Dienynui</b> – pamokos tema, klasės darbas ir namų darbai, paruošti kopijuoti.',
+          'Po pamokos paspauskite <b>Pamoka įvyko</b> – kortelė pereis prie kitos pamokos.'
+        ]),
+        T('prep', '🎓', 'Pasiruošimas pamokai ir metų planai', [
+          '<b>🎓 Mano pasiruošimas</b> – prieš pamoką: atmintinė, dažnos mokinių klaidos ir savitikra.',
+          '<b>📘 Metų planai</b> – teminis planas kiekvienai klasei pagal BP, su valandomis.',
+          'Planą galima atsispausdinti arba atsisiųsti Word formatu.'
+        ], '', L('planai', 'Metų planai')),
+        T('tasg', '📋', 'Užduotys ir kontroliniai', [
+          '<b>+ Nauja užduotis</b> – pasirinkite klasę, temas, klausimus ar programavimo užduotis ir terminą.',
+          '<b>⚡ Kontrolinis</b> – sugeneruojamas iš pasirinktų temų, su A ir B variantais. Galima ir atsispausdinti.',
+          'Atsakymai tikrinami automatiškai. Atviruosius klausimus įvertinate patys.',
+          'Po kontrolinio gausite <b>tolesnio darbo planą</b> – ką klasei reikia pakartoti.',
+          '<b>🗂 Klausimų bankas</b> – visi svetainės klausimai su filtrais pagal temą ir klausimo tipą.'
+        ], '', L('uzd-naujas', 'Nauja užduotis')),
+        T('twk', '📥', 'Mokinių darbų vertinimas', [
+          'Skydelyje paspauskite <b>📥 Pateikti darbai</b>. Skaičius rodo naujus darbus.',
+          'Atidarykite darbą: matysite kodą su automatinio patikrinimo rezultatu arba įkeltus failus.',
+          'Paspaudę kodo eilutę, galite parašyti komentarą prie jos.',
+          'Įrašykite pažymį ir bendrą komentarą. Pasirinkite <b>Peržiūrėta</b> arba <b>Grąžinti taisyti</b>.',
+          'Mokinys pamatys pažymį ir komentarus skiltyje <b>📂 Mano darbai</b>.'
+        ], '', L('darbai', 'Pateikti darbai')),
+        T('tprog', '📊', 'Mokinių pažanga ir silpnosios vietos', [
+          'Skydelyje atidarykite klasę → <b>Mokiniai</b>.',
+          '<b>Klasės žemėlapis</b>: spalva rodo, kaip kiekvienas mokinys moka kiekvieną temą.',
+          'Paspaudę temą žemėlapyje, matysite visos klasės silpnąsias vietas.',
+          'Mokinio eilutėje <b>Detaliau</b> → <b>🔍 Silpnosios vietos</b> – kurių potemių mokinys nemoka ir kur klysta.',
+          'Iš ataskaitos galima iš karto paskirti kartojimo užduotį.'
+        ]),
+        T('sen', '🧩', 'Specialiųjų poreikių mokiniai', [
+          'Mokinio eilutėje paspauskite pritaikymų mygtuką ir pasirinkite poreikį (pvz., 📖 disleksija, 🎯 ADHD).',
+          'Svetainė mokiniui prisitaiko pati: didesnis ir lengviau skaitomas tekstas, skaitymas balsu, trumpesni klausimynai, užuominos, daugiau laiko ir kt.',
+          'Diagnozę ir pritaikymų nustatymus matote tik jūs – mokinys jų nemato.'
+        ]),
+        T('tacc', '⚙', 'Sąranka ir patogumas', [
+          '<b>⚙ Sąranka</b> – pradžios puslapis, klasių tvarka skydelyje, šviesi ar tamsi tema.',
+          '<b>🔊 Skaityti</b> – teorijos ir klausimų įgarsinimas lietuviškai. Galima rinktis moters arba vyro balsą.',
+          '<b>▶ Paleisti įvadą</b> šiame puslapyje – trumpas apžvalginis turas.'
+        ], '', L('nustatymai', 'Sąranka'))
+      ],
+      faq: [
+        ['Mokinys pamiršo slaptažodį.', 'Svetainė slaptažodžio atkūrimo laiškų nesiunčia. Kreipkitės į svetainės administratorių.'],
+        ['Mokinys užsiregistravo ne į tą klasę.', 'Duokite teisingą kodą – mokinys jį įves <b>👤 Mano paskyra</b> → <b>Klasė</b> → <b>Prisijungti prie klasės</b>.'],
+        ['Ar mokiniai mato vieni kitų rezultatus?', 'Ne. Mokinys mato tik savo rezultatus, o jūs – tik savo klasių mokinius.'],
+        ['Ar galiu vesti pamoką be interneto?', 'Atsisiųskite pamokos <b>⬇ PowerPoint</b> pristatymą iš anksto – jis veikia ir be interneto.']
+      ]
+    }
+  };
+})();
+
 function helpPage() {
-  const { role, steps } = tourSteps();
-  const who = role === 'teacher' ? 'mokytojams' : role === 'student' ? 'mokiniams' : 'pradedantiems';
-  main.innerHTML = `<section class="thead"><h1>❓ Kaip naudotis svetaine</h1><p class="lede">Trumpos instrukcijos ${who}. Viską galima peržiūrėti ir žingsnis po žingsnio.</p><div class="row"><button type="button" class="pri" id="hlpt">▶ Paleisti įvadą</button>${role !== 'teacher' ? '' : '<a class="btn" href="#mokytojas">Mokytojo skydelis</a>'}<a class="btn" href="#nustatymai">⚙ Sąranka</a></div></section>
-  <div class="hlp">${steps.filter(x => x.extra !== 'pick').map((x, i) => `<details class="hlpc"${i < 2 ? ' open' : ''}><summary>${x.t}</summary><div class="prose">${x.b}</div></details>`).join('')}</div>
-  ${role === 'guest' ? '<p class="muted">Prisijungę mokiniai ir mokytojai čia matys instrukcijas, skirtas jiems.</p>' : ''}`;
+  const h = location.hash.slice(1);
+  const role = PROF?.role === 'teacher' ? 'teacher' : ME ? 'student' : 'guest';
+  const who = h === 'pagalba-mokytojams' ? 'mkt' : h === 'pagalba-mokiniams' ? 'mok' : role === 'teacher' ? 'mkt' : 'mok';
+  const D = HLP[who], adm = !!PROF?.is_admin;
+  const topics = D.topics.concat(who === 'mkt' && adm ? [{ id: 'adm', ic: '🛡', t: 'Administravimas', steps: ['Viršuje paspauskite <b>🛡 Administravimas</b>.', 'Patvirtinkite naujai užsiregistravusius mokytojus.', 'Kiekvienas mokytojas mato tik savo klases ir mokinius.'], more: '', link: '<a class="hgo" href="#admin">Administravimas →</a>' }] : []);
+  main.innerHTML = `<section class="thead"><p class="kicker">Pagalba</p><h1>❓ Kaip naudotis svetaine</h1>
+    <p class="lede">Trumpos instrukcijos žingsnis po žingsnio. Pasirinkite, kam jos skirtos.</p>
+    <nav class="htabs" role="tablist" aria-label="Kam skirtos instrukcijos">${['mok', 'mkt'].map(k => `<a role="tab" href="#pagalba-${k === 'mok' ? 'mokiniams' : 'mokytojams'}" aria-selected="${k === who}" class="${k === who ? 'on' : ''}">${HLP[k].ic} ${HLP[k].name}</a>`).join('')}</nav></section>
+  <div class="hwrap">
+    <div class="hbar"><input type="search" id="hq" placeholder="Ieškoti instrukcijose, pvz., „slaptažodis“" aria-label="Ieškoti instrukcijose">
+      <button type="button" class="btn" id="hlpt">▶ Paleisti įvadą</button><button type="button" class="btn" id="hpr">🖨 Spausdinti</button></div>
+    <h2 class="hh">Pradėkite čia</h2>
+    <ol class="hstart">${D.start.map(([ic, t, b], i) => `<li><span class="hn">${i + 1}</span><span class="hic" aria-hidden="true">${ic}</span><b>${t}</b><p>${b}</p></li>`).join('')}</ol>
+    <h2 class="hh">Temos</h2>
+    <div class="htoc">${topics.map(x => `<a href="#" data-ht="${x.id}">${x.ic} ${x.t}</a>`).join('')}</div>
+    <div class="hlp" id="hlist">${topics.map((x, i) => `<details class="hlpc" id="ht-${x.id}"${i === 0 ? ' open' : ''}><summary><span aria-hidden="true">${x.ic}</span> ${x.t}</summary><div class="prose"><ol class="hsteps">${x.steps.map(s => `<li>${s}</li>`).join('')}</ol>${x.more}${x.link ? `<p>${x.link}</p>` : ''}</div></details>`).join('')}</div>
+    <h2 class="hh">Dažni klausimai</h2>
+    <div class="hlp hfaq">${D.faq.map(([q, a]) => `<details class="hlpc"><summary>${q}</summary><div class="prose"><p>${a}</p></div></details>`).join('')}</div>
+    <p class="muted" id="hnone" hidden>Nieko nerasta. Pabandykite kitą žodį.</p>
+    ${/^https?:/.test(location.protocol) ? `<p class="muted hfoot">Nuoroda, kurią galima nusiųsti ${who === 'mok' ? 'mokiniams' : 'kolegoms'}: <code>${location.origin + location.pathname}#pagalba-${who === 'mok' ? 'mokiniams' : 'mokytojams'}</code></p>` : ''}
+  </div>`;
   document.getElementById('hlpt').onclick = () => tourStart(true);
+  document.getElementById('hpr').onclick = () => { main.querySelectorAll('details').forEach(d => d.open = true); window.print(); };
+  main.querySelectorAll('[data-ht]').forEach(a => a.onclick = e => { e.preventDefault(); const d = document.getElementById('ht-' + a.dataset.ht); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); d.querySelector('summary').focus(); });
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  document.getElementById('hq').oninput = e => {
+    const q = norm(e.target.value.trim()); let n = 0;
+    main.querySelectorAll('.hlp details').forEach(d => { const ok = !q || norm(d.textContent).includes(q); d.hidden = !ok; if (ok) n++; if (q && ok) d.open = true; });
+    main.querySelectorAll('.hstart,.htoc').forEach(x => x.hidden = !!q);
+    document.getElementById('hnone').hidden = n > 0;
+  };
 }
 
 // ===================== Vizualizacijos teorijoje (<div class="vz" data-vz="...">) =====================
@@ -13089,7 +13279,7 @@ function route() {
   renderNav(h);
   { const gp = m ? m.part : /^k(\d+)$/.test(h) ? (+h.slice(1) >= 11 ? +h.slice(1) - 10 : 'g' + h.slice(1)) : /^egz[12]$/.test(h) ? +h.slice(3) : /^pazanga-/.test(h) ? (/^\d$/.test(h.slice(8)) ? +h.slice(8) : h.slice(8)) : null; const g = gp != null && PART[gp] ? GNUM(gp) : 0; if (g) document.body.dataset.g = g; else delete document.body.dataset.g; }
   document.body.classList.toggle('present', /^rodyti-/.test(h));
-  if (m) modPage(m); else if (h === 'zemesnes') gradesPage(); else if (/^k(5|6|7|8|9|10)$/.test(h)) partPage('g' + h.slice(1)); else if (h === 'k11') partPage(1); else if (h === 'k12') partPage(2); else if (h === 'egz1') examPage(1); else if (h === 'egz2') examPage(2); else if (h === 'pazanga') progress(); else if (/^pazanga-/.test(h)) progress(h.slice(8)); else if (h === 'paieska') searchPage(); else if (h === 'ikelti') reviewPage(); else if (h === 'ikelti-failas' && typeof worksFilePage === 'function') worksFilePage(); else if (h === 'ikelti-mano' && typeof worksMinePage === 'function') worksMinePage(); else if (h === 'darbai' && typeof worksTeacherPage === 'function') worksTeacherPage(); else if (h.startsWith('darbas-') && typeof workReviewPage === 'function') workReviewPage(h.slice(7)); else if (h === 'prisijungti') { if (!route.fromLogin) loginPage.mode = loginPage.mode || 'in'; loginPage(); } else if (h === 'paskyra') accountPage(); else if (h === 'mokytojas') teacherPage(); else if (h === 'admin') adminPage(); else if (h === 'nustatymai') settingsPage(); else if (h === 'pagalba') helpPage(); else if (h === 'privatumas') privacyPage(); else if (h === 'uzduotys') assignListPage(); else if (h === 'klaidos') mistakesPage(); else if (h === 'pasiruosk') prepPage(''); else if (/^pasiruosk-/.test(h)) prepPage(h.slice(10)); else if (/^pamoka-/.test(h)) lessonPage(h.slice(7)); else if (/^rodyti-/.test(h)) presentPage(h.slice(7)); else if (h === 'planai') planIndex(); else if (/^planai-(g?\d+)$/.test(h)) planPart(h.slice(7)); else if (/^planas-/.test(h)) planModule(h.slice(7)); else if (h === 'treniruoklis') trainerPage(); else if (/^treniruoklis-g?[0-9a-z]+$/.test(h)) trainerPage(h.slice(13)); else if (h === 'bankas') bankPage(); else if (h === 'uzd-naujas') assignNewPage(); else if (h === 'uzd-generuoti') assignGenPage(); else if (/^spausdinti-[0-9a-z-]+$/i.test(h)) printPage(h.slice(11)); else if (/^uzd-[0-9a-z-]+$/i.test(h)) assignPage(h.slice(4)); else home();
+  if (m) modPage(m); else if (h === 'zemesnes') gradesPage(); else if (/^k(5|6|7|8|9|10)$/.test(h)) partPage('g' + h.slice(1)); else if (h === 'k11') partPage(1); else if (h === 'k12') partPage(2); else if (h === 'egz1') examPage(1); else if (h === 'egz2') examPage(2); else if (h === 'pazanga') progress(); else if (/^pazanga-/.test(h)) progress(h.slice(8)); else if (h === 'paieska') searchPage(); else if (h === 'ikelti') reviewPage(); else if (h === 'ikelti-failas' && typeof worksFilePage === 'function') worksFilePage(); else if (h === 'ikelti-mano' && typeof worksMinePage === 'function') worksMinePage(); else if (h === 'darbai' && typeof worksTeacherPage === 'function') worksTeacherPage(); else if (h.startsWith('darbas-') && typeof workReviewPage === 'function') workReviewPage(h.slice(7)); else if (h === 'prisijungti') { if (!route.fromLogin) loginPage.mode = loginPage.mode || 'in'; loginPage(); } else if (h === 'paskyra') accountPage(); else if (h === 'mokytojas') teacherPage(); else if (h === 'admin') adminPage(); else if (h === 'nustatymai') settingsPage(); else if (/^pagalba(-mokiniams|-mokytojams)?$/.test(h)) helpPage(); else if (h === 'privatumas') privacyPage(); else if (h === 'uzduotys') assignListPage(); else if (h === 'klaidos') mistakesPage(); else if (h === 'pasiruosk') prepPage(''); else if (/^pasiruosk-/.test(h)) prepPage(h.slice(10)); else if (/^pamoka-/.test(h)) lessonPage(h.slice(7)); else if (/^rodyti-/.test(h)) presentPage(h.slice(7)); else if (h === 'planai') planIndex(); else if (/^planai-(g?\d+)$/.test(h)) planPart(h.slice(7)); else if (/^planas-/.test(h)) planModule(h.slice(7)); else if (h === 'treniruoklis') trainerPage(); else if (/^treniruoklis-g?[0-9a-z]+$/.test(h)) trainerPage(h.slice(13)); else if (h === 'bankas') bankPage(); else if (h === 'uzd-naujas') assignNewPage(); else if (h === 'uzd-generuoti') assignGenPage(); else if (/^spausdinti-[0-9a-z-]+$/i.test(h)) printPage(h.slice(11)); else if (/^uzd-[0-9a-z-]+$/i.test(h)) assignPage(h.slice(4)); else home();
   document.title = m ? `${m.short} – Informatikos VBE` : 'Informatikos VBE';
   if (typeof navRefresh === 'function') { navRefresh(); applyA11y(); tourMaybe(); }
 }
