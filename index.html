@@ -1033,6 +1033,28 @@ button:active,.btn:active{transform:translateY(1px)}
 .btn.big{min-height:52px;padding:10px 24px;font-size:17px}
 @media(max-width:640px){.menubtn span.icw{display:inline-flex}.menubtn .ic{width:22px;height:22px}}
 .next.gall{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.next.gall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* skaičiuotuvas */
+.calcfab{position:fixed;right:18px;bottom:96px;z-index:30;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:0;background:var(--pribg);color:#fff;font-weight:700;box-shadow:var(--sh3,0 6px 20px rgba(0,0,0,.2));cursor:pointer}
+.calcfab .ic{width:20px;height:20px}.calcfab:hover{filter:brightness(1.08)}
+.calc{position:fixed;right:18px;bottom:150px;z-index:40;width:300px;background:var(--bg);color:var(--ink);border-radius:18px;box-shadow:0 2px 6px rgba(0,0,0,.12),0 18px 40px rgba(0,0,0,.22);border:1px solid var(--line);overflow:hidden}
+.calch{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px 16px;cursor:move;user-select:none;background:var(--plane)}
+.calcx{border:0;background:none;font-size:18px;min-height:0;padding:4px 8px;color:var(--muted)}
+.calcd{padding:10px 14px 6px}
+.calcd input{width:100%;box-sizing:border-box;font:600 24px/1.2 var(--mono,ui-monospace,monospace);text-align:right;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--plane);color:var(--ink)}
+.calcd output{display:block;min-height:22px;text-align:right;font-size:17px;color:var(--muted);margin-top:4px}
+.calcd output.err{color:#dc2626;font-size:14px}
+.calcb{min-height:16px;text-align:right;font-size:12px;color:var(--muted);font-family:var(--mono,ui-monospace,monospace);word-break:break-all}
+.calck{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 12px 14px}
+.calck button{min-height:44px;padding:0;border-radius:10px;font-size:17px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);box-shadow:none}
+.calck .cn{background:var(--plane)}.calck .co{color:var(--pri)}.calck .cc{color:#dc2626}
+.calck .ceq{background:var(--pribg);color:#fff;border-color:transparent}
+.calck button[data-k=mod],.calck button[data-k=div]{font-size:14px}
+@media (max-width:640px){.calcfab{bottom:84px;right:12px;padding:12px}.calcfab span{display:none}
+.calc{left:0;right:0;bottom:0;width:auto;border-radius:18px 18px 0 0}.calch{cursor:default}}
+@media print{.calcfab,.calc{display:none!important}}
+body.present .calcfab,body.present .calc{display:none!important}
+.calcfab[hidden],.calc[hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -13412,6 +13434,119 @@ let ICPEND = false;
 const icRun = () => { ICPEND = false; iconize(document.body); };
 new MutationObserver(() => { if (!ICPEND) { ICPEND = true; requestAnimationFrame(icRun); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
 icRun();
+
+// ===== Skaičiuotuvas prie klausimų =====
+// Saugus reiškinių skaičiavimas (be eval): + − × ÷ ^, skliaustai, √, x², mod, div, %.
+function calcEval(src) {
+  const s = src.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+  let i = 0;
+  const peek = () => { while (s[i] === ' ') i++; return s[i]; };
+  const word = w => { peek(); if (s.slice(i, i + w.length).toLowerCase() === w) { i += w.length; return true; } return false; };
+  const num = () => {
+    peek(); const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i));
+    if (!m) throw new Error('Trūksta skaičiaus'); i += m[0].length; return parseFloat(m[0]);
+  };
+  const atom = () => {
+    const c = peek();
+    if (c === '(') { i++; const v = expr(); if (peek() !== ')') throw new Error('Trūksta „)“'); i++; return v; }
+    if (c === '√') { i++; const v = unary(); if (v < 0) throw new Error('Šaknis iš neigiamo skaičiaus'); return Math.sqrt(v); }
+    if (word('sqrt')) return Math.sqrt(unary());
+    return num();
+  };
+  const post = () => {
+    let v = atom();
+    for (;;) { const c = peek(); if (c === '²') { i++; v = v * v; } else if (c === '%') { i++; v = v / 100; } else break; }
+    return v;
+  };
+  const pow = () => { const b = post(); if (peek() === '^') { i++; return Math.pow(b, unary()); } return b; };
+  function unary() { const c = peek(); if (c === '-') { i++; return -unary(); } if (c === '+') { i++; return unary(); } return pow(); }
+  const term = () => {
+    let v = unary();
+    for (;;) {
+      const c = peek();
+      if (c === '*') { i++; v *= unary(); }
+      else if (c === '/') { i++; const d = unary(); if (d === 0) throw new Error('Dalyba iš nulio'); v /= d; }
+      else if (word('mod')) { const d = unary(); if (d === 0) throw new Error('Dalyba iš nulio'); v = v - d * Math.trunc(v / d); }
+      else if (word('div')) { const d = unary(); if (d === 0) throw new Error('Dalyba iš nulio'); v = Math.trunc(v / d); }
+      else break;
+    }
+    return v;
+  };
+  function expr() { let v = term(); for (;;) { const c = peek(); if (c === '+') { i++; v += term(); } else if (c === '-') { i++; v -= term(); } else break; } return v; }
+  if (!s) return null;
+  const v = expr(); if (peek() !== undefined) throw new Error('Netinkamas simbolis „' + s[i] + '“');
+  if (!isFinite(v)) throw new Error('Per didelis skaičius');
+  return v;
+}
+const calcFmt = v => { const r = Math.round(v * 1e10) / 1e10; return String(r).replace('.', ','); };
+
+const CALCK = [['C', 'Išvalyti'], ['⌫', 'Trinti simbolį'], ['(', ''], [')', ''], ['÷', 'Dalyba'],
+  ['7'], ['8'], ['9'], ['×', 'Daugyba'], ['√', 'Kvadratinė šaknis'],
+  ['4'], ['5'], ['6'], ['−', 'Atimtis'], ['x²', 'Kėlimas kvadratu'],
+  ['1'], ['2'], ['3'], ['+', 'Sudėtis'], ['mod', 'Dalybos liekana'],
+  ['^', 'Kėlimas laipsniu'], ['0'], [',', 'Kablelis'], ['div', 'Sveikoji dalyba'], ['=', 'Skaičiuoti']];
+
+function calcOpen() {
+  let w = document.getElementById('calc');
+  if (w) { w.hidden = false; w.querySelector('#cin').focus(); return; }
+  w = document.createElement('div'); w.id = 'calc'; w.className = 'calc noic'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Skaičiuotuvas');
+  w.innerHTML = `<div class="calch"><b>Skaičiuotuvas</b><button type="button" class="calcx" aria-label="Uždaryti skaičiuotuvą">✕</button></div>
+    <div class="calcd"><input id="cin" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Reiškinys" placeholder="0"><output id="cout" aria-live="polite"></output><div id="cbin" class="calcb"></div></div>
+    <div class="calck">${CALCK.map(([k, l]) => `<button type="button" data-k="${k}"${l ? ` aria-label="${l}" title="${l}"` : ''} class="${/^[0-9,]$/.test(k) ? 'cn' : k === '=' ? 'ceq' : k === 'C' || k === '⌫' ? 'cc' : 'co'}">${k}</button>`).join('')}</div>`;
+  document.body.append(w);
+  const inp = w.querySelector('#cin'), out = w.querySelector('#cout'), bin = w.querySelector('#cbin');
+  let last = null;
+  const show = (final) => {
+    try {
+      const v = calcEval(inp.value); last = v;
+      out.textContent = v === null ? '' : (final ? '' : '= ') + calcFmt(v); out.classList.remove('err');
+      bin.textContent = v !== null && Number.isInteger(v) && Math.abs(v) < 2 ** 31 ? `Dvejetainė: ${(v < 0 ? '−' : '') + Math.abs(v).toString(2)} · Šešioliktainė: ${(v < 0 ? '−' : '') + Math.abs(v).toString(16).toUpperCase()}` : '';
+      if (final && v !== null) { inp.value = calcFmt(v); out.textContent = ''; }
+    } catch (e) { last = null; if (final) { out.textContent = e.message; out.classList.add('err'); } else { out.textContent = ''; } bin.textContent = ''; }
+  };
+  const ins = t => { const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + t + inp.value.slice(b); inp.setSelectionRange(a + t.length, a + t.length); show(false); };
+  w.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === 'C') { inp.value = ''; show(false); }
+    else if (k === '⌫') { const a = inp.selectionStart ?? inp.value.length; if (a > 0) { inp.value = inp.value.slice(0, a - 1) + inp.value.slice(a); inp.setSelectionRange(a - 1, a - 1); } show(false); }
+    else if (k === '=') show(true);
+    else if (k === 'x²') ins('²');
+    else if (k === 'mod' || k === 'div') ins(' ' + k + ' ');
+    else ins(k);
+    inp.focus({ preventScroll: true });
+  });
+  inp.oninput = () => show(false);
+  inp.onkeydown = e => { if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); show(true); } else if (e.key === 'Escape') { e.preventDefault(); calcClose(); } };
+  w.querySelector('.calcx').onclick = calcClose;
+  // tempimas už antraštės
+  const h = w.querySelector('.calch');
+  h.onpointerdown = e => {
+    if (e.target.closest('button') || matchMedia('(max-width:640px)').matches) return;
+    const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; h.setPointerCapture(e.pointerId);
+    h.onpointermove = ev => { w.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, ev.clientX - dx)) + 'px'; w.style.top = Math.max(4, Math.min(innerHeight - 60, ev.clientY - dy)) + 'px'; w.style.right = 'auto'; w.style.bottom = 'auto'; };
+    h.onpointerup = () => { h.onpointermove = null; };
+  };
+  inp.focus();
+}
+function calcClose() { const w = document.getElementById('calc'); if (w) w.hidden = true; document.getElementById('calcfab')?.focus(); }
+
+// mygtukas rodomas tik ten, kur yra klausimų
+function calcSync() {
+  const has = !!main.querySelector('.qcard, .qrw, .examtop') && !document.body.classList.contains('present');
+  let f = document.getElementById('calcfab');
+  if (has && !f) {
+    f = document.createElement('button'); f.type = 'button'; f.id = 'calcfab'; f.className = 'calcfab noic';
+    f.innerHTML = `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg><span>Skaičiuotuvas</span>`;
+    f.setAttribute('aria-label', 'Atidaryti skaičiuotuvą');
+    f.onclick = () => { const w = document.getElementById('calc'); if (w && !w.hidden) calcClose(); else calcOpen(); };
+    document.body.append(f);
+  }
+  if (f) f.hidden = !has;
+  const w = document.getElementById('calc'); if (w && !has) w.hidden = true;
+}
+let CALCPEND = false;
+new MutationObserver(() => { if (!CALCPEND) { CALCPEND = true; requestAnimationFrame(() => { CALCPEND = false; calcSync(); }); } }).observe(main, { childList: true, subtree: true });
+calcSync();
 
 function route() {
   const h = location.hash.slice(1) || 'pradzia'; const m = MODS.find(x => x.id === h);
