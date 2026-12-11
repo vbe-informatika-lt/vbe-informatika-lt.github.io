@@ -1055,6 +1055,16 @@ button:active,.btn:active{transform:translateY(1px)}
 @media print{.calcfab,.calc{display:none!important}}
 body.present .calcfab,body.present .calc{display:none!important}
 .calcfab[hidden],.calc[hidden]{display:none!important}
+
+/* klasių perjungiklis */
+.gsw{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.gsw a{display:inline-flex;align-items:baseline;justify-content:center;min-width:52px;padding:7px 12px;border-radius:999px;background:var(--bg);box-shadow:var(--sh2);text-decoration:none;font-weight:800;font-size:15px;color:var(--gc);border:2px solid transparent;transition:background .12s}
+.gsw a span{font-weight:600;font-size:12.5px;margin-left:2px;color:var(--muted)}
+.gsw a:hover{background:color-mix(in srgb,var(--gc) 10%,var(--bg))}
+.gsw a.on{background:var(--gc);color:#fff;border-color:var(--gc)}.gsw a.on span{color:#fff;opacity:.85}
+:root[data-theme=dark] .gsw a.on{color:#111}:root[data-theme=dark] .gsw a.on span{color:#111}
+@media (max-width:640px){.gsw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px 6px}.gsw::-webkit-scrollbar{display:none}.gsw a{min-width:0;flex:1 1 0;padding:7px 0}.gsw{gap:5px}.gsw a span{display:none}}
+@media print{.gsw{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -9252,6 +9262,8 @@ const GRADES = ['g5', 'g6', 'g7', 'g8', 'g9', 'g10'];
 const AREACOL = { a: '#2f6fdf', b: '#e0533d', c: '#1f9d6b', d: '#c78a00', e: '#8a4fd1', f: '#0e9aa7', g: '#d4567a' };
 MODS.forEach(m => { if (!COL[m.id]) COL[m.id] = AREACOL[m.id.slice(-1)] || '#555'; });
 const GNUM = p => PART[p] && PART[p].grade ? PART[p].grade : p == 1 ? 11 : p == 2 ? 12 : 0;
+// greitas perėjimas tarp klasių (rodomas klasės ir temos puslapio viršuje)
+const gradeSwitch = cur => `<nav class="gsw noic" aria-label="Pereiti į kitą klasę">${GRADES.concat([1, 2]).map(p => `<a data-g="${GNUM(p)}" href="#${PART[p].hash}"${p === cur ? ' aria-current="page" class="on"' : ''} title="${PART[p].name}">${GNUM(p)}<span> kl.</span></a>`).join('')}</nav>`;
 const partLabel = m => PART[m.part]?.short || '';
 // Dalys (klasės), kuriose jau yra pažangos; jei niekur – 11 ir 12 kl.
 const activeParts = f => { const ps = Object.keys(PART).map(k => isNaN(+k) ? k : +k).filter(p => mods(p).some(m => f(m) > 0)); return ps.length ? ps : [1, 2]; };
@@ -9560,7 +9572,7 @@ function home() {
 function partPage(p) {
   const ms = mods(p), G = PART[p].grade;
   const lede = G ? (GLEDE[p] || '') : p === 1 ? 'Elektroninis testas: 90 minučių, 40 taškų. Klausimai iš šešių sričių – kiekvienos srities dalis nurodyta prie temos.' : 'Trijų dalių egzaminas: 180 minučių, 60 taškų. Daugiau nei pusė taškų – už programavimą.';
-  main.innerHTML = `<section class="thead"><p class="kicker">${G ? `<a href="#zemesnes">5–12 klasės</a> · ${G <= 8 ? 'programuojama blokais' : 'programuojama C++'}` : `<a href="#zemesnes">5–12 klasės</a> · ${p === 1 ? 'egzaminas laikomas III gimnazijos klasėje' : 'egzaminas laikomas IV gimnazijos klasėje'}`}</p><h1>${PART[p].name}</h1>
+  main.innerHTML = `${gradeSwitch(p)}<section class="thead"><p class="kicker">${G ? `<a href="#zemesnes">5–12 klasės</a> · ${G <= 8 ? 'programuojama blokais' : 'programuojama C++'}` : `<a href="#zemesnes">5–12 klasės</a> · ${p === 1 ? 'egzaminas laikomas III gimnazijos klasėje' : 'egzaminas laikomas IV gimnazijos klasėje'}`}</p><h1>${PART[p].name}</h1>
   <p class="lede">${lede}</p></section>
   ${readyBar(p)}
   <div class="mlist">${ms.map(m => { const nt = mTasks(m).length; return `<a class="mrow" href="#${m.id}"><i class="bar" style="--c:${COL[m.id]}"><b style="--h:${mastery(m) * 100}%"></b></i><span class="mt"><b>${esc(m.title)}</b><span>${esc(m.lead)}</span></span><span class="ms"><span class="go">${mastery(m) > 0 ? 'Tęsti' : 'Pradėti'} →</span><br>${G ? '' : m.w ? `~${m.w} % taškų` : m.id === 'i0' ? 'Apie egzaminą' : 'Praktika'}${G ? '' : '<br>'}${m.qs.length ? `klausimai ${qOk(m)}/${m.qs.length}` : ''}${nt ? `${m.qs.length ? ' · ' : ''}užduotys ${tOk(m)}/${nt}` : ''}</span></a>`; }).join('')}</div>
@@ -9577,7 +9589,7 @@ function modPage(m) {
   if (nt) tabs.push(['tk', 'Užduotys', `${tOk(m)}/${nt}`]);
   let tab = P.tab[m.id] || 'th'; if (!tabs.some(t => t[0] === tab)) tab = 'th';
   if (P.last !== m.id) { P.last = m.id; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
-  main.innerHTML = `<section class="thead mhead" style="--mc:${COL[m.id] || 'var(--pri)'}"><p class="kicker"><a href="#${PART[m.part].hash}">${PART[m.part].name}</a>${m.w && !PART[m.part].grade ? ` · egzamine apie ${m.w} % taškų` : ''}</p><h1>${esc(m.title)}</h1><p class="lede">${esc(m.lead)}</p>${typeof planOK === 'function' && planOK() && (PROF || !(typeof CFG !== 'undefined' && CFG && CFG.supabaseUrl)) ? `<p class="tlink"><a href="#planas-${m.id}">📘 Mokytojui: teorija dėstymui ir pamokų planai →</a></p>` : ''}
+  main.innerHTML = `${gradeSwitch(m.part)}<section class="thead mhead" style="--mc:${COL[m.id] || 'var(--pri)'}"><p class="kicker"><a href="#${PART[m.part].hash}">${PART[m.part].name}</a>${m.w && !PART[m.part].grade ? ` · egzamine apie ${m.w} % taškų` : ''}</p><h1>${esc(m.title)}</h1><p class="lede">${esc(m.lead)}</p>${typeof planOK === 'function' && planOK() && (PROF || !(typeof CFG !== 'undefined' && CFG && CFG.supabaseUrl)) ? `<p class="tlink"><a href="#planas-${m.id}">📘 Mokytojui: teorija dėstymui ir pamokų planai →</a></p>` : ''}
   <div class="tabs" role="tablist">${tabs.map(([k, n, b]) => `<button role="tab" data-k="${k}" aria-selected="${k === tab}">${n} <small>${b}</small></button>`).join('')}</div></section><section id="panel"></section>${(() => { const { prev, next } = modSeq(m); return prev || next ? `<nav class="modnav" aria-label="Kitos temos">${prev ? `<button type="button" data-om="${prev.id}" class="mprev"><small>← Ankstesnė tema</small><b>${esc(prev.short || prev.title)}</b></button>` : '<span></span>'}${next ? `<button type="button" data-om="${next.id}" class="mnext"><small>Kita tema →</small><b>${esc(next.short || next.title)}</b></button>` : ''}</nav>` : ''; })()}`;
   main.querySelectorAll('[data-om]').forEach(b => b.onclick = () => openMod(MODS.find(x => x.id === b.dataset.om)));
   TH = null; QF = null;
