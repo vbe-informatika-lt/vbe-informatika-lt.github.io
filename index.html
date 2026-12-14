@@ -12216,6 +12216,70 @@ const CZ_Q = [
 thIns('g10c', CZ_TH); addQ('g10c', CZ_Q);
 thIns('i6', CZ_TH); addQ('i6', CZ_Q.map(q => ({ ...q })));
 
+// ---------- Konstantos (8 kl., 9 kl., 10 kl. masyvai ir VBE I dalis) ----------
+const KONST_TH = `
+<h3>Konstantos</h3>
+<p><b>Konstanta</b> – pavadinta reikšmė, kurios programos vykdymo metu pakeisti negalima. C++ kalboje ji aprašoma žodžiu <code>const</code>, o reikšmė priskiriama iš karto:</p>
+<pre><code>const double PI = 3.14159;
+const double PVM = 0.21;     // pridėtinės vertės mokestis
+const int MAX_PAZ = 10;      // didžiausias pažymys</code></pre>
+<p>Jei programoje bandoma konstantą pakeisti (<code>PI = 3;</code>), kompiliatorius praneša klaidą (<i>assignment of read-only variable</i>) ir programa nesukompiliuojama.</p>
+<h4>Kam reikalingos konstantos</h4>
+<ul><li><b>Aiškumas.</b> <code>kaina * (1 + PVM)</code> suprantama iškart, o <code>kaina * 1.21</code> – „stebuklingas skaičius“, kurio prasmę reikia spėti.</li>
+<li><b>Keičiama vienoje vietoje.</b> Pasikeitus tarifui, pataisoma tik viena eilutė, o ne kiekviena vieta, kur jis naudojamas.</li>
+<li><b>Apsauga nuo klaidų.</b> Reikšmės netyčia neperrašysi.</li></ul>
+<h4>Pavyzdys</h4>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+using namespace std;
+
+const double PI = 3.14159;
+
+int main() {
+    double r;
+    cin &gt;&gt; r;
+    cout &lt;&lt; fixed &lt;&lt; setprecision(2);
+    cout &lt;&lt; "Plotas: " &lt;&lt; PI * r * r &lt;&lt; endl;
+    cout &lt;&lt; "Ilgis: " &lt;&lt; 2 * PI * r &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p>Kai <code>r = 2</code>: plotas 3.14159 · 2 · 2 = 12.57, ilgis 2 · 3.14159 · 2 = 12.57.</p>
+<h4>Konstantos VBE programose</h4>
+<ul><li><b>Masyvo dydis</b>: <code>const int CMax = 100;</code> ir <code>int a[CMax];</code>. Paprasto masyvo dydis turi būti žinomas kompiliuojant, todėl tam tinka konstanta, bet ne kintamasis.</li>
+<li><b>Failų vardai</b>: <code>const char CDfv[] = "U1.txt";</code> ir <code>ifstream fd(CDfv);</code>. Pakeitus failą, keičiama tik konstanta.</li>
+<li>Konstantas įprasta aprašyti <b>prieš</b> <code>main</code> ir funkcijas. Globalūs <i>kintamieji</i> nerekomenduojami, o globalios <i>konstantos</i> – tinka, nes jų niekas negali pakeisti.</li>
+<li>Pavadinimai rašomi didžiosiomis raidėmis (<code>PI</code>, <code>MAX_N</code>) arba pradedami raide C (<code>CMax</code>, <code>CDfv</code>), kad konstantą būtų lengva atskirti nuo kintamojo.</li></ul>
+<p><b>Konstanta ir literalas.</b> Programoje įrašyta reikšmė (<code>5</code>, <code>3.14</code>, <code>'A'</code>, <code>"Labas"</code>) – <b>literalas</b>. Konstanta – tokiai reikšmei duotas vardas.</p>
+`;
+const KONST_Q = [
+  { t: 'mc', q: 'Kuris aprašas sukuria konstantą?', a: ['const double PVM = 0.21;', 'double PVM = 0.21;', 'double const;', 'PVM == 0.21;'], c: 0, e: 'Konstanta aprašoma žodžiu const ir reikšmė jai priskiriama iš karto.' },
+  { t: 'mc', q: 'Programoje parašyta: const int N = 5; o vėliau N = 6; Kas nutiks?', a: ['Kompiliatorius praneš klaidą', 'N taps 6', 'N taps 11', 'Programa veiks, o N liks 5'], c: 0, e: 'Konstantos reikšmės keisti negalima – programa nesukompiliuojama.' },
+  { t: 'in', q: 'const int K = 4; int x = 3 * K + 1; Kokia x reikšmė?', ans: ['13'], e: '3 · 4 + 1 = 13.' },
+  { t: 'mc', q: 'Kurią reikšmę programoje verta aprašyti konstanta?', a: ['PVM tarifą 0.21', 'Ciklo kintamąjį i', 'Nuskaitytą mokinio pavardę', 'Pažymių sumą'], c: 0, e: 'Konstanta – pastovi reikšmė; kiti dydžiai programos metu keičiasi.' },
+  { t: 'mc', q: 'Kodėl masyvo dydį verta aprašyti konstanta, pvz., const int CMax = 100;?', a: ['Dydį galima pakeisti vienoje vietoje, o programa lieka aiški', 'Masyvas užima mažiau atminties', 'Konstantos veikia greičiau nei ciklai', 'Taip masyvas pats prisipildo nuliais'], c: 0, e: 'CMax naudojamas ir aprašant masyvą, ir tikrinant ribas – keičiama vienoje vietoje.' },
+  { t: 'mc', q: 'Kodėl globalios konstantos priimtinos, o globalių kintamųjų patariama vengti?', a: ['Konstantos reikšmės niekas negali pakeisti', 'Konstantos užima mažiau vietos', 'C++ kalboje globalių kintamųjų nėra', 'Konstantos matomos tik funkcijoje main'], c: 0, e: 'Globalų kintamąjį gali pakeisti bet kuri funkcija, o konstantos – ne.' }
+];
+thIns('g9b', KONST_TH); addQ('g9b', KONST_Q);
+thIns('i2', KONST_TH); addQ('i2', KONST_Q.map(q => ({ ...q })));
+thIns('g8b', `
+<h3>Konstantos</h3>
+<p>Kai kurios reikšmės programoje nesikeičia: bilieto kaina, PVM tarifas, skaičius π. Jas patogu aprašyti <b>konstantomis</b> – žodžiu <code>const</code>:</p>
+<pre><code>const double KAINA = 1.50;   // vieno bilieto kaina
+int kiek;
+cin &gt;&gt; kiek;
+cout &lt;&lt; kiek * KAINA &lt;&lt; endl;</code></pre>
+<p>Kai <code>kiek = 4</code>, išvedama 6. Konstantos reikšmės programoje pakeisti negalima: parašius <code>KAINA = 2;</code>, programa nesukompiliuos. Pasikeitus kainai, pataisoma tik viena eilutė. Konstantų vardai dažniausiai rašomi didžiosiomis raidėmis.</p>
+`);
+addQ('g8b', KONST_Q.slice(0, 4).map(q => ({ ...q })));
+thIns('g10f', `
+<h3>Masyvo dydis – konstanta</h3>
+<p>Masyvo dydį patogu aprašyti konstanta prieš <code>main</code>:</p>
+<pre><code>const int CMax = 100;   // didžiausias galimas elementų kiekis
+int a[CMax];
+int n;                  // kiek elementų tikrai nuskaityta (n &lt;= CMax)</code></pre>
+<p>Taip aišku, ką reiškia skaičius 100, o prireikus didesnio masyvo keičiama tik viena eilutė. Paprasto masyvo dydis turi būti konstanta, o tikrasis elementų kiekis <code>n</code> – atskiras kintamasis. Plačiau apie konstantas – 9 klasės temoje „C++ pradmenys“.</p>
+`);
+
 // ===== Programavimo užduočių paaiškinimai žingsnis po žingsnio (su masyvų indeksais) =====
 const EXPL = {
 P1: [
