@@ -1108,6 +1108,8 @@ body.present .calcfab,body.present .calc{display:none!important}
 @media (max-width:640px){.etq{grid-template-columns:1fr}}
 .btreq label{font-weight:400}
 
+.wsteps{margin:.4em 0 0;padding-left:1.4em}.wsteps li{margin:.35em 0;line-height:1.55}.wsteps code{overflow-wrap:anywhere}
+.bezfig{margin:1em 0;text-align:center}.bezfig figcaption{font-size:.9em;color:var(--mut)}
 /* suderinamumas su telefonais ir kitomis naršyklėmis */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 img,svg,video,canvas{max-width:100%}
@@ -12077,6 +12079,622 @@ for (int i = 0; i &lt; n; i++) {
   });
 })();
 
+// ===== Papildomos temos: Bezjė kreivės, belaidžio ryšio technologijos, Cezario šifras =====
+
+// ---------- Bezjė kreivės (9 kl. grafika ir VBE I dalis) ----------
+const BEZ_SVG = `<figure class="bezfig"><svg viewBox="0 0 260 150" role="img" aria-label="Kubinė Bezjė kreivė: du mazgai, du valdymo taškai ir rankenėlės" style="max-width:420px;width:100%;height:auto">
+<line x1="20" y1="125" x2="60" y2="20" stroke="var(--mut,#888)" stroke-dasharray="4 3"/>
+<line x1="240" y1="125" x2="190" y2="20" stroke="var(--mut,#888)" stroke-dasharray="4 3"/>
+<path d="M 20 125 C 60 20, 190 20, 240 125" fill="none" stroke="var(--pri,#2563eb)" stroke-width="3"/>
+<rect x="15" y="120" width="10" height="10" fill="var(--pri,#2563eb)"/><rect x="235" y="120" width="10" height="10" fill="var(--pri,#2563eb)"/>
+<circle cx="60" cy="20" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="190" cy="20" r="5" fill="none" stroke="currentColor" stroke-width="2"/>
+<g font-size="11" fill="currentColor"><text x="6" y="145">P0 – mazgas</text><text x="190" y="145">P3 – mazgas</text><text x="70" y="18">P1 – valdymo taškas</text><text x="172" y="18">P2</text></g>
+</svg><figcaption>Kubinė Bezjė kreivė: kreivė eina per mazgus P0 ir P3, o valdymo taškai P1 ir P2 ją „traukia“ į save. Brūkšninės linijos – rankenėlės.</figcaption></figure>`;
+
+const BEZ_TH = `
+<h3>Bezjė kreivės</h3>
+<p>Vektorinėje grafikoje lenktos linijos aprašomos <b>Bezjė kreivėmis</b>. Jos pavadintos prancūzų inžinieriaus Pjero Bezjė (Pierre Bézier) vardu – jis šias kreives naudojo automobilių kėbulų formoms projektuoti. Kreivę apibrėžia keli taškai:</p>
+<ul><li><b>Mazgai</b> (atraminiai taškai) – kreivės pradžia ir pabaiga. Kreivė per juos <b>visada eina</b>.</li>
+<li><b>Valdymo taškai</b> (rankenėlės) – „traukia“ kreivę į save, bet kreivė per juos paprastai <b>neina</b>.</li></ul>
+${BEZ_SVG}
+<table><thead><tr><th>Kreivės rūšis</th><th>Taškai</th><th>Kur naudojama</th></tr></thead><tbody>
+<tr><td>Tiesinė</td><td>2 mazgai, valdymo taškų nėra</td><td>tiesi atkarpa</td></tr>
+<tr><td>Kvadratinė</td><td>2 mazgai ir 1 valdymo taškas</td><td>TrueType šriftai, paprastos formos</td></tr>
+<tr><td>Kubinė</td><td>2 mazgai ir 2 valdymo taškai</td><td>Inkscape, Illustrator, SVG, PDF, OpenType šriftai</td></tr></tbody></table>
+<h4>Svarbiausios savybės</h4>
+<ul><li>Mazge kreivė nukreipta į to mazgo valdymo tašką – rankenėlė rodo kreivės kryptį.</li>
+<li>Kuo toliau valdymo taškas nuo mazgo, tuo stipriau kreivė išlinksta į jo pusę.</li>
+<li>Visa kreivė yra daugiakampio, kurį sudaro visi jos taškai, viduje.</li>
+<li>Sudėtingos figūros (raidės, logotipai) sudaromos iš kelių vienas po kito einančių Bezjė kreivių – <b>kontūro</b>.</li>
+<li><b>Kampinis mazgas</b> – rankenėlės judinamos atskirai, todėl kontūre gaunamas aštrus lūžis. <b>Glotnus mazgas</b> – abi rankenėlės vienoje tiesėje, todėl linija lenkiasi tolygiai.</li>
+<li>Saugomos tik taškų koordinatės, todėl padidinus paveikslą kreivė perskaičiuojama ir lieka glotni – tai vektorinės grafikos privalumas.</li></ul>
+<h4>Kaip apskaičiuojamas kreivės taškas</h4>
+<p>Kreivės taškai aprašomi parametru <i>t</i>, kuris kinta nuo 0 (pradžios mazgas) iki 1 (pabaigos mazgas).</p>
+<ul><li>Kvadratinė: <b>B(t) = (1 − t)²·P0 + 2·(1 − t)·t·P1 + t²·P2</b></li>
+<li>Kubinė: <b>B(t) = (1 − t)³·P0 + 3·(1 − t)²·t·P1 + 3·(1 − t)·t²·P2 + t³·P3</b></li></ul>
+<p><b>Pavyzdys.</b> P0 = (0; 0), P1 = (4; 8), P2 = (8; 0), t = 0,5. Koeficientai: (1 − 0,5)² = 0,25; 2 · 0,5 · 0,5 = 0,5; 0,5² = 0,25.</p>
+<ul><li>x = 0,25 · 0 + 0,5 · 4 + 0,25 · 8 = 0 + 2 + 2 = 4</li><li>y = 0,25 · 0 + 0,5 · 8 + 0,25 · 0 = 4</li></ul>
+<p>Kreivės vidurio taškas yra (4; 4): kreivė pakyla tik iki 4, nors valdymo taškas yra aukštyje 8, nes kreivė valdymo taško nepasiekia.</p>
+<p>Tą patį tašką galima rasti ir braižant: sujunk atkarpų P0P1 ir P1P2 vidurius, o tada pažymėk gautos atkarpos vidurį – tai kreivės taškas, kai t = 0,5.</p>
+<h4>Bezjė kreivė SVG faile</h4>
+<p><code>&lt;path d="M 20 125 C 60 20, 190 20, 240 125" /&gt;</code> – komanda <code>M</code> nurodo pradžios mazgą (20; 125), komanda <code>C</code> – du valdymo taškus ir pabaigos mazgą (kubinė kreivė). Komanda <code>Q</code> brėžia kvadratinę kreivę, <code>L</code> – tiesią atkarpą.</p>
+<p><b>Kur naudojamos:</b> šriftai, logotipai ir piktogramos, animacijų judėjimo trajektorijos ir greičio kreivės (CSS <code>cubic-bezier</code>), gaminių ir automobilių projektavimas. Grafikos programose jos braižomos įrankiu „Plunksna“ (Pen) arba „Bezjė kreivės“.</p>
+`;
+const BEZ_Q = [
+  { t: 'mc', q: 'Kiek valdymo taškų turi kubinė Bezjė kreivė?', a: ['1', '2', '3', '4'], c: 1, e: 'Kubinė kreivė: 2 mazgai ir 2 valdymo taškai, iš viso 4 taškai.' },
+  { t: 'mc', q: 'Per kuriuos taškus kubinė Bezjė kreivė eina visada?', a: ['Per visus keturis taškus', 'Tik per pradžios ir pabaigos mazgus', 'Tik per valdymo taškus', 'Nė per vieną'], c: 1, e: 'Kreivė prasideda ir baigiasi mazguose, o valdymo taškai tik traukia ją į save.' },
+  { t: 'mc', q: 'Valdymo taškas patraukiamas toliau nuo kreivės. Kas nutiks?', a: ['Kreivė stipriau išlinks į tą pusę', 'Kreivė taps tiesi', 'Pasikeis linijos spalva', 'Pasislinks pabaigos mazgas'], c: 0, e: 'Kuo toliau valdymo taškas, tuo stipriau jis traukia kreivę.' },
+  { t: 'in', q: 'Kvadratinė Bezjė kreivė: P0 = (0; 0), P1 = (4; 8), P2 = (8; 0). Kokia kreivės taško y koordinatė, kai t = 0,5?', ans: ['4'], e: 'y = 0,25 · 0 + 0,5 · 8 + 0,25 · 0 = 4.' },
+  { t: 'mc', q: 'Kuri SVG kelio (path) komanda brėžia kubinę Bezjė kreivę?', a: ['M', 'L', 'C', 'Z'], c: 2, e: 'C (curve) – du valdymo taškai ir pabaigos mazgas; M – perkelti, L – tiesi linija, Z – uždaryti kontūrą.' },
+  { t: 'mc', q: 'Kodėl šriftų raidžių kontūrai aprašomi Bezjė kreivėmis?', a: ['Bet kokio dydžio raidės lieka glotnios', 'Taip failas visada užima daugiau vietos', 'Kad raidės būtų spalvotos', 'Kad jų nebūtų galima spausdinti'], c: 0, e: 'Saugomos tik taškų koordinatės, todėl didinant kreivė perskaičiuojama be „laiptų“.' },
+  { t: 'match', q: 'Priskirk sąvoką jos aprašymui.', pairs: [['Mazgas', 'taškas, per kurį kreivė eina'], ['Valdymo taškas', 'taškas, kuris traukia kreivę į save'], ['Kampinis mazgas', 'aštrus lūžis kontūre'], ['Glotnus mazgas', 'tolygus linkis be lūžio']], e: 'Mazgai priklauso kreivei, valdymo taškai lemia jos formą.' }
+];
+thIns('g9a', BEZ_TH); addQ('g9a', BEZ_Q);
+thIns('i1', BEZ_TH); addQ('i1', BEZ_Q.slice(0, 6).map(q => ({ ...q })));
+
+// ---------- Belaidžio ryšio technologijos (9 kl. ir VBE I dalis) ----------
+const WL_TH = `
+<h3>Belaidžio ryšio technologijos</h3>
+<p>Įrenginiai gali keistis duomenimis be laidų – radijo bangomis arba infraraudonaisiais spinduliais. Technologijos skiriasi veikimo atstumu, greičiu, energijos sąnaudomis ir paskirtimi.</p>
+<table><thead><tr><th>Technologija</th><th>Atstumas</th><th>Greitis</th><th>Kam naudojama</th></tr></thead><tbody>
+<tr><td><b>Wi-Fi</b> (2,4; 5 ir 6 GHz)</td><td>iki kelių dešimčių metrų patalpoje</td><td>šimtai Mb/s – keli Gb/s</td><td>interneto prieiga namuose, mokykloje, kavinėje</td></tr>
+<tr><td><b>Bluetooth</b> (2,4 GHz)</td><td>dažniausiai iki ~10 m</td><td>iki kelių Mb/s</td><td>belaidės ausinės, klaviatūra, pelė, išmanusis laikrodis, garso kolonėlė</td></tr>
+<tr><td><b>NFC</b> (artimojo lauko ryšys)</td><td>keli centimetrai</td><td>maži</td><td>bekontaktis mokėjimas, el. bilietai, įėjimo kortelės</td></tr>
+<tr><td><b>RFID</b></td><td>nuo kelių centimetrų iki kelių metrų</td><td>maži</td><td>prekių ir bibliotekos knygų žymos, praėjimo kortelės, gyvūnų lustai</td></tr>
+<tr><td><b>Infraraudonieji spinduliai (IR)</b></td><td>keli metrai, reikia tiesioginio matomumo</td><td>labai maži</td><td>televizoriaus ar kondicionieriaus pultas</td></tr>
+<tr><td><b>Mobilusis ryšys 4G / 5G</b></td><td>kilometrai iki bazinės stoties</td><td>4G – dešimtys ar šimtai Mb/s, 5G – iki kelių Gb/s</td><td>mobilusis internetas, skambučiai, daiktų internetas</td></tr>
+<tr><td><b>Zigbee, LoRa</b></td><td>Zigbee – iki ~100 m, LoRa – keli kilometrai</td><td>labai maži</td><td>išmanieji namai, jutikliai laukuose ir miestuose</td></tr>
+</tbody></table>
+<p>Palydovinė navigacija (GPS, Galileo) – ne ryšio tarp įrenginių technologija: imtuvas tik priima palydovų signalus ir pagal juos apskaičiuoja savo vietą.</p>
+<h4>Bluetooth</h4>
+<ul><li>Sujungia arti esančius įrenginius į <b>asmeninį tinklą (PAN)</b>: telefoną, ausines, laikrodį.</li>
+<li>Pirmą kartą įrenginiai <b>susiejami</b> (angl. <i>pairing</i>): patvirtinamas kodas ar mygtukas. Vėliau jie susijungia automatiškai.</li>
+<li><b>Bluetooth Low Energy (BLE)</b> naudoja labai mažai energijos, todėl tinka jutikliams, apyrankėms ir žymekliams, kurie metus veikia su viena baterija.</li>
+<li>Saugumas: išjunk Bluetooth ir matomumą, kai jų nenaudoji; nesusiek telefono su nežinomais įrenginiais ir nepriimk failų iš nepažįstamų siuntėjų; atnaujink programinę įrangą, nes joje taisomos saugumo spragos.</li></ul>
+<h4>Wi-Fi</h4>
+<ul><li>Įrenginiai jungiasi prie <b>belaidės prieigos taško</b> arba maršrutizatoriaus; tinklas atpažįstamas pagal pavadinimą (<b>SSID</b>).</li>
+<li>Tinklą reikia apsaugoti slaptažodžiu ir šifravimu <b>WPA2</b> arba naujesniu <b>WPA3</b>. Senasis <b>WEP</b> nesaugus.</li>
+<li>2,4 GHz signalas sklinda toliau ir geriau prasiskverbia pro sienas, bet yra lėtesnis ir labiau trukdomas. 5 GHz – greitesnis, bet pro sienas silpsta labiau.</li></ul>
+<h4>Tinklai pagal aprėptį</h4>
+<p><b>PAN</b> – asmeninis tinklas (Bluetooth), <b>LAN / WLAN</b> – vietinis tinklas (laidinis Ethernet ar Wi-Fi), <b>MAN</b> – miesto tinklas, <b>WAN</b> – platusis tinklas (pvz., mobiliojo ryšio operatorius, internetas).</p>
+<h4>Laidinis ar belaidis ryšys?</h4>
+<p>Laidinis ryšys (Ethernet, šviesolaidis) paprastai greitesnis, stabilesnis ir saugesnis. Belaidis patogesnis ir leidžia judėti, bet jį veikia atstumas, sienos ir kiti įrenginiai, o signalą gali bandyti perimti pašaliniai. Renkantis technologiją atsižvelgiama į atstumą, reikiamą greitį, energijos sąnaudas, kainą ir saugumą.</p>
+`;
+const WL_Q = [
+  { t: 'mc', q: 'Kuri technologija dažniausiai naudojama belaidėms ausinėms prijungti prie telefono?', a: ['Bluetooth', 'NFC', '5G', 'Ethernet'], c: 0, e: 'Bluetooth skirtas arti esantiems įrenginiams sujungti į asmeninį tinklą.' },
+  { t: 'mc', q: 'Kodėl NFC tinka bekontakčiam mokėjimui?', a: ['Veikia tik kelių centimetrų atstumu, todėl ryšį sunku užmegzti netyčia ar iš toli', 'Tai greičiausias belaidis ryšys', 'Veikia kelių kilometrų atstumu', 'Jam nereikia jokio įrenginio'], c: 0, e: 'Labai mažas veikimo atstumas – NFC saugumo ir patogumo pagrindas.' },
+  { t: 'match', q: 'Priskirk technologiją situacijai.', pairs: [['Wi-Fi', 'interneto prieiga mokyklos tinkle'], ['Bluetooth', 'belaidė klaviatūra ir pelė'], ['NFC', 'mokėjimas telefonu prie kasos'], ['5G', 'mobilusis internetas kelionėje'], ['IR', 'televizoriaus pultas']], e: 'Kiekviena technologija tinka skirtingam atstumui ir paskirčiai.' },
+  { t: 'mc', q: 'Kuris Wi-Fi tinklo šifravimas šiandien saugiausias?', a: ['WEP', 'WPA', 'WPA2', 'WPA3'], c: 3, e: 'WPA3 – naujausias standartas; WEP lengva nulaužti.' },
+  { t: 'mc', q: 'Telefonas Bluetooth ryšiu sujungtas su laikrodžiu ir ausinėmis. Koks tai tinklas?', a: ['PAN', 'LAN', 'MAN', 'WAN'], c: 0, e: 'PAN – asmeninis tinklas vieno žmogaus įrenginiams.' },
+  { t: 'mc', q: 'Kodėl kitame kambaryje 5 GHz Wi-Fi signalas gali būti silpnesnis nei 2,4 GHz?', a: ['Aukštesnio dažnio bangos labiau slopsta pro sienas', '5 GHz visai nepraeina pro sienas', '5 GHz visada lėtesnis', '5 GHz naudoja Bluetooth'], c: 0, e: 'Aukštesnis dažnis – didesnis greitis, bet mažesnė aprėptis pro kliūtis.' },
+  { t: 'mc', q: 'Kuris veiksmas padidina Bluetooth saugumą?', a: ['Išjungti Bluetooth ir matomumą, kai jo nenaudoji', 'Priimti failus iš visų įrenginių', 'Palikti telefoną visada matomą', 'Susieti su kiekvienu rastu įrenginiu'], c: 0, e: 'Kuo mažiau laiko įrenginys matomas, tuo mažiau galimybių jį užpulti.' },
+  { t: 'in', q: 'Kokiu trijų raidžių sutrumpinimu žymima technologija, kuria telefonu sumokama prie kasos?', ans: ['NFC', 'nfc'], e: 'NFC – artimojo lauko ryšys (Near Field Communication).' }
+];
+thIns('g9d', WL_TH); addQ('g9d', WL_Q);
+thIns('i4', WL_TH); addQ('i4', WL_Q.map(q => ({ ...q })));
+
+// ---------- Cezario šifras (10 kl. kriptografija ir VBE I dalis) ----------
+const CZ_TH = `
+<h3>Cezario šifras</h3>
+<p><b>Cezario šifras</b> – vienas seniausių šifrų, juo esą naudojosi Julijus Cezaris. Kiekviena raidė pakeičiama raide, esančia per <b>k</b> vietų toliau abėcėlėje. Skaičius <b>k</b> – <b>raktas</b>. Po paskutinės raidės vėl einama nuo pradžios (po Z – A).</p>
+<table><thead><tr><th>Atvira raidė</th><td>A</td><td>B</td><td>C</td><td>…</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr></thead><tbody><tr><th>Šifras (k = 3)</th><td>D</td><td>E</td><td>F</td><td>…</td><td>Z</td><td>A</td><td>B</td><td>C</td></tr></tbody></table>
+<h4>Šifravimo formulė</h4>
+<p>Raidės sunumeruojamos nuo 0: A = 0, B = 1, …, Z = 25 (lotyniška abėcėlė, 26 raidės). Tada:</p>
+<ul><li>užšifruojama: <b>c = (p + k) mod 26</b>;</li><li>iššifruojama: <b>p = (c − k + 26) mod 26</b>.</li></ul>
+<p><code>mod</code> – dalybos liekana. Ji ir „apsuka“ abėcėlę: X = 23, (23 + 3) mod 26 = 0, t. y. A.</p>
+<p><b>Pavyzdys.</b> Užšifruojame žodį LABAS, k = 3:</p>
+<table><thead><tr><th>Raidė</th><th>p</th><th>p + 3</th><th>Šifras</th></tr></thead><tbody>
+<tr><td>L</td><td>11</td><td>14</td><td>O</td></tr><tr><td>A</td><td>0</td><td>3</td><td>D</td></tr><tr><td>B</td><td>1</td><td>4</td><td>E</td></tr><tr><td>A</td><td>0</td><td>3</td><td>D</td></tr><tr><td>S</td><td>18</td><td>21</td><td>V</td></tr></tbody></table>
+<p>Rezultatas: <b>ODEDV</b>. Iššifruojant kiekviena raidė pastumiama 3 vietomis atgal.</p>
+<h4>Cezario šifras C++ kalba</h4>
+<p>Simbolis <code>char</code> saugomas kaip skaičius, todėl <code>s[i] - 'a'</code> yra raidės numeris (nuo 0), o <code>'a' + numeris</code> – vėl raidė.</p>
+<pre><code>string Sifruoti(string s, int k) {
+    for (int i = 0; i &lt; (int)s.length(); i++) {
+        if (s[i] &gt;= 'a' &amp;&amp; s[i] &lt;= 'z')
+            s[i] = 'a' + (s[i] - 'a' + k) % 26;
+        else if (s[i] &gt;= 'A' &amp;&amp; s[i] &lt;= 'Z')
+            s[i] = 'A' + (s[i] - 'A' + k) % 26;
+        // kiti simboliai (tarpai, skaičiai) nekeičiami
+    }
+    return s;
+}
+// iššifruoti: Sifruoti(s, 26 - k)</code></pre>
+<h4>Kodėl Cezario šifras nesaugus</h4>
+<ul><li><b>Visų raktų perrinkimas</b> (angl. <i>brute force</i>). Prasmingų raktų tik 25, todėl galima išbandyti visus ir pažiūrėti, kuris duoda prasmingą tekstą. Pvz., VDXOH su k = 3 virsta SAULE.</li>
+<li><b>Dažnių analizė.</b> Kiekviena raidė visada keičiama ta pačia, todėl dažniausia šifro raidė atitinka dažniausią kalbos raidę (lietuvių kalboje – I arba A, anglų – E). Iš jų skirtumo randamas raktas.</li></ul>
+<p>Cezario šifras – <b>simetrinis</b> šifras: tas pats raktas k ir šifruoja, ir iššifruoja. Kai k = 13 (<b>ROT13</b>), užšifravus du kartus gaunamas pradinis tekstas. Lietuvių abėcėlėje 32 raidės, todėl naudojant ją skaičiuojama <code>mod 32</code>. Šiuolaikiniai šifrai (pvz., AES) taip pat naudoja raktą, tik jų raktų yra tiek daug, kad visų perrinkti neįmanoma.</p>
+`;
+const CZ_Q = [
+  { t: 'in', q: 'Užšifruok žodį LABAS Cezario šifru, kai k = 3 (lotyniška abėcėlė).', ans: ['ODEDV', 'odedv'], e: 'L→O, A→D, B→E, A→D, S→V.' },
+  { t: 'in', q: 'Iššifruok Cezario šifru užšifruotą žodį VDXOH, kai k = 3.', ans: ['SAULE', 'saule'], e: 'Kiekvieną raidę pastumiame 3 vietomis atgal: V→S, D→A, X→U, O→L, H→E.' },
+  { t: 'mc', q: 'Raidės numeruojamos A = 0, …, Z = 25. Kuri formulė užšifruoja raidės numerį p su raktu k?', a: ['(p + k) mod 26', '(p − k) mod 26', 'p · k', 'p + k'], c: 0, e: 'mod 26 užtikrina, kad po Z vėl eitų A.' },
+  { t: 'mc', q: 'Kiek prasmingų raktų turi Cezario šifras su 26 raidžių abėcėle?', a: ['1', '25', '26', '676'], c: 1, e: 'Raktai 1–25; k = 0 arba 26 tekstą palieka nepakeistą.' },
+  { t: 'mc', q: 'Kuris metodas padeda nulaužti ilgą Cezario šifru užšifruotą tekstą nebandant visų raktų?', a: ['Dažnių analizė', 'Atsarginė kopija', 'Glaudinimas', 'Dvejetainė paieška'], c: 0, e: 'Dažniausia šifro raidė dažniausiai atitinka dažniausią kalbos raidę.' },
+  { t: 'in', q: 'C++: char c = \'y\'; int k = 3; Kokia raidė bus gauta apskaičiavus \'a\' + (c - \'a\' + k) % 26?', ans: ['b'], e: 'y = 24; (24 + 3) % 26 = 1 → b.' },
+  { t: 'mc', q: 'Kokiai šifrų rūšiai priklauso Cezario šifras?', a: ['Simetriniams', 'Asimetriniams', 'Maišos funkcijoms', 'Glaudinimo algoritmams'], c: 0, e: 'Tas pats raktas k naudojamas ir šifruoti, ir iššifruoti.' }
+];
+thIns('g10c', CZ_TH); addQ('g10c', CZ_Q);
+thIns('i6', CZ_TH); addQ('i6', CZ_Q.map(q => ({ ...q })));
+
+// ===== Programavimo užduočių paaiškinimai žingsnis po žingsnio (su masyvų indeksais) =====
+const EXPL = {
+P1: [
+ 'Nuskaitome <code>n = 4</code>. Kiekvienam mokiniui nuskaitome vardą, pažymių kiekį <code>k</code> ir ciklu <code>k</code> kartų sumuojame pažymius.',
+ 'Vardus ir vidurkius patogu laikyti masyvuose: <code>vardas[0] = "Ona"</code>, pažymiai 9 + 10 + 8 = 27, <code>vid[0] = 27 / 3 = 9.00</code>.',
+ '<code>vardas[1] = "Jonas"</code>: 7 + 6 = 13, <code>vid[1] = 13 / 2 = 6.50</code>. <code>vardas[2] = "Ruta"</code>: 10 + 9 + 9 + 10 = 38, <code>vid[2] = 38 / 4 = 9.50</code>. <code>vardas[3] = "Tomas"</code>: <code>vid[3] = 5 / 1 = 5.00</code>.',
+ 'Dalijant dvi sveikąsias reikšmes, C++ atmeta trupmeninę dalį (13 / 2 = 6). Todėl rašome <code>(double)suma / k</code>, o išvedame su <code>fixed &lt;&lt; setprecision(2)</code>.',
+ 'Geriausią ieškome taip: <code>g = 0</code>; jei <code>vid[i] &gt; vid[g]</code>, tai <code>g = i</code>. Tikrinant: 6.50 &lt; 9.00, 9.50 &gt; 9.00 → <code>g = 2</code>, 5.00 &lt; 9.50. Geriausias – <code>vardas[2]</code>, t. y. Ruta. Naudojamas griežtas <code>&gt;</code>, todėl esant lygiems vidurkiams lieka pirmasis.'
+],
+P2: [
+ 'Kiekvieną eilutę nuskaitome su <code>getline</code> ir skaidome per kabliataškį <code>;</code> – gauname tris laukus: pavadinimą, kiekį ir kainą.',
+ 'Į masyvus: <code>pav[0] = "Duona"</code>, <code>kiek[0] = 2</code>, <code>kaina[0] = 1.49</code> → eilutės suma 2 · 1.49 = 2.98.',
+ '<code>pav[1] = "Suris"</code>: 1 · 4.99 = 4.99; <code>pav[2] = "Pienas"</code>: 3 · 1.15 = 3.45; <code>pav[3] = "Obuoliai"</code>: 5 · 0.39 = 1.95. Eilučių (prekių) – 4.',
+ 'Bendra suma: 2.98 + 4.99 + 3.45 + 1.95 = 13.37.',
+ 'Brangiausia: pradžioje <code>b = 0</code> (2.98); 4.99 &gt; 2.98 → <code>b = 1</code>; 3.45 ir 1.95 mažesni. Išvedame <code>pav[1]</code> ir 4.99.'
+],
+P3: [
+ 'Aprašome struktūrą <code>Sportininkas { vardas, komanda, suma }</code> ir struktūrą <code>Komanda { pav, suma }</code>.',
+ 'Nuskaitę gauname: <code>s[0] = {Ona, Vilkai, 27}</code>, <code>s[1] = {Jonas, Erelis, 25}</code>, <code>s[2] = {Ruta, Vilkai, 21}</code>, <code>s[3] = {Tomas, Erelis, 27}</code>, <code>s[4] = {Ieva, Lapes, 24}</code> (suma = trijų rungčių taškų suma, pvz., 10 + 8 + 9 = 27).',
+ 'Nugalėtojas: didžiausia suma 27 yra <code>s[0]</code> ir <code>s[3]</code>. Lyginame griežtai <code>&gt;</code>, todėl lieka pirmoji – Ona.',
+ 'Komandų masyvas pildomas eilės tvarka: <code>k[0] = {Vilkai, 27}</code>, <code>k[1] = {Erelis, 25}</code>; Ruta – Vilkai jau yra (indeksas 0) → <code>k[0].suma = 48</code>; Tomas → <code>k[1].suma = 52</code>; Ieva – nauja <code>k[2] = {Lapes, 24}</code>.',
+ 'Surikiavę komandas pagal pavadinimą: Erelis 52, Lapes 24, Vilkai 48.'
+],
+P4: [
+ 'Struktūroje <code>Knyga</code> laikome pavadinimą, įvertinimų kiekį <code>k</code> ir masyvą <code>iv[10]</code>.',
+ '<code>kn[0]</code>: „Mazasis_princas“, <code>k = 3</code>, <code>iv[0] = 5</code>, <code>iv[1] = 4</code>, <code>iv[2] = 5</code> → vidurkis 14 / 3 = 4.67 ≥ 4 – tinka.',
+ '<code>kn[1]</code>: „Altoriu_sesely“, <code>k = 4</code>: 3 + 4 + 4 + 3 = 14 → 3.50 – netinka.',
+ '<code>kn[2]</code>: „Silkes_galva“, <code>k = 2</code>: 4 + 4 = 8 → 4.00 – tinka (sąlyga „ne mažesnis nei 4“ – tai <code>&gt;= 4</code>).',
+ '<code>kn[3]</code>: „Durys“, <code>k = 5</code>: 2 + 3 + 5 + 4 + 3 = 17 → 3.40 – netinka. Tinkamų 2.',
+ 'Atkreipk dėmesį: pirmas skaičius po pavadinimo – įvertinimų kiekis, ne įvertinimas.'
+],
+P5: [
+ 'Nuskaitome į struktūrų masyvą: <code>d[0] = {Tomas, 3b, 78}</code>, <code>d[1] = {Ona, 3a, 92}</code>, <code>d[2] = {Ruta, 4a, 78}</code>, <code>d[3] = {Jonas, 4b, 65}</code>, <code>d[4] = {Ieva, 3a, 92}</code>.',
+ 'Palyginimo taisyklė: <code>d[i]</code> eina prieš <code>d[j]</code>, jei <code>d[i].t &gt; d[j].t</code> arba taškai lygūs ir <code>d[i].vardas &lt; d[j].vardas</code>.',
+ 'Pagal šią taisyklę surikiavus: Ieva 92, Ona 92 (I prieš O), Ruta 78, Tomas 78 (R prieš T), Jonas 65.',
+ 'Vidurkis: (78 + 92 + 78 + 65 + 92) / 5 = 405 / 5 = 81.00.'
+],
+P6: [
+ 'Skaičius laikome masyve: <code>a[0..7] = 4 7 4 2 7 9 4 2</code>.',
+ 'Skirtingoms reikšmėms – masyvai <code>s[]</code> (reikšmė) ir <code>kiek[]</code> (kiek kartų), pradžioje <code>m = 0</code>.',
+ '<code>a[0] = 4</code> – nauja: <code>s[0] = 4, kiek[0] = 1</code>. <code>a[1] = 7</code> – nauja: <code>s[1] = 7</code>. <code>a[2] = 4</code> – rasta <code>s[0]</code>: <code>kiek[0] = 2</code>. <code>a[3] = 2</code> – nauja <code>s[2]</code>. <code>a[4] = 7</code> → <code>kiek[1] = 2</code>. <code>a[5] = 9</code> – nauja <code>s[3]</code>. <code>a[6] = 4</code> → <code>kiek[0] = 3</code>. <code>a[7] = 2</code> → <code>kiek[2] = 2</code>.',
+ 'Skirtingų <code>m = 4</code>: 4 7 2 9 (pirmojo pasirodymo tvarka).',
+ 'Dažniausias: didžiausias <code>kiek[i]</code> = 3 → <code>s[0] = 4</code>. Jei būtų keli vienodi, imtume mažesnę reikšmę.'
+],
+P7: [
+ 'Eilutę skaidome per <code>;</code> su <code>getline(ss, laukas, \';\')</code>. Taip tuščias laukas (<code>Vilnius;;Futbolas;8</code>) tampa tuščia eilute „“, o kiti laukai nepasislenka.',
+ 'Įrašai: <code>r[0] = {Kaunas, Ozo gimnazija, Krepsinis, 12}</code>, <code>r[1] = {Vilnius, "", Futbolas, 8}</code>, <code>r[2] = {Kaunas, …, Futbolas, 10}</code>, <code>r[3] = {Vilnius, …, Krepsinis, 12}</code>, <code>r[4] = {Kaunas, …, Krepsinis, 6}</code>, <code>r[5] = {Alytus, …, Sachmatai, 2}</code>.',
+ 'Iš viso: 12 + 8 + 10 + 12 + 6 + 2 = 50.',
+ 'Šakų masyvas: Krepsinis 12 + 12 + 6 = 30, Futbolas 8 + 10 = 18, Sachmatai 2. Procentai: 30 · 100 / 50 = 60.00, 18 · 100 / 50 = 36.00, 2 · 100 / 50 = 4.00. Rikiuojame pagal dalyvių skaičių mažėjančiai.',
+ 'Miestai abėcėlės tvarka, kiekviename – šakos abėcėlės tvarka: Alytus (Sachmatai 2), Kaunas (Futbolas 10, Krepsinis 12 + 6 = 18), Vilnius (Futbolas 8, Krepsinis 12).'
+],
+P8: [
+ 'Kiekvienai stočiai nuskaitome pavadinimą, matavimų kiekį <code>d</code> ir <code>d</code> temperatūrų į masyvą <code>t[]</code>.',
+ '<code>st[0]</code> Vilnius: −2.5 + 0.5 + 3.0 + 1.0 = 2.0 → 0.50. <code>st[1]</code> Nida: 4.0 + 5.5 + 3.5 = 13.0 → 4.33. <code>st[2]</code> Utena: −6.0 − 3.5 + 1.5 + 0.0 = −8.0 → −2.00. <code>st[3]</code> Kaunas: 0.5 + 0.5 = 1.0 → 0.50.',
+ 'Rikiuojame pagal vidurkį mažėjančiai, lygius – pagal pavadinimą: Nida 4.33, Kaunas 0.50, Vilnius 0.50 (K prieš V), Utena −2.00.',
+ 'Žemiausia temperatūra: tikriname visas <code>t[j]</code>; mažiausia −6.0 yra Utenoje. Lyginame griežtai <code>&lt;</code>, kad liktų pirmoji.',
+ 'Stotys, turinčios bent vieną <code>t[j] &lt; 0</code>: Vilnius (−2.5) ir Utena – 2.'
+],
+P9: [
+ 'Skaitome eilutėmis su <code>while (getline(fin, eil))</code>, nes eilučių skaičius nežinomas. Tuščią eilutę (<code>eil.empty()</code>) praleidžiame – netuščių lieka 3.',
+ 'Kiekvieną eilutę skaidome į žodžius su <code>stringstream</code> ir <code>ss &gt;&gt; z</code> – keli tarpai iš eilės tada netrukdo.',
+ 'Žodžiai: <code>z[0] = "Saule"</code> (5), <code>z[1] = "teka"</code> (4), <code>z[2] = "rytais"</code> (6), <code>z[3] = "mokykla"</code> (7), <code>z[4] = "prasideda"</code> (9), <code>z[5] = "devinta"</code> (7), <code>z[6] = "vakaras"</code> (7) – iš viso 7.',
+ 'Ilgiausias – „prasideda“ (9). Raidžių suma 45, vidurkis 45 / 7 = 6.428… → 6.43.'
+],
+P10: [
+ 'Eilutę skaidome per <code>;</code> į tris laukus: „Vardas Pavarde“, dalykas, pažymys.',
+ 'Mokinių masyvas pildomas taip: <code>m[0] = {Ona Petraite, suma 9, kiek 1}</code>, <code>m[1] = {Jonas Kazlauskas, 10, 1}</code>; trečia eilutė vėl Ona → <code>m[0] = {17, 2}</code>; ketvirta – Jonas → <code>m[1] = {17, 2}</code>; penkta – nauja <code>m[2] = {Agne Jonaite, 10, 1}</code>.',
+ 'Vidurkiai: Agne 10 / 1 = 10.00, Jonas 17 / 2 = 8.50, Ona 17 / 2 = 8.50. Surikiuojame pagal vardą ir pavardę abėcėlės tvarka.',
+ 'Dalykų masyvas: Matematika – 2 pažymiai, Informatika – 3. Abėcėlės tvarka: Informatika 3, Matematika 2.'
+],
+P11: [
+ 'Prekes saugome struktūrų masyve: <code>p[0] = {A1, 10, 2.50}</code>, <code>p[1] = {B7, 4, 12.00}</code>, <code>p[2] = {C3, 0, 1.20}</code>.',
+ 'Funkcija <code>Rasti(p, n, kodas)</code> grąžina indeksą arba −1.',
+ '1 užsakymas: B7, 3 → indeksas 1; 3 ≤ <code>p[1].kiekis</code> (4) → <code>p[1].kiekis = 1</code>, pajamos += 3 · 12.00 = 36.00 → „Ivykdyta“.',
+ '2 užsakymas: C3, 1 → indeksas 2; 1 &gt; 0 → „Truksta“. 3 užsakymas: A1, 10 → 10 ≤ 10 → <code>p[0].kiekis = 0</code>, pajamos 36 + 25 = 61.00. 4 užsakymas: B7, 2 &gt; 1 → „Truksta“.',
+ 'Likučiai: A1 0, B7 1, C3 0. Jei kodo nebūtų, <code>Rasti</code> grąžintų −1 ir rašytume „Nera“.'
+],
+P12: [
+ 'Struktūra <code>Keliautojas { vardas, n, isl[30] }</code>.',
+ '<code>k[0]</code> Ona: <code>isl[0] = 35</code>, <code>isl[1] = 80</code>, <code>isl[2] = 20</code>, <code>isl[3] = 80</code> → suma 215. Brangiausia: <code>isl[1] = 80</code> (indeksas 1); <code>isl[3]</code> lygus, bet ne didesnis, todėl lieka 1. Dienos numeris = indeksas + 1 = 2.',
+ '<code>k[1]</code> Tomas: 50 + 45 = 95, brangiausia <code>isl[0]</code> → diena 1. <code>k[2]</code> Ruta: 10 + 15 + 120 = 145, brangiausia <code>isl[2]</code> → diena 3.',
+ 'Taupiausias – mažiausia suma: 95 → Tomas.'
+],
+P13: [
+ 'Laiką <code>hh:mm:ss</code> paverčiame sekundėmis: <code>h · 3600 + m · 60 + s</code>. Skaitant patogu <code>cin &gt;&gt; h &gt;&gt; c &gt;&gt; m &gt;&gt; c &gt;&gt; s</code>, kur <code>c</code> – dvitaškis.',
+ '<code>b[0]</code> Jonas 01:02:15 = 3735 s; <code>b[1]</code> Ona 00:58:40 = 3520 s; <code>b[2]</code> Ruta = 3735 s; <code>b[3]</code> Tomas 01:10:05 = 4205 s.',
+ 'Rikiuojame pagal sekundes didėjančiai, lygius – pagal vardą: Ona, Jonas, Ruta, Tomas.',
+ 'Atotrūkis: 4205 − 3520 = 685 s. 685 / 3600 = 0 h, 685 / 60 = 11 min, 685 % 60 = 25 s → 00:11:25 (kiekviena dalis dviem skaitmenimis).'
+],
+P14: [
+ 'Masyvas <code>a[]</code> ir jo dydis <code>n</code>; pradžioje <code>n = 0</code>.',
+ '„+ 5“: <code>a[0] = 5</code>. „+ 2“: 2 &lt; 5, todėl 5 pastumiamas į <code>a[1]</code>, o <code>a[0] = 2</code> → [2 5]. „+ 9“: [2 5 9].',
+ '„− 4“: 4 masyve nėra → nepavyko (1).',
+ '„+ 5“: einame nuo galo, kol <code>a[i] &gt; 5</code>: <code>a[3] = a[2] = 9</code>; <code>a[1] = 5</code> nėra didesnis – stojame, <code>a[2] = 5</code> → [2 5 5 9].',
+ '„− 2“: randame indeksą 0 ir visus elementus pastumiame kairėn: <code>a[0] = a[1]</code>, <code>a[1] = a[2]</code>, <code>a[2] = a[3]</code>, <code>n = 3</code> → [5 5 9].'
+],
+P15: [
+ 'Eilutę skaidome per <code>;</code>: data, skaitytojas, knyga (gali turėti tarpų), dienos. Mėnesį gauname <code>data.substr(0, 7)</code>.',
+ '<code>r[0] = {2026-09-03, Ona Petraite, Mazasis princas, 14}</code>, <code>r[1] = {2026-09-15, Jonas Kazlauskas, Hobitas, 21}</code>, <code>r[2] = {2026-10-01, Ona Petraite, Hobitas, 20}</code>, <code>r[3] = {2026-09-28, Agne Jonaite, Durys, 7}</code>, <code>r[4] = {2026-10-12, Jonas Kazlauskas, Mazasis princas, 5}</code>.',
+ 'Iš viso 5. Mėnesiai: 2026-09 – <code>r[0]</code>, <code>r[1]</code>, <code>r[3]</code> = 3; 2026-10 – 2.',
+ 'Knygos: Mazasis princas 2, Hobitas 2, Durys 1. Esant lygiems imama pirmoji abėcėlės tvarka – Hobitas.',
+ 'Skaitytojų dienų sumos: Ona 14 + 20 = 34, Jonas 21 + 5 = 26, Agne 7. Sąlygą „ne mažiau nei 30“ tenkina tik Ona.'
+],
+P16: [
+ 'Komandų masyvas su laukais: pavadinimas, taškai, įmušti, praleisti. Kiekvienas mačas atnaujina abi komandas.',
+ 'Zalgiris–Banga 2:1: Zalgiris +3 tšk. Suduva–Zalgiris 1:1: abiem +1. Banga–Suduva 3:0: Banga +3. Zalgiris–Hegelmann 0:2: Hegelmann +3.',
+ 'Rezultatai: Zalgiris 4 tšk., įvarčiai 3:4 (skirtumas −1); Banga 3 tšk., 4:2 (+2); Hegelmann 3 tšk., 2:0 (+2); Suduva 1 tšk., 1:4 (−3).',
+ 'Rikiavimas: taškai, tada skirtumas, tada įmušti. Banga ir Hegelmann lygūs pagal taškus ir skirtumą, bet Banga įmušė 4 &gt; 2 – ji aukščiau.',
+ 'Rezultatyviausios rungtynės: įvarčių sumos 3, 2, 3, 2. Didžiausia 3 – pirmosios faile, Zalgiris–Banga 2:1.'
+],
+P17: [
+ 'Funkcija <code>Sek(h, m, s)</code> grąžina <code>h · 3600 + m · 60 + s</code>, o <code>Laikas(sek)</code> grąžina eilutę <code>hh:mm:ss</code>.',
+ 'Trukmė = finišas − startas: <code>b[0]</code> Ona 45 075 − 32 400 = 12 675 s (03:31:15); <code>b[1]</code> Jonas 43 800 − 32 550 = 11 250 s (03:07:30); <code>b[2]</code> Ruta 14 740 s (04:05:40); <code>b[3]</code> Tomas 11 250 s (03:07:30).',
+ 'Rikiuojame didėjančiai; Jonas ir Tomas lygūs → pagal vardą Jonas pirmas.',
+ 'Vidurkis: (12 675 + 11 250 + 14 740 + 11 250) / 4 = 49 915 / 4 = 12 478 s (sveikoji dalyba).',
+ '12 478 / 3600 = 3 h, liekana 1678; 1678 / 60 = 27 min, liekana 58 s → 03:27:58.'
+],
+P18: [
+ 'Eilutę skaidome per <code>;</code> – prekės pavadinime gali būti tarpų („Juoda duona“), todėl <code>&gt;&gt;</code> čia netinka.',
+ 'Įrašai: <code>r[0]</code> 11-02 Pienas 3 · 1.20 = 3.60; <code>r[1]</code> 11-02 Juoda duona 2 · 1.85 = 3.70; <code>r[2]</code> 11-03 Pienas 5 · 1.20 = 6.00; <code>r[3]</code> 11-03 Obuoliai 4 · 0.95 = 3.80; <code>r[4]</code> 11-04 Juoda duona 1.85.',
+ 'Prekių masyvas: Pienas 8 vnt., 9.60; Juoda duona 3 vnt., 5.55; Obuoliai 4 vnt., 3.80. Rikiuojame pagal pajamas mažėjančiai.',
+ 'Dienų masyvas: 11-02 → 3.60 + 3.70 = 7.30; 11-03 → 6.00 + 3.80 = 9.80; 11-04 → 1.85. Geriausia – 2026-11-03.'
+],
+P19: [
+ 'Kiekvienai dienai nuskaitome datą ir keturis matavimus į masyvą <code>t[4]</code>.',
+ '<code>d[0]</code> 2026-04-01: −2 + 4 + 9 + 3 = 14 → 14 / 4.0 = 3.50. <code>d[1]</code>: 1 + 6 + 12 + 7 = 26 → 6.50. <code>d[2]</code>: 0 + 5 + 11 + 8 = 24 → 6.00.',
+ 'Šilčiausia: didžiausias vidurkis 6.50 → <code>d[1]</code>, 2026-04-02.',
+ 'Šalna: diena skaičiuojama, jei bent vienas <code>t[j] &lt; 0</code>. Tik <code>d[0]</code> turi −2. Matavimas 0 nėra neigiamas – atsakymas 1.'
+],
+P20: [
+ 'Eilutę skaidome per <code>;</code>: vardas ir pavardė, mokykla, klasė, taškai.',
+ 'Mokyklų masyvas: Vilniaus licejus – Ona 78 + Agne 64 = 142 (2 dalyviai); Kauno gimnazija – Jonas 85 + Matas 40 = 125 (2); Siauliu gimnazija – Ruta 85 (1). Rikiuojame pagal taškų sumą mažėjančiai.',
+ 'Geriausias: 85 taškus turi Jonas ir Ruta; abėcėlės tvarka „Jonas Kazlauskas“ &lt; „Ruta Vaite“.',
+ 'Klasių masyvas (indeksas – klasė): 10 kl. 40 / 1 = 40.00; 11 kl. (78 + 64) / 2 = 71.00; 12 kl. (85 + 85) / 2 = 85.00.'
+],
+P21: [
+ 'Kiekvieną eilutę skaidome į 5 laukus per <code>;</code>. Seniūnijos laukas gali būti tuščias – <code>getline(ss, lauk, \';\')</code> grąžina „“, todėl kiti laukai nepasislenka.',
+ 'Įrašų masyvas: <code>r[0] = {Vilniaus m. sav., "", Licejus, Robotika, 12}</code>, <code>r[1] = {Kauno m. sav., Centro, Gimnazija, Robotika, 10}</code>, <code>r[2] = {Vilniaus…, Sachmatai, 8}</code>, <code>r[3] = {Kauno…, Teatras, 14}</code>, <code>r[4] = {Vilniaus…, Teatras, 10}</code>, <code>r[5] = {Vilniaus…, Robotika, 3}</code>.',
+ 'Iš viso: 12 + 10 + 8 + 14 + 10 + 3 = 57.',
+ 'Būrelių masyvas: Robotika 12 + 10 + 3 = 25, Teatras 14 + 10 = 24, Sachmatai 8. Rikiuojame pagal sumą mažėjančiai.',
+ 'Savivaldybės abėcėlės tvarka: Kauno m. sav. – Robotika 10, Teatras 14; Vilniaus m. sav. – Robotika 12 + 3 = 15, Sachmatai 8, Teatras 10. Būrelių eilutės pradedamos dviem tarpais.'
+],
+P22: [
+ 'Struktūrų masyvas: <code>s[0] = {Vilnius, VL01, 2026-10-03, 22.4, 45}</code>, <code>s[1] = {Kaunas, KA02, 2026-11-05, 31.0, 95}</code>, <code>s[2] = {Vilnius, VL02, 2026-10-21, 7.8, 20}</code>, <code>s[3] = {Kaunas, KA01, 2026-11-12, 31.3, 60}</code>, <code>s[4] = {Vilnius, VL01, 2026-11-30, 31.3, 95}</code>.',
+ 'Visa energija: 22.4 + 31.0 + 7.8 + 31.3 + 31.3 = 123.8.',
+ 'Miestai: Kaunas (<code>s[1]</code>, <code>s[3]</code>) – 2 sesijos, (31.0 + 31.3) / 2 = 31.15; Vilnius (<code>s[0]</code>, <code>s[2]</code>, <code>s[4]</code>) – 3 sesijos, 61.5 / 3 = 20.50.',
+ 'Ilgiausia: 95 min. turi <code>s[1]</code> ir <code>s[4]</code>. Datas <code>YYYY-MM-DD</code> galima lyginti kaip eilutes: „2026-11-05“ &lt; „2026-11-30“ → KA02 2026-11-05 95.',
+ 'Mėnesiai (<code>data.substr(0, 7)</code>): 2026-10 → 22.4 + 7.8 = 30.2; 2026-11 → 31.0 + 31.3 + 31.3 = 93.6.'
+],
+P23: [
+ 'Struktūra <code>Augalas { pav, rusis, m, mat[20] }</code>. <code>a[0]</code> Pupa: <code>mat[0] = 3</code>, <code>mat[1] = 5</code>, <code>mat[2] = 11</code>, <code>mat[3] = 15</code> → augimas <code>mat[m − 1] − mat[0]</code> = 12.',
+ '<code>a[1]</code> Zirnis: 2 4 9 → 7. <code>a[2]</code> Ramune: 6 6 6 → 0. <code>a[3]</code> Saulegraza: 10 12 15 19 22 → 12.',
+ 'Šaliname neaugusius: <code>a[2]</code> perrašome <code>a[3]</code> reikšme, <code>n = 3</code>. Neaugo: 1.',
+ 'Rikiuojame pagal augimą mažėjančiai, lygius – pagal pavadinimą: Pupa 12, Saulegraza 12, Zirnis 7.',
+ 'Rūšys: Ankstiniai (Pupa, Zirnis) (12 + 7) / 2 = 9.50; Astriniai (Saulegraza) 12.00.',
+ 'Didžiausias šuolis tarp <code>mat[j + 1] − mat[j]</code>: Pupa 2, 6, 4; Saulegraza 2, 3, 4, 3; Zirnis 2, 5. Didžiausias 6 – Pupa.'
+],
+P24: [
+ 'Nuskaitome amžių <code>a = 15</code> ir dieną <code>d = 3</code>. Bazinė kaina 8 €.',
+ 'Tikriname nuo griežčiausios sąlygos: <code>a &lt; 7</code> – nemokamai (ne). <code>a &lt;= 17</code> arba <code>a &gt;= 65</code> – 50 % nuolaida: 8 · 0.5 = 4.00.',
+ 'Kadangi moka (kaina &gt; 0) ir <code>d == 3</code> (trečiadienis), atimame dar 1 €: 4.00 − 1 = 3.00.',
+ 'Išvedame su <code>fixed &lt;&lt; setprecision(2)</code>: Kaina: 3.00.'
+],
+P25: [
+ 'Nuskaitome kraštines <code>a = 5</code>, <code>b = 3</code>, <code>c = 4</code>.',
+ 'Trikampis galimas, jei kiekviena kraštinė mažesnė už kitų dviejų sumą: 5 &lt; 3 + 4, 3 &lt; 5 + 4, 4 &lt; 5 + 3 – taip.',
+ 'Rūšis: visos kraštinės skirtingos → Ivairiakrastis (jei <code>a == b &amp;&amp; b == c</code> – lygiakraštis, jei lygios dvi – lygiašonis).',
+ 'Perimetras: 5 + 3 + 4 = 12.',
+ 'Statusis: ilgiausios kraštinės kvadratas lygus kitų kvadratų sumai: 3² + 4² = 9 + 16 = 25 = 5² → taip.'
+],
+P26: [
+ 'Nuskaitome <code>s = 3725</code>.',
+ 'Valandos: <code>h = s / 3600</code> = 1; liekana <code>s % 3600</code> = 125.',
+ 'Minutės: <code>m = 125 / 60</code> = 2; sekundės: <code>125 % 60</code> = 5.',
+ 'Išvedant minutes ir sekundes, jei skaičius &lt; 10, pirmiau išvedamas 0: 1:02:05.',
+ 'Pilnų minučių: 3725 / 60 = 62 (sveikoji dalyba).'
+],
+P27: [
+ 'Temperatūras saugome masyve: <code>t[0] = −2</code>, <code>t[1] = 3</code>, <code>t[2] = 5</code>, <code>t[3] = 5</code>, <code>t[4] = −1</code>, <code>t[5] = 0</code>, <code>t[6] = 4</code>.',
+ 'Suma 14, vidurkis 14 / 7.0 = 2.00.',
+ 'Šilčiausia: <code>mx = 0</code> (indeksas); <code>t[1] = 3 &gt; t[0]</code> → <code>mx = 1</code>; <code>t[2] = 5 &gt; 3</code> → <code>mx = 2</code>; <code>t[3] = 5</code> nėra didesnis. Diena = <code>mx + 1</code> = 3.',
+ 'Šaltos dienos – <code>t[i] &lt; 0</code>: <code>t[0]</code> ir <code>t[4]</code> → 2 (0 nėra žemiau nulio).'
+],
+P28: [
+ 'Funkcija <code>SkaitmenuSuma(x)</code>: kol <code>x &gt; 0</code>, prie sumos pridedame <code>x % 10</code> ir darome <code>x = x / 10</code>.',
+ '123: 3 (x = 12), 2 (x = 1), 1 (x = 0) → 6. 9 → 9. 4005: 5, 0, 0, 4 → 9. 77777: 7 · 5 = 35.',
+ 'Lyginė suma, kai <code>suma % 2 == 0</code>: tik 6 → Lyginiu sumu: 1.'
+],
+P29: [
+ 'Euklido algoritmas: kol <code>b != 0</code>: <code>r = a % b; a = b; b = r;</code> Kai <code>b</code> tampa 0, <code>a</code> – DBD.',
+ '(6, 8): 6 % 8 = 6 → (8, 6); 8 % 6 = 2 → (6, 2); 6 % 2 = 0 → (2, 0). DBD = 2 → 6/2 = 3, 8/2 = 4 → 3/4.',
+ '(10, 5): 10 % 5 = 0 → DBD = 5 → 2/1. Vardiklis 1, todėl rašome tik 2.',
+ '(7, 9): 7 → (9, 7) → (7, 2) → (2, 1) → (1, 0). DBD = 1 → 7/9. (100, 75): 100 % 75 = 25 → (75, 25) → (25, 0). DBD = 25 → 4/3.'
+],
+P30: [
+ 'Struktūrų masyvas: <code>d[0] = {Ona, 412}</code>, <code>d[1] = {Jonas, 455}</code>, <code>d[2] = {Ruta, 412}</code>, <code>d[3] = {Tomas, 390}</code>, <code>d[4] = {Ieva, 455}</code>.',
+ 'Taisyklė: <code>d[j]</code> turi būti prieš <code>d[i]</code>, jei <code>d[j].rez &gt; d[i].rez</code> arba rezultatai lygūs ir <code>d[j].vardas &lt; d[i].vardas</code>.',
+ 'Išrinkimo metodas, <code>i = 0</code>: tarp <code>d[0..4]</code> „geriausias“ – Ieva 455 (I prieš J). Sukeičiame <code>d[0]</code> ↔ <code>d[4]</code>: Ieva, Jonas, Ruta, Tomas, Ona.',
+ '<code>i = 1</code>: geriausias Jonas – jau vietoje. <code>i = 2</code>: tarp Ruta 412, Tomas 390, Ona 412 – Ona; sukeičiame <code>d[2]</code> ↔ <code>d[4]</code>: …, Ona, Tomas, Ruta.',
+ '<code>i = 3</code>: tarp Tomas 390 ir Ruta 412 – Ruta; sukeičiame. Galutinė tvarka: Ieva, Jonas, Ona, Ruta, Tomas. Vieta = <code>i + 1</code>.'
+],
+P31: [
+ 'Masyvas: <code>a[0] = 3</code>, <code>a[1] = 8</code>, <code>a[2] = 15</code>, <code>a[3] = 21</code>, <code>a[4] = 34</code>, <code>a[5] = 50</code>, <code>a[6] = 77</code>.',
+ 'x = 21: <code>kair = 0, des = 6</code>, <code>vid = 3</code>, <code>a[3] = 21</code> – rasta po 1 palyginimo. Vieta nuo 1: 3 + 1 = 4.',
+ 'x = 50: <code>vid = 3</code>, <code>a[3] = 21 &lt; 50</code> → <code>kair = 4</code>; <code>vid = (4 + 6) / 2 = 5</code>, <code>a[5] = 50</code> – rasta po 2 palyginimų, vieta 6.',
+ 'x = 4: <code>vid = 3</code>, 21 &gt; 4 → <code>des = 2</code>; <code>vid = 1</code>, <code>a[1] = 8 &gt; 4</code> → <code>des = 0</code>; <code>vid = 0</code>, <code>a[0] = 3 &lt; 4</code> → <code>kair = 1</code>. Dabar <code>kair &gt; des</code> – nerasta, 3 palyginimai.'
+],
+P32: [
+ 'Eilutes skaitome su <code>getline</code>, žodžius iš jų – su <code>stringstream</code> (tarpai pradžioje, gale ir keli iš eilės nesvarbūs).',
+ 'Žodžiai: <code>z[0] = "Saule"</code> (5), <code>z[1] = "teka"</code> (4), <code>z[2] = "rytais"</code> (6), <code>z[3] = "programa"</code> (8), <code>z[4] = "skaito"</code> (6), <code>z[5] = "duomenis"</code> (8), <code>z[6] = "ir"</code> (2), <code>z[7] = "rasai"</code> (5).',
+ 'Eilučių 3, žodžių 8. Ilgiausias: pirmas 8 raidžių žodis – „programa“ („duomenis“ toks pat ilgas, bet ne ilgesnis).',
+ 'Raidžių 44, vidurkis 44 / 8 = 5.50.'
+],
+P33: [
+ 'Struktūrų masyvas <code>p[]</code>; funkcija <code>Verte(p[i])</code> = kiekis · kaina.',
+ '<code>p[0]</code> Pienas (maistas) 20 · 1.15 = 23.00; <code>p[1]</code> Sasiuvinis (kanceliarija) 50 · 0.89 = 44.50; <code>p[2]</code> Suris (maistas) 8 · 4.99 = 39.92; <code>p[3]</code> Rasiklis (kanceliarija) 100 · 0.45 = 45.00; <code>p[4]</code> Kava (maistas) 6 · 7.49 = 44.94.',
+ 'Kategorijų masyvas: <code>k[0] = {maistas, 23.00}</code>, <code>k[1] = {kanceliarija, 44.50}</code>; toliau <code>Rasti</code> grąžina esamą indeksą ir pridedame: maistas 23.00 + 39.92 + 44.94 = 107.86, kanceliarija 44.50 + 45.00 = 89.50.',
+ 'Abėcėlės tvarka: kanceliarija, maistas.',
+ 'Vertingiausia: 23.00 → 44.50 → (39.92 mažiau) → 45.00 → (44.94 mažiau). Rasiklis 45.00.'
+],
+P34: [
+ 'Lentelė: <code>v[0] = {Ona, 950}</code>, <code>v[1] = {Jonas, 870}</code>, <code>v[2] = {Ruta, 870}</code>, <code>v[3] = {Tomas, 600}</code>. Naujas – Ieva 870.',
+ 'Vieta: pirmas indeksas, kurio <code>v[i].taskai &lt; 870</code> – tai <code>i = 3</code> (visi, turintys ne mažiau, lieka priekyje).',
+ 'Įterpiame: elementus nuo galo pastumiame per vieną (<code>v[4] = v[3]</code>), o <code>v[3] = {Ieva, 870}</code>. Lentelėje 5 žaidėjai.',
+ 'Paskutinis <code>v[4]</code> – Tomas – išbraukiamas, lieka 4.'
+],
+P35: [
+ 'Nuskaitome <code>a = 7</code>, <code>b = −2</code>, <code>c = 12</code>.',
+ 'Didžiausias: <code>mx = a</code> (7); <code>b &gt; mx</code>? ne; <code>c &gt; mx</code>? taip → <code>mx = 12</code>.',
+ 'Vidurkis: (7 + (−2) + 12) / 3.0 = 17 / 3.0 = 5.666… → 5.67. Jei dalytume iš 3 (sveikojo), gautume 5.'
+],
+P36: [
+ 'Monetos masyve: <code>m[0] = 200</code>, <code>m[1] = 100</code>, <code>m[2] = 50</code>, <code>m[3] = 20</code>, <code>m[4] = 10</code>, <code>m[5] = 5</code>, <code>m[6] = 2</code>, <code>m[7] = 1</code>.',
+ 'Kiekvienai monetai: <code>kiek = suma / m[i]</code>, <code>suma = suma % m[i]</code>.',
+ '387 / <code>m[0]</code> = 1, lieka 187; 187 / <code>m[1]</code> = 1, lieka 87; 87 / 50 = 1, lieka 37; 37 / 20 = 1, lieka 17; 17 / 10 = 1, lieka 7; 7 / 5 = 1, lieka 2; 2 / 2 = 1, lieka 0; <code>m[7]</code> – 0 (nerašoma).',
+ 'Iš viso monetų: 7.'
+],
+P37: [
+ 'Nuskaitome <code>km = 12</code>, <code>min = 18</code>, <code>naktis = 1</code>.',
+ 'Kaina: 2.50 + 12 · 0.80 + 18 · 0.20 = 2.50 + 9.60 + 3.60 = 15.70.',
+ 'Naktis: 15.70 · 1.2 = 18.84.',
+ 'Tikriname minimumą: 18.84 ≥ 5, todėl kaina nekeičiama.'
+],
+P44: [
+ 'Laikus paverčiame minutėmis nuo paros pradžios: išvykimas 22 · 60 + 45 = 1365, atvykimas 1 · 60 + 10 = 70.',
+ 'Atvykimas mažesnis už išvykimą – kelionė perėjo per vidurnaktį, todėl pridedame parą: 70 + 1440 = 1510.',
+ 'Trukmė: 1510 − 1365 = 145 min.',
+ 'Formatas h:mm: 145 / 60 = 2, 145 % 60 = 25 → 2:25.'
+],
+P38: [
+ 'Ciklas cikle: išorinis <code>i</code> nuo 1 iki <code>n</code> (eilutės), vidinis <code>j</code> nuo 1 iki <code>n</code> (stulpeliai), išvedame <code>i * j</code>.',
+ 'i = 1: 1 2 3 4; i = 2: 2 4 6 8; i = 3: 3 6 9 12; i = 4: 4 8 12 16.',
+ 'Lyginiai (<code>i * j % 2 == 0</code>): 1 eilutėje 2, 2 eilutėje 4, 3 eilutėje 2, 4 eilutėje 4 → 12.'
+],
+P43: [
+ 'Kol <code>n != 1</code>: jei <code>n</code> lyginis – <code>n = n / 2</code>, kitaip <code>n = 3 · n + 1</code>; kaskart skaičiuojame žingsnį ir tikriname didžiausią.',
+ '6 → 3 (lyginis) → 10 (3 · 3 + 1) → 5 → 16 → 8 → 4 → 2 → 1.',
+ 'Veiksmų 8, didžiausias narys 16.'
+],
+P39: [
+ 'Funkcija <code>Pirminis(x)</code>: jei <code>x &lt; 2</code> – ne; kitaip tikriname daliklius <code>d</code> nuo 2, kol <code>d · d &lt;= x</code>; radus <code>x % d == 0</code> – ne pirminis.',
+ 'Tikriname x nuo 10 iki 30: 11 ✓, 13 ✓, 15 = 3 · 5 ✗, 17 ✓, 19 ✓, 21 = 3 · 7 ✗, 23 ✓, 25 = 5 · 5 ✗, 27 = 3 · 9 ✗, 29 ✓ (lyginiai iškart atkrinta).',
+ 'Pirminiai: 11 13 17 19 23 29, kiekis 6.'
+],
+P40: [
+ 'Funkcija <code>Atvirkscias(x)</code>: <code>r = 0</code>; kol <code>x &gt; 0</code>: <code>r = r · 10 + x % 10</code>, <code>x = x / 10</code>.',
+ '450: r = 0 (x = 45), r = 5 (x = 4), r = 54 (x = 0) → 54 ≠ 450 → ne.',
+ '12321 → 12321 – taip; 7 → 7 – taip; 1221 → 1221 – taip.',
+ 'Palindromų 3.'
+],
+P41: [
+ 'Masyvas: <code>a[0] = 1</code>, <code>a[1] = 2</code>, <code>a[2] = 3</code>, <code>a[3] = 4</code>, <code>a[4] = 5</code>; <code>k = 2</code>.',
+ 'Atvirkščiai: išvedame <code>a[n − 1 − i]</code>, kai i = 0, 1, …: <code>a[4] a[3] a[2] a[1] a[0]</code> = 5 4 3 2 1.',
+ 'Poslinkis: <code>b[(i + k) % n] = a[i]</code>. <code>b[2] = 1</code>, <code>b[3] = 2</code>, <code>b[4] = 3</code>, <code>b[0] = 4</code> (nes (3 + 2) % 5 = 0), <code>b[1] = 5</code>.',
+ 'Išvedame <code>b[0..4]</code>: 4 5 1 2 3.'
+],
+P42: [
+ 'Dažnių masyvas <code>d[11] = {0}</code>: <code>d[p]</code> – kiek kartų pasitaikė pažymys <code>p</code>.',
+ 'Kiekvienam pažymiui <code>d[p]++</code>: po visų – <code>d[10] = 1</code>, <code>d[9] = 3</code>, <code>d[7] = 3</code>, <code>d[6] = 1</code>, kiti 0.',
+ 'Ciklu <code>p</code> nuo 10 iki 1 išvedame tik tuos, kurių <code>d[p] &gt; 0</code>.',
+ 'Dažniausias: einant nuo 10 žemyn ir keičiant tik kai <code>d[p] &gt; d[geriausias]</code>, lieka 9 (7 turi tiek pat, bet ne daugiau). Taip automatiškai gaunamas didesnis pažymys.'
+],
+P45: [
+ 'Sąlyga: <code>(m % 4 == 0 &amp;&amp; m % 100 != 0) || m % 400 == 0</code>.',
+ '2024 % 4 = 0, 2024 % 100 = 24 ≠ 0 → keliamieji, dienų 366.',
+ 'Palyginimui: 1900 dalijasi iš 100, bet ne iš 400 – nekeliamieji (365); 2000 dalijasi iš 400 – keliamieji.'
+],
+P46: [
+ 'Ciklas <code>for (int i = 2; i &lt;= n; i += 2)</code> pereina tik lyginius skaičius.',
+ 'n = 9: i = 2, 4, 6, 8 → kiekis 4, suma 2 + 4 + 6 + 8 = 20.'
+],
+P47: [
+ 'Išorinis ciklas <code>i</code> nuo 1 iki <code>n</code>, vidinis <code>j</code> nuo 1 iki <code>i</code> išveda <code>*</code>; po vidinio ciklo – nauja eilutė.',
+ 'n = 4: 1, 2, 3 ir 4 žvaigždutės. Iš viso 1 + 2 + 3 + 4 = 10 (arba n · (n + 1) / 2).'
+],
+P48: [
+ 'Žodžius skaitome ciklu <code>while (cin &gt;&gt; z)</code> (arba iš eilutės su <code>stringstream</code>).',
+ '<code>z = "vakare"</code> (6), <code>"upe"</code> (3), <code>"bega"</code> (4), <code>"per"</code> (3), <code>"miesta"</code> (6).',
+ 'Žodžių 5. Ilgiausias – pirmas 6 raidžių „vakare“ (keičiame tik kai <code>z.length() &gt; ilg</code>). Raidžių 6 + 3 + 4 + 3 + 6 = 22.'
+],
+P49: [
+ 'Masyvas: <code>a[0] = 152</code>, <code>a[1] = 168</code>, <code>a[2] = 160</code>, <code>a[3] = 168</code>, <code>a[4] = 149</code>. Sukeičiame, kai <code>a[j] &lt; a[j + 1]</code>.',
+ '1 perėjimas: <code>a[0] &lt; a[1]</code> → 168 152 160 168 149 (1); <code>a[1] &lt; a[2]</code> → 168 160 152 168 149 (2); <code>a[2] &lt; a[3]</code> → 168 160 168 152 149 (3); <code>a[3] &lt; a[4]</code>? ne.',
+ '2 perėjimas: <code>a[1] &lt; a[2]</code> (160 &lt; 168) → 168 168 160 152 149 (4). Kiti palyginimai sukeitimų nebeduoda.',
+ 'Rezultatas: 168 168 160 152 149, sukeitimų 4.'
+],
+P50: [
+ 'Funkcija: <code>long long r = 1; for (int i = 0; i &lt; n; i++) r = r * a;</code>',
+ '2¹⁰: r = 2, 4, 8, …, 1024.',
+ '(−3)³: r = −3, 9, −27.',
+ '5⁰: ciklas nevykdomas nė karto, lieka r = 1.'
+],
+P51: [
+ 'Masyvas: <code>a[0] = 4</code>, <code>a[1] = −2</code>, <code>a[2] = 0</code>, <code>a[3] = 7</code>, <code>a[4] = −5</code>, <code>a[5] = 3</code>.',
+ 'Teigiami – <code>a[i] &gt; 0</code>: <code>a[0]</code>, <code>a[3]</code>, <code>a[5]</code> → 3 (nulis nėra teigiamas).',
+ 'Vidurkis: (4 + 7 + 3) / 3.0 = 14 / 3.0 = 4.666… → 4.67.'
+],
+P52: [
+ 'Masyvas: <code>t[0..7] = 3 5 7 7 2 4 6 8</code>. Kintamieji: <code>dab</code> – dabartinės atkarpos ilgis, <code>geriaus</code> ir <code>prad</code>.',
+ '<code>t[1] &gt; t[0]</code> → dab = 2; <code>t[2] &gt; t[1]</code> → dab = 3 → geriaus = 3, prad = 1. <code>t[3] = t[2]</code> – kilimas nutrūksta, dab = 1.',
+ '<code>t[4] = 2 &lt; 7</code> → dab = 1 (atkarpa prasideda 5-ąją dieną). <code>t[5]</code>, <code>t[6]</code>, <code>t[7]</code> kyla → dab = 2, 3, 4.',
+ '4 &gt; 3 → geriaus = 4, prad = 5. Keičiama tik kai griežtai ilgesnė, todėl esant lygioms lieka ankstyvesnė.'
+],
+P53: [
+ 'Masyvas: <code>a[0..6] = 80 95 70 95 80 60 80</code>.',
+ '1 ciklas: didžiausia reikšmė <code>mx = 95</code>.',
+ '2 ciklas: didžiausia tarp <code>a[i] &lt; 95</code> – 80 (tai antra skirtinga reikšmė).',
+ '3 ciklas: kiek <code>a[i] == 80</code> – <code>a[0]</code>, <code>a[4]</code>, <code>a[6]</code> → 3. Jei visi lygūs 95, antros reikšmės nebūtų.'
+],
+P54: [
+ 'Masyvas: <code>a[0] = 2</code>, <code>a[1] = 5</code>, <code>a[2] = 8</code>, <code>a[3] = 8</code>, <code>a[4] = 11</code>, <code>a[5] = 20</code>; <code>x = 8</code>.',
+ 'Vieta: <code>pos</code> – kiek elementų ≤ 8 → 4. Taigi x bus <code>a[4]</code> (vieta nuo 1 – 5).',
+ 'Pastumiame nuo galo: <code>a[6] = a[5]</code> (20), <code>a[5] = a[4]</code> (11). Tada <code>a[4] = 8</code>, <code>n = 7</code>.',
+ 'Rezultatas: 2 5 8 8 8 11 20. Pastumti būtina nuo galo, kitaip reikšmės būtų perrašytos.'
+],
+P55: [
+ 'Masyvas: <code>a[0..7] = 4 7 4 4 1 9 4 2</code>, <code>x = 4</code>. Naudojame antrą indeksą <code>m</code> – kur rašyti likusį elementą.',
+ '<code>a[0] = 4</code> – praleidžiame; <code>a[1] = 7</code> → <code>a[0] = 7</code>, m = 1; <code>a[2]</code>, <code>a[3]</code> – praleidžiame; <code>a[4] = 1</code> → <code>a[1] = 1</code>, m = 2.',
+ '<code>a[5] = 9</code> → <code>a[2] = 9</code>, m = 3; <code>a[6]</code> – praleidžiame; <code>a[7] = 2</code> → <code>a[3] = 2</code>, m = 4.',
+ 'Pašalinta: <code>n − m</code> = 8 − 4 = 4. Likęs masyvas <code>a[0..3]</code>: 7 1 9 2.'
+],
+P56: [
+ 'Du lygiagretūs masyvai: <code>v[0] = "Tomas", t[0] = 78</code>; <code>v[1] = "Ieva", t[1] = 91</code>; <code>v[2] = "Agne", t[2] = 78</code>; <code>v[3] = "Lukas", t[3] = 60</code>; <code>v[4] = "Benas", t[4] = 91</code>.',
+ 'Rikiuojant sukeičiame <b>abu</b> masyvus kartu: <code>swap(t[i], t[j]); swap(v[i], v[j]);</code> – kitaip vardai „atsiskirtų“ nuo taškų.',
+ 'Sąlyga: <code>t[j] &gt; t[i]</code> arba (<code>t[j] == t[i]</code> ir <code>v[j] &lt; v[i]</code>).',
+ 'Rezultatas: Benas 91, Ieva 91, Agne 78, Tomas 78, Lukas 60. Vieta = indeksas + 1.'
+],
+P57: [
+ 'Žodį tikriname raidė po raidės: <code>z[i]</code> yra balsė, jei ji viena iš <code>a e i o u y</code>.',
+ '„vaikai“: <code>z[1] = a</code>, <code>z[2] = i</code>, <code>z[4] = a</code>, <code>z[5] = i</code> → 4 balsės. „zaidzia“: a, i, i, a → 4. „kieme“: i, e, e → 3.',
+ 'Balsių 4 + 4 + 3 = 11; raidžių 6 + 7 + 5 = 18; priebalsių 18 − 11 = 7.',
+ 'Daugiausia balsių: 4 – pirmasis tokio skaičiaus žodis „vaikai“ (keičiame tik kai griežtai daugiau).'
+],
+P58: [
+ 'Kol <code>x &gt; 0</code>: liekaną <code>x % 2</code> pridedame eilutės <b>priekyje</b> (<code>s = char(\'0\' + x % 2) + s</code>), <code>x = x / 2</code>.',
+ '13: liekana 1 (x = 6) → „1“; 0 (x = 3) → „01“; 1 (x = 1) → „101“; 1 (x = 0) → „1101“. Vienetų 3.',
+ '0: ciklas nevykdomas, todėl atskirai rašome „0“ ir 0 vienetų.',
+ '64: šešios liekanos 0 ir paskutinė 1 → „1000000“, vienas vienetas.'
+],
+P59: [
+ 'Pagal pseudokodą masyvas numeruojamas nuo 1: <code>a[1] = 3</code>, <code>a[2] = 8</code>, <code>a[3] = 12</code>, <code>a[4] = 15</code>, <code>a[5] = 21</code>, <code>a[6] = 30</code>, <code>a[7] = 42</code> (C++ kalboje skaitome nuo <code>a[1]</code>, o <code>a[0]</code> nenaudojame).',
+ 'x = 21: k = 1, d = 7 → v = 4, <code>a[4] = 15 &lt; 21</code> → k = 5; v = 6, <code>a[6] = 30 &gt; 21</code> → d = 5; v = 5, <code>a[5] = 21</code> – rasta. Žingsnių 3, vieta 5.',
+ 'x = 3: v = 4 (15 &gt; 3) → d = 3; v = 2 (<code>a[2] = 8 &gt; 3</code>) → d = 1; v = 1, <code>a[1] = 3</code> – rasta per 3 žingsnius.',
+ 'x = 10: v = 4 (15 &gt; 10) → d = 3; v = 2 (8 &lt; 10) → k = 3; v = 3 (<code>a[3] = 12 &gt; 10</code>) → d = 2. Dabar k &gt; d – nerasta: 10 0 3.'
+],
+P60: [
+ 'Žodis simetriškas, jei kiekvienam <code>i &lt; ilgis / 2</code> galioja <code>s[i] == s[ilgis − 1 − i]</code>.',
+ '„savas“: <code>s[0] = s[4]</code> (s), <code>s[1] = s[3]</code> (a) → TAIP. „upe“: <code>s[0] = u</code>, <code>s[2] = e</code> → NE.',
+ '„sulus“: s = s, u = u → TAIP. „abba“: <code>s[0] = s[3]</code>, <code>s[1] = s[2]</code> → TAIP.',
+ 'Simetriškų 3.'
+],
+P61: [
+ 'Nuskaitome <code>dabar = 2026</code> ir <code>gimimo = 2013</code>.',
+ 'Amžius: 2026 − 2013 = 13.',
+ 'Po 10 metų: 13 + 10 = 23.'
+],
+P62: [
+ 'Pradžioje <code>suma = 0</code>; ciklas <code>for (int i = 1; i &lt;= n; i++) suma += i;</code>',
+ 'Suma po kiekvieno žingsnio: 1, 3, 6, 10, 15, 21, 28, 36, 45, 55.',
+ 'Patikrinti galima formule n · (n + 1) / 2 = 10 · 11 / 2 = 55.'
+],
+P63: [
+ 'Ciklas <code>i</code> nuo 1 iki 10: <code>cout &lt;&lt; k &lt;&lt; " x " &lt;&lt; i &lt;&lt; " = " &lt;&lt; k * i &lt;&lt; endl;</code>',
+ 'k = 7: 7 x 1 = 7, 7 x 2 = 14, …, 7 x 10 = 70 – iš viso 10 eilučių.'
+],
+P64: [
+ 'Pirmąjį skaičių laikome didžiausiu: <code>mx = 4</code>, <code>vieta = 1</code> (pradėti nuo <code>mx = 0</code> negalima – visi skaičiai galėtų būti neigiami).',
+ '2-as: −2 – ne didesnis. 3-ias: 9 &gt; 4 → <code>mx = 9</code>, <code>vieta = 3</code>. 4-as: 3 – ne. 5-as: 9 – lygus, bet ne didesnis, vieta lieka 3.',
+ 'Didžiausias 9, vieta 3.'
+],
+P65: [
+ '<code>suma = 0, sav = 0</code>; <code>while (suma &lt; t) { suma += kas_savaite; sav++; }</code>',
+ 'Po savaičių: 15, 30, 45, 60, 75, 90, 105. Kai suma 105 ≥ 100, ciklas baigiasi – 7 savaitės.',
+ 'Liks: 105 − 100 = 5 €.'
+],
+P66: [
+ 'Kol <code>x &gt; 0</code>: paskutinis skaitmuo <code>x % 10</code>, tada <code>x = x / 10</code>; skaičiuojame skaitmenų kiekį ir sumą.',
+ '4071: 1 (x = 407), 7 (x = 40), 0 (x = 4), 4 (x = 0).',
+ 'Skaitmenų 4, suma 1 + 7 + 0 + 4 = 12.'
+],
+P67: [
+ 'Kiekvienam matavimui: <code>if (t &lt; 18)</code> SALTA, <code>else if (t &gt; 26)</code> KARSTA, <code>else</code> GERAI.',
+ '17 → SALTA; 20 → GERAI; 26 → GERAI (26 nėra daugiau nei 26); 27 → KARSTA; 18 → GERAI.',
+ 'Signalas – kai būsena ne GERAI: 17 ir 27 → 2.'
+],
+P68: [
+ 'Saugome ankstesnę reikšmę <code>pries</code> (pradžioje 0). Žingsnis, kai <code>r &gt; 600 &amp;&amp; pries &lt;= 600</code>.',
+ '300 – ne; 650 (prieš 300) – 1 žingsnis; 700 (prieš 650 &gt; 600) – ne; 400 – ne; 610 (prieš 400) – 2 žingsnis; 200 – ne; 900 (prieš 200) – 3 žingsnis; 950 (prieš 900) – ne.',
+ 'Žingsnių 3. Didžiausia reikšmė 950.'
+],
+P69: [
+ 'Lempos būsena <code>bool dega = false</code>. Jei <code>r &lt; 300</code> ir lempa nedega – įjungiame (<code>ijungimu++</code>); jei <code>r &gt; 500</code> – išjungiame. Po to, jei dega, <code>dege++</code>.',
+ '800 – išjungta. 250 – įjungiama (1), dega (1). 400 – nekeičiama, dega (2). 600 – išjungiama.',
+ '290 – įjungiama (2), dega (3). 280 – jau dega, dega (4). 900 – išjungiama.',
+ 'Įjungimų 2, degė per 4 matavimus.'
+],
+P70: [
+ 'Laistoma, kai drėgmė &lt; 40. Skaičiuojame visas tokias valandas ir dabartinę atkarpą <code>dab</code> (nelaistant – <code>dab = 0</code>).',
+ '45 – ne (dab = 0); 38 – taip (1, dab = 1); 35 – taip (2, dab = 2); 50 – ne (dab = 0); 30 (3, dab = 1); 20 (4, dab = 2); 39 (5, dab = 3); 60 – ne; 10 (6, dab = 1).',
+ 'Laistyta 6 valandas, ilgiausia atkarpa 3.'
+],
+P71: [
+ 'Masyvas: <code>p[0] = 8</code>, <code>p[1] = 10</code>, <code>p[2] = 7</code>, <code>p[3] = 9</code>, <code>p[4] = 6</code>.',
+ 'Suma 40, vidurkis 40 / 5.0 = 8.00.',
+ 'Didžiausias: pradedame nuo <code>p[0]</code> ir lyginame su kitais → <code>p[1] = 10</code>. Mažiausias → <code>p[4] = 6</code>.'
+],
+P72: [
+ 'Masyvas: <code>z[0] = "suo"</code>, <code>z[1] = "katinas"</code>, <code>z[2] = "pele"</code>, <code>z[3] = "suo"</code>, <code>z[4] = "antis"</code>, <code>z[5] = "suo"</code>.',
+ 'Lyginame <code>z[i] == ieskomas</code>: sutampa <code>z[0]</code>, <code>z[3]</code>, <code>z[5]</code> → 3 kartai.',
+ 'Pirma vieta: pradžioje <code>pirma = 0</code>; radus pirmą kartą (<code>pirma == 0</code>) įrašome <code>i + 1</code> = 1.'
+],
+P73: [
+ 'Masyvas: <code>a[0] = 3</code>, <code>a[1] = 8</code>, <code>a[2] = 6</code>, <code>a[3] = 1</code>, <code>a[4] = 10</code>.',
+ 'Ciklas nuo galo: <code>for (int i = n − 1; i &gt;= 0; i--)</code> → <code>a[4] a[3] a[2] a[1] a[0]</code> = 10 1 6 8 3.',
+ 'Lyginiai (<code>a[i] % 2 == 0</code>): 8, 6, 10 → 3.'
+],
+P74: [
+ 'Ciklas cikle: eilutės <code>i</code> nuo 1 iki 4, stulpeliai <code>j</code> nuo 1 iki 6.',
+ 'Kraštas, jei <code>i == 1 || i == eil || j == 1 || j == stulp</code> → <code>*</code>, kitaip <code>.</code>.',
+ 'Žvaigždučių: dvi pilnos eilutės 6 + 6 ir dvi vidurinės po 2 → 16.'
+],
+P75: [
+ 'Masyvas: <code>a[0..4] = 5 1 4 2 8</code>. Sukeičiame, kai <code>a[j] &gt; a[j + 1]</code>.',
+ '1 perėjimas: 5 ↔ 1 → 1 5 4 2 8 (1); 5 ↔ 4 → 1 4 5 2 8 (2); 5 ↔ 2 → 1 4 2 5 8 (3); 5 ir 8 – ne.',
+ '2 perėjimas: 1 ir 4 – ne; 4 ↔ 2 → 1 2 4 5 8 (4). Toliau sukeitimų nebėra.',
+ 'Rezultatas 1 2 4 5 8, sukeitimų 4.'
+],
+P76: [
+ 'Kiekvieną raidę keičiame: <code>s[i] = \'a\' + (s[i] − \'a\' + k) % 26</code>. Raidės numeris <code>s[i] − \'a\'</code> (a = 0, …, z = 25).',
+ '„zuikis“, k = 3: <code>s[0] = z</code> (25) → (25 + 3) % 26 = 2 → c; <code>s[1] = u</code> (20) → 23 → x; <code>s[2] = i</code> (8) → 11 → l; <code>s[3] = k</code> (10) → 13 → n; <code>s[4] = i</code> → l; <code>s[5] = s</code> (18) → 21 → v.',
+ 'Šifras: cxlnlv.',
+ 'Iššifruojant: <code>(s[i] − \'a\' − k + 26) % 26</code>; + 26 reikia, kad liekana nebūtų neigiama.'
+],
+P77: [
+ 'Kasmet: <code>s = s + s * p / 100</code> (s – <code>double</code>).',
+ '1 metai: 1000 + 40 = 1040.00. 2 metai: 1040 + 41.60 = 1081.60. 3 metai: 1081.60 + 43.264 = 1124.864 → 1124.86.',
+ 'Apvalinama tik išvedant (<code>setprecision(2)</code>), o skaičiuojant naudojama tiksli reikšmė.'
+],
+P78: [
+ 'Ciklas: <code>h = h * k / 100</code>, skaičiuojame atšokimus ir išvedame aukštį; kartojame, kol <code>h &gt;= 0.1</code>.',
+ '1: 3 · 0.4 = 1.20; 2: 0.48; 3: 0.192 → 0.19; 4: 0.0768 → 0.08.',
+ 'Ketvirtasis atšokimas jau žemesnis nei 0,1 m – jį išvedame ir baigiame. Atšokimų 4.'
+],
+P79: [
+ 'Kasmet: <code>prieaugis = z * p / 100</code> (sveikoji dalyba), <code>z += prieaugis</code>; jei <code>z &gt; r</code>, tai <code>z = r</code>.',
+ '1 m.: 40 · 30 / 100 = 12 → 52. 2 m.: 1560 / 100 = 15 → 67. 3 m.: 2010 / 100 = 20 → 87.',
+ '4 m.: 2610 / 100 = 26 → 113 &gt; 100 → 100. Riba pasiekta pirmą kartą – įsimename 4 (tik jei dar neįsiminta).',
+ '5 m.: 30 → 130 → 100.'
+],
+P80: [
+ 'Pradžia: nesirgę 100 − 2 = 98, serga 2, pasveikę 0.',
+ '1 d.: nauji 2 · 50 / 100 = 1, pasveiksta 2 / 5 = 0 → 97, 3, 0.',
+ '2 d.: nauji 3 · 50 / 100 = 1, pasveiksta 0 → 96, 4, 0. 3 d.: nauji 2, pasveiksta 0 → 94, 6, 0.',
+ '4 d.: nauji 6 · 50 / 100 = 3, pasveiksta 6 / 5 = 1 → 91, 6 + 3 − 1 = 8, 1.',
+ 'Nauji ir pasveikę skaičiuojami iš dienos <b>pradžios</b> reikšmių – todėl pirmiau apskaičiuojame abu, tik tada keičiame kintamuosius. Daugiausia sergančių 8.'
+]
+};
+const whyHTML = t => EXPL[t.id] ? `<ol class="wsteps">${EXPL[t.id].map(s => `<li>${s}</li>`).join('')}</ol>` : `<p>${esc(t.explain)}</p>`;
+
 // ===== Programa =====
 {
 let KEY = 'vbe-informatika-v1';
@@ -12600,7 +13218,7 @@ function taskHTML(t) {
   return `<article class="task" id="task-${t.id}">
   ${taskCondHTML(t)}${typeof thLinksHTML === 'function' ? thLinksHTML(t, MODS.find(x => x.id === t.mod)) : ''}
   <h4 class="tsub">Pavyzdys</h4>${ioBoxHTML(t, ioMode(t))}
-  <div class="why"><h4>Kaip gaunamas rezultatas</h4><p>${esc(t.explain)}</p></div>
+  <div class="why"><h4>Kaip gaunamas rezultatas – žingsnis po žingsnio</h4>${whyHTML(t)}</div>
   <div class="hints">${t.hints.map((h, i) => `<details${i ? ' hidden' : ''}><summary>${i + 1} užuomina</summary><p>${esc(h)}</p></details>`).join('')}</div>
   ${checkerHTML(t)}${t.sol ? `<div class="solbox">${solHTML(t)}</div>` : ''}<div class="row"><button type="button" data-rv>Pateikti visą programą vertinti →</button><span class="muted">Įvertins kodą pagal egzamino kriterijus ir parašys komentarus.</span></div></article>`;
 }
