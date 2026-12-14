@@ -1127,7 +1127,7 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const plur = (n, a, b, c) => { const t = n % 10, h = n % 100; return t === 1 && h !== 11 ? a : t >= 2 && (h < 12 || h > 19) ? b : c; };
 const nums = s => s.trim().split(/\s+/).filter(Boolean).map(Number);
 
-// ---------- Scratch tipo blokai (5–8 klasės) ----------
+// ---------- Scratch tipo blokai (5–6 klasės) ----------
 // Tekstas: viena eilutė – vienas blokas, vidiniai blokai atitraukiami 2 tarpais.
 const BLKCAT = [[/^(kai |pradžioje)/, 'ev'], [/^(kartoti|visada|jei |kitu atveju|laukti|sustabdyti)/, 'ctl'], [/^(eiti|pasukti|nustatyti (x|y|kryptį)|pakeisti (x|y)|nueiti)/, 'mot'], [/^(sakyti|galvoti|rodyti|slėpti|kitas kostiumas|keisti kostiumą)/, 'look'], [/^(groti)/, 'snd'], [/^(pieštuk|nuleisti|pakelti|išvalyti)/, 'pen'], [/^(apibrėžti|bloką)/, 'my'], [/^(nustatyti|pakeisti|pridėti|ištrinti)/, 'var'], [/^(paklausti)/, 'sens']];
 function blocksHTML(src) {
@@ -2476,8 +2476,8 @@ MODS.push({
 });
 
 // ===== 7–8 klasės (pagal Informatikos bendrąją programą, 7–8 klasių koncentras) =====
-GLEDE.g7 = 'Skaičiuoklė ir diagramos, kintamieji ir ciklai su sąlyga blokinėse programose, skaičiavimo sistemos ir kodavimas, įrenginiai ir apsauga nuo virusų.';
-GLEDE.g8 = 'Šaltinių patikimumas ir pristatymai, sudėtingesnės programos su sąrašais, šifravimo metodai ir duomenų sąryšiai, grupinis bendravimas ir saugus darbas.';
+GLEDE.g7 = 'Skaičiuoklė ir diagramos, pirmosios C++ programos su kintamaisiais ir ciklais, skaičiavimo sistemos ir kodavimas, įrenginiai ir apsauga nuo virusų.';
+GLEDE.g8 = 'Šaltinių patikimumas ir pristatymai, C++ programos su masyvais, šifravimo metodai ir duomenų sąryšiai, grupinis bendravimas ir saugus darbas.';
 
 MODS.push({
   id: 'g7a', part: 'g7', w: 25, short: 'Skaičiuoklė', title: 'Skaičiuoklė: lentelės, formulės ir diagramos',
@@ -5408,7 +5408,414 @@ int main() {
 }
 );
 
-// ===== Blokinio programavimo užduotys 5–8 klasėms (Scratch, MakeCode) – po 10 kiekvienai klasei =====
+// ===== C++ užduotys 7–8 klasėms (7–12 klasėse programuojama C++ kalba) =====
+const t8n = s => s.trim().split(/\s+/).map(Number);
+const t8f2 = x => { const k = Math.abs(x) * 100; if (Math.abs(k - Math.floor(k) - 0.5) < 1e-7) throw 'tie'; return x.toFixed(2); };
+const T8W = 'katinas suo pele arklys karve zasis antis triusis lapė vilkas'.replace('ė', 'e').split(' ');
+const T8SRC = (body, inc = '') => `#include <fstream>${inc}
+using namespace std;
+
+int main() {
+    ifstream fin("Duomenys.txt");
+    ofstream fout("Rezultatai.txt");
+${body}
+    return 0;
+}`;
+TASKS.push(
+// ---------- 7 klasė: kintamieji, ciklai, derinimas (g7b) ----------
+{ id: 'P61', mod: 'g7b', io: 'con', lvl: 1, title: 'Kiek metų bus?', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedami du sveikieji skaičiai: šie metai ir tavo gimimo metai. Išveskite <code>Dabar: </code> ir kiek tau metų šiemet (jei gimtadienis jau buvo), kitoje eilutėje – <code>Po 10 metu: </code> ir kiek metų bus po dešimties metų.</p>
+<p><b>Ribojimai.</b> 2000 ≤ gimimo metai &lt; šie metai ≤ 2100.</p>`,
+  sample: `2026 2013`, explain: '2026 − 2013 = 13 metų; po 10 metų bus 13 + 10 = 23.',
+  hints: ['Du sveikieji skaičiai: int siemet, gimimo; cin >> siemet >> gimimo;', 'Amžius = šie metai − gimimo metai.', 'Tekstą ir skaičių išvesk kartu: cout << "Dabar: " << amzius << endl;'],
+  solve(i) { const [a, b] = t8n(i); return `Dabar: ${a - b}\nPo 10 metu: ${a - b + 10}`; },
+  gen() { const a = rnd(2010, 2100); return `${a} ${rnd(2000, a - 1)}`; },
+  sol: T8SRC(`    int siemet, gimimo;
+    fin >> siemet >> gimimo;
+    int amzius = siemet - gimimo;
+    fout << "Dabar: " << amzius << endl;
+    fout << "Po 10 metu: " << amzius + 10 << endl;`) },
+{ id: 'P62', mod: 'g7b', io: 'con', lvl: 1, title: 'Suma nuo 1 iki n', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedamas natūralusis skaičius <i>n</i>. Ciklu apskaičiuokite sumą 1 + 2 + … + <i>n</i> ir išveskite <code>Suma: </code> ir sumą.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 10 000.</p>`,
+  sample: `10`, explain: '1 + 2 + 3 + … + 10 = 55.',
+  hints: ['Pradžioje suma = 0.', 'Ciklas for (int i = 1; i <= n; i++) ir jame suma = suma + i;', 'Didžiausia suma 50 005 000 – telpa į int.'],
+  solve(i) { const n = +i.trim(); return 'Suma: ' + n * (n + 1) / 2; },
+  gen(big) { return String(big ? rnd(1000, 10000) : rnd(1, 30)); },
+  sol: T8SRC(`    int n;
+    fin >> n;
+    int suma = 0;
+    for (int i = 1; i <= n; i++) {
+        suma = suma + i;
+    }
+    fout << "Suma: " << suma << endl;`) },
+{ id: 'P63', mod: 'g7b', io: 'con', lvl: 1, title: 'Daugybos lentelė', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedamas skaičius <i>k</i>. Išveskite jo daugybos lentelę: 10 eilučių formatu <code>k x i = rezultatas</code>, kai <i>i</i> nuo 1 iki 10.</p>
+<p><b>Ribojimai.</b> 1 ≤ k ≤ 100.</p>`,
+  sample: `7`, explain: 'Eilutės: 7 x 1 = 7, 7 x 2 = 14, … , 7 x 10 = 70.',
+  hints: ['Ciklas for (int i = 1; i <= 10; i++).', 'Vienos eilutės išvedimas: cout << k << " x " << i << " = " << k * i << endl;'],
+  solve(i) { const k = +i.trim(); return Array.from({ length: 10 }, (_, j) => `${k} x ${j + 1} = ${k * (j + 1)}`).join('\n'); },
+  gen() { return String(rnd(1, 100)); },
+  sol: T8SRC(`    int k;
+    fin >> k;
+    for (int i = 1; i <= 10; i++) {
+        fout << k << " x " << i << " = " << k * i << endl;
+    }`) },
+{ id: 'P64', mod: 'g7b', io: 'con', lvl: 2, title: 'Didžiausias skaičius', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Pirmoje eilutėje skaičių kiekis <i>n</i>, antroje – <i>n</i> sveikųjų skaičių. Raskite didžiausią skaičių ir kelintas jis įvestas (jei tokių keli – pirmojo numerį, numeruojama nuo 1). Išveskite <code>Didziausias: </code> ir skaičių, kitoje eilutėje – <code>Vieta: </code> ir numerį.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 100; −1000 ≤ skaičiai ≤ 1000.</p>`,
+  sample: `5
+4 -2 9 3 9`, explain: 'Didžiausias skaičius 9. Pirmą kartą jis įvestas trečias.',
+  hints: ['Pirmą skaičių iškart laikyk didžiausiu: max = pirmas, vieta = 1.', 'Kitus skaitykite cikle ir lyginkite: if (x > max) { max = x; vieta = i; }', 'Griežtas > palieka pirmąjį iš lygių.'],
+  solve(i) { const v = t8n(i), a = v.slice(1, 1 + v[0]); const m = Math.max(...a); return `Didziausias: ${m}\nVieta: ${a.indexOf(m) + 1}`; },
+  gen(big) { const n = big ? rnd(50, 100) : rnd(1, 8); return n + '\n' + Array.from({ length: n }, () => rnd(-20, 20) * (big ? 50 : 1)).join(' '); },
+  sol: T8SRC(`    int n, x;
+    fin >> n >> x;                 // pirmas skaičius
+    int max = x, vieta = 1;
+    for (int i = 2; i <= n; i++) {
+        fin >> x;
+        if (x > max) {
+            max = x;
+            vieta = i;
+        }
+    }
+    fout << "Didziausias: " << max << endl;
+    fout << "Vieta: " << vieta << endl;`) },
+{ id: 'P65', mod: 'g7b', io: 'con', lvl: 2, title: 'Taupyklė', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Norima sutaupyti <i>t</i> eurų, kas savaitę į taupyklę dedant po <i>s</i> eurų. Ciklu <code>while</code> suskaičiuokite, per kiek savaičių bus sutaupyta bent <i>t</i> eurų. Išveskite <code>Savaiciu: </code> ir savaičių skaičių, kitoje eilutėje – <code>Liks: </code> ir kiek eurų bus sutaupyta virš tikslo.</p>
+<p><b>Ribojimai.</b> 1 ≤ s ≤ 100; 1 ≤ t ≤ 10 000; skaičiai sveikieji.</p>`,
+  sample: `100 15`, explain: 'Po 6 savaičių – 90 €, po 7 – 105 €. Tikslas pasiektas per 7 savaites, liks 105 − 100 = 5 €.',
+  hints: ['Kintamieji: sutaupyta = 0, savaites = 0.', 'while (sutaupyta < t) { sutaupyta += s; savaites++; }', 'Likutis = sutaupyta − t.'],
+  solve(i) { const [t, s] = t8n(i); const w = Math.ceil(t / s); return `Savaiciu: ${w}\nLiks: ${w * s - t}`; },
+  gen() { return `${rnd(1, 2000)} ${rnd(1, 100)}`; },
+  sol: T8SRC(`    int t, s;
+    fin >> t >> s;
+    int sutaupyta = 0, savaites = 0;
+    while (sutaupyta < t) {
+        sutaupyta = sutaupyta + s;
+        savaites++;
+    }
+    fout << "Savaiciu: " << savaites << endl;
+    fout << "Liks: " << sutaupyta - t << endl;`) },
+{ id: 'P66', mod: 'g7b', io: 'con', lvl: 2, title: 'Skaitmenų suma', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedamas natūralusis skaičius. Raskite, kiek jis turi skaitmenų ir kokia jų suma. Skaitmenis atskirkite dalybos liekana <code>% 10</code> ir sveikąja dalyba <code>/ 10</code>. Išveskite <code>Skaitmenu: </code> ir kiekį, kitoje eilutėje – <code>Suma: </code> ir sumą.</p>
+<p><b>Ribojimai.</b> 1 ≤ skaičius ≤ 2 000 000 000.</p>`,
+  sample: `4071`, explain: 'Skaitmenys 4, 0, 7, 1 – jų 4, suma 4 + 0 + 7 + 1 = 12.',
+  hints: ['Paskutinis skaitmuo: x % 10. Jį „nukerpame“: x = x / 10;', 'Kartok, kol x > 0.', 'Kiekvieną kartą padidink skaitmenų skaitiklį ir pridėk skaitmenį prie sumos.'],
+  solve(i) { const s = i.trim(); return `Skaitmenu: ${s.length}\nSuma: ${[...s].reduce((a, c) => a + +c, 0)}`; },
+  gen(big) { return String(big ? rnd(1e8, 2e9) : rnd(1, 99999)); },
+  sol: T8SRC(`    int x;
+    fin >> x;
+    int kiek = 0, suma = 0;
+    while (x > 0) {
+        suma = suma + x % 10;   // paskutinis skaitmuo
+        x = x / 10;             // nukerpame jį
+        kiek++;
+    }
+    fout << "Skaitmenu: " << kiek << endl;
+    fout << "Suma: " << suma << endl;`) },
+// ---------- 7 klasė: fizinis programavimas – jutiklių duomenų apdorojimas (g7f) ----------
+{ id: 'P67', mod: 'g7f', io: 'con', lvl: 1, title: 'Termometras su signalu', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Mikrovaldiklis kas valandą matuoja temperatūrą klasėje. Pirmoje eilutėje matavimų skaičius <i>n</i>, antroje – temperatūros (sveikieji skaičiai). Kiekvienam matavimui išveskite eilutę: temperatūrą ir būseną – <code>SALTA</code>, jei mažiau nei 18 °C, <code>KARSTA</code>, jei daugiau nei 26 °C, kitaip <code>GERAI</code>. Paskutinėje eilutėje – <code>Signalu: </code> ir kiek kartų buvo SALTA arba KARSTA.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 48; −10 ≤ temperatūra ≤ 40.</p>`,
+  sample: `5
+17 20 26 27 18`, explain: '17 < 18 – SALTA; 20 ir 26 – GERAI (26 dar ne daugiau nei 26); 27 – KARSTA; 18 – GERAI. Signalų 2.',
+  hints: ['Trijų atvejų sąlyga: if (t < 18) … else if (t > 26) … else …', 'Signalų skaitiklį didink pirmose dviejose šakose.'],
+  solve(i) { const v = t8n(i), a = v.slice(1, 1 + v[0]); let s = 0; const o = a.map(t => { const b = t < 18 ? 'SALTA' : t > 26 ? 'KARSTA' : 'GERAI'; if (b !== 'GERAI') s++; return `${t} ${b}`; }); o.push('Signalu: ' + s); return o.join('\n'); },
+  gen(big) { const n = big ? rnd(30, 48) : rnd(1, 8); return n + '\n' + Array.from({ length: n }, () => rnd(14, 30)).join(' '); },
+  sol: T8SRC(`    int n, t, signalu = 0;
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        fin >> t;
+        if (t < 18) {
+            fout << t << " SALTA" << endl;
+            signalu++;
+        } else if (t > 26) {
+            fout << t << " KARSTA" << endl;
+            signalu++;
+        } else {
+            fout << t << " GERAI" << endl;
+        }
+    }
+    fout << "Signalu: " << signalu << endl;`) },
+{ id: 'P68', mod: 'g7f', io: 'con', lvl: 2, title: 'Žingsniamatis', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Judesio jutiklis kas akimirką pateikia pagreičio stiprumą. Žingsniu laikoma, kai reikšmė <b>pakyla virš</b> 600, nors prieš tai buvo ne didesnė už 600 (pirmoji reikšmė, didesnė už 600, irgi skaičiuojama žingsniu). Pirmoje eilutėje matavimų skaičius <i>n</i>, antroje – reikšmės. Išveskite <code>Zingsniu: </code> ir žingsnių skaičių, kitoje eilutėje – <code>Didziausia: </code> ir didžiausią reikšmę.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 1000; 0 ≤ reikšmė ≤ 2000.</p>`,
+  sample: `8
+300 650 700 400 610 200 900 950`, explain: '650 – žingsnis (prieš tai 300), 700 – tas pats žingsnis, 610 – naujas žingsnis (prieš tai 400), 900 – trečias. Žingsnių 3, didžiausia reikšmė 950.',
+  hints: ['Įsimink ankstesnę reikšmę kintamajame ankst (pradžioje 0).', 'Žingsnis: if (x > 600 && ankst <= 600) zingsniai++;', 'Ciklo pabaigoje: ankst = x;'],
+  solve(i) { const v = t8n(i), a = v.slice(1, 1 + v[0]); let p = 0, s = 0; for (const x of a) { if (x > 600 && p <= 600) s++; p = x; } return `Zingsniu: ${s}\nDidziausia: ${Math.max(...a)}`; },
+  gen(big) { const n = big ? rnd(300, 1000) : rnd(1, 10); return n + '\n' + Array.from({ length: n }, () => rnd(0, 1) ? rnd(100, 600) : rnd(560, 1200)).join(' '); },
+  sol: T8SRC(`    int n, x, ankst = 0, zingsniai = 0, didz = 0;
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        fin >> x;
+        if (x > 600 && ankst <= 600) {
+            zingsniai++;
+        }
+        if (x > didz) didz = x;
+        ankst = x;
+    }
+    fout << "Zingsniu: " << zingsniai << endl;
+    fout << "Didziausia: " << didz << endl;`) },
+{ id: 'P69', mod: 'g7f', io: 'con', lvl: 2, title: 'Automatinis apšvietimas', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Šviesos jutiklis pateikia reikšmes nuo 0 (tamsu) iki 1023 (labai šviesu). Lempa <b>įjungiama</b>, kai reikšmė mažesnė nei 300, ir <b>išjungiama</b>, kai reikšmė didesnė nei 500; tarpinėms reikšmėms lempa lieka tokia, kokia buvo. Pradžioje lempa išjungta. Pirmoje eilutėje <i>n</i>, antroje – <i>n</i> matavimų. Išveskite <code>Ijungimu: </code> ir kiek kartų lempa buvo įjungta, kitoje eilutėje – <code>Dege: </code> ir per kiek matavimų lempa degė.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 1000.</p>`,
+  sample: `7
+800 250 400 600 290 280 900`, explain: '250 – lempa įjungiama (1 kartas), dega; 400 – dega toliau; 600 – išjungiama; 290 – įjungiama (2 kartas), 280 – dega; 900 – išjungiama. Degė per 4 matavimus (250, 400, 290, 280).',
+  hints: ['Lempos būseną laikyk kintamajame bool dega = false;', 'if (!dega && x < 300) { dega = true; ijungimu++; } else if (dega && x > 500) dega = false;', 'Po šio patikrinimo: if (dega) dege++;'],
+  solve(i) { const v = t8n(i), a = v.slice(1, 1 + v[0]); let d = false, k = 0, c = 0; for (const x of a) { if (!d && x < 300) { d = true; k++; } else if (d && x > 500) d = false; if (d) c++; } return `Ijungimu: ${k}\nDege: ${c}`; },
+  gen(big) { const n = big ? rnd(200, 1000) : rnd(1, 10); return n + '\n' + Array.from({ length: n }, () => rnd(0, 1023)).join(' '); },
+  sol: T8SRC(`    int n, x, ijungimu = 0, dege = 0;
+    bool dega = false;
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        fin >> x;
+        if (!dega && x < 300) {
+            dega = true;
+            ijungimu++;
+        } else if (dega && x > 500) {
+            dega = false;
+        }
+        if (dega) dege++;
+    }
+    fout << "Ijungimu: " << ijungimu << endl;
+    fout << "Dege: " << dege << endl;`) },
+{ id: 'P70', mod: 'g7f', io: 'con', lvl: 3, title: 'Augalų laistymas', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Dirvos drėgmės jutiklis kas valandą matuoja drėgmę procentais. Jei drėgmė mažesnė nei 40 %, mikrovaldiklis tą valandą įjungia siurblį. Pirmoje eilutėje valandų skaičius <i>n</i>, antroje – drėgmės reikšmės. Išveskite <code>Laistyta valandu: </code> ir kiek valandų buvo laistoma, kitoje eilutėje – <code>Ilgiausiai be pertraukos: </code> ir ilgiausią iš eilės einančių laistymo valandų skaičių.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 200; 0 ≤ drėgmė ≤ 100.</p>`,
+  sample: `9
+45 38 35 50 30 20 39 60 10`, explain: 'Laistoma, kai 38, 35, 30, 20, 39, 10 – 6 valandos. Ilgiausia atkarpa iš eilės: 30, 20, 39 – 3 valandos.',
+  hints: ['Du skaitikliai: visų laistymo valandų ir dabartinės atkarpos ilgio.', 'Jei laistoma – atkarpa++, kitaip atkarpa = 0.', 'Po kiekvieno žingsnio palygink atkarpą su ilgiausia.'],
+  solve(i) { const v = t8n(i), a = v.slice(1, 1 + v[0]); let t = 0, c = 0, b = 0; for (const x of a) { if (x < 40) { t++; c++; } else c = 0; b = Math.max(b, c); } return `Laistyta valandu: ${t}\nIlgiausiai be pertraukos: ${b}`; },
+  gen(big) { const n = big ? rnd(100, 200) : rnd(1, 10); return n + '\n' + Array.from({ length: n }, () => rnd(15, 65)).join(' '); },
+  sol: T8SRC(`    int n, x, viso = 0, dabar = 0, ilg = 0;
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        fin >> x;
+        if (x < 40) {
+            viso++;
+            dabar++;
+        } else {
+            dabar = 0;
+        }
+        if (dabar > ilg) ilg = dabar;
+    }
+    fout << "Laistyta valandu: " << viso << endl;
+    fout << "Ilgiausiai be pertraukos: " << ilg << endl;`) },
+// ---------- 8 klasė: ciklas cikle, loginiai operatoriai, masyvai (g8b) ----------
+{ id: 'P71', mod: 'g8b', io: 'con', lvl: 1, title: 'Pažymių vidurkis', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Pirmoje eilutėje pažymių skaičius <i>n</i>, antroje – <i>n</i> pažymių (1–10). Išsaugokite juos masyve. Išveskite <code>Vidurkis: </code> ir vidurkį dviejų skaitmenų po kablelio tikslumu, kitoje eilutėje – <code>Geriausias: </code> ir didžiausią pažymį, trečioje – <code>Blogiausias: </code> ir mažiausią.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 50.</p>`,
+  sample: `5
+8 10 7 9 6`, explain: 'Suma 40, vidurkis 40 / 5 = 8.00. Didžiausias 10, mažiausias 6.',
+  hints: ['Masyvas: int p[50]; skaityk for (int i = 0; i < n; i++) cin >> p[i];', 'Vidurkiui dalyba turi būti reali: (double) suma / n.', 'Du skaitmenys po kablelio: cout << fixed << setprecision(2) << … (reikia #include <iomanip>).'],
+  solve(i) { const v = t8n(i), a = v.slice(1, 1 + v[0]); return `Vidurkis: ${fmt2(a.reduce((s, x) => s + x, 0), a.length)}\nGeriausias: ${Math.max(...a)}\nBlogiausias: ${Math.min(...a)}`; },
+  gen(big) { return safeGen(() => { const n = big ? rnd(30, 50) : rnd(1, 8); return n + '\n' + Array.from({ length: n }, () => rnd(4, 10)).join(' '); }, this.solve); },
+  sol: T8SRC(`    int n, p[50];
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        fin >> p[i];
+    }
+    int suma = 0, max = p[0], min = p[0];
+    for (int i = 0; i < n; i++) {
+        suma += p[i];
+        if (p[i] > max) max = p[i];
+        if (p[i] < min) min = p[i];
+    }
+    fout << "Vidurkis: " << fixed << setprecision(2) << (double) suma / n << endl;
+    fout << "Geriausias: " << max << endl;
+    fout << "Blogiausias: " << min << endl;`, `
+#include <iomanip>`) },
+{ id: 'P72', mod: 'g8b', io: 'con', lvl: 1, title: 'Žodžio paieška sąraše', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Pirmoje eilutėje žodžių skaičius <i>n</i>, antroje – <i>n</i> žodžių, trečioje – ieškomas žodis. Išsaugokite žodžius masyve. Išveskite <code>Kartu: </code> ir kiek kartų ieškomas žodis pasitaiko, kitoje eilutėje – <code>Pirma vieta: </code> ir jo pirmos vietos numerį (nuo 1) arba 0, jei žodžio nėra.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 100; žodžiai iš mažųjų lotyniškų raidžių.</p>`,
+  sample: `6
+suo katinas pele suo antis suo
+suo`, explain: 'Žodis „suo“ yra 1, 4 ir 6 vietose – 3 kartus, pirma vieta 1.',
+  hints: ['Masyvas žodžiams: string z[100];', 'Eik per masyvą: if (z[i] == ieskomas) kiek++;', 'Pirmą vietą įsimink tik kai ji dar 0: if (vieta == 0) vieta = i + 1;'],
+  solve(i) { const w = i.trim().split(/\s+/); const n = +w[0], a = w.slice(1, 1 + n), x = w[1 + n]; return `Kartu: ${a.filter(y => y === x).length}\nPirma vieta: ${a.indexOf(x) + 1}`; },
+  gen(big) { const n = big ? rnd(50, 100) : rnd(1, 8); const a = Array.from({ length: n }, () => pick(T8W)); return `${n}\n${a.join(' ')}\n${pick(T8W)}`; },
+  sol: T8SRC(`    int n;
+    string z[100], ieskomas;
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        fin >> z[i];
+    }
+    fin >> ieskomas;
+    int kiek = 0, vieta = 0;
+    for (int i = 0; i < n; i++) {
+        if (z[i] == ieskomas) {
+            kiek++;
+            if (vieta == 0) vieta = i + 1;
+        }
+    }
+    fout << "Kartu: " << kiek << endl;
+    fout << "Pirma vieta: " << vieta << endl;`, `
+#include <string>`) },
+{ id: 'P73', mod: 'g8b', io: 'con', lvl: 1, title: 'Sąrašas atvirkščiai', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Pirmoje eilutėje skaičių kiekis <i>n</i>, antroje – <i>n</i> sveikųjų skaičių. Išveskite juos atvirkščia tvarka vienoje eilutėje, o kitoje – <code>Lyginiu: </code> ir kiek tarp jų lyginių skaičių.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 100; 0 ≤ skaičiai ≤ 1000.</p>`,
+  sample: `5
+3 8 6 1 10`, explain: 'Atvirkščiai: 10 1 6 8 3. Lyginiai – 8, 6, 10 – jų 3.',
+  hints: ['Pirmiausia visus skaičius įrašyk į masyvą.', 'Atvirkščiai eina ciklas for (int i = n - 1; i >= 0; i--).', 'Lyginis, jei a[i] % 2 == 0.'],
+  solve(i) { const v = t8n(i), a = v.slice(1, 1 + v[0]); return `${a.slice().reverse().join(' ')}\nLyginiu: ${a.filter(x => x % 2 === 0).length}`; },
+  gen(big) { const n = big ? rnd(50, 100) : rnd(1, 8); return n + '\n' + Array.from({ length: n }, () => rnd(0, 1000)).join(' '); },
+  sol: T8SRC(`    int n, a[100];
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        fin >> a[i];
+    }
+    int lyginiu = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        fout << a[i] << " ";
+        if (a[i] % 2 == 0) lyginiu++;
+    }
+    fout << endl << "Lyginiu: " << lyginiu << endl;`) },
+{ id: 'P74', mod: 'g8b', io: 'con', lvl: 2, title: 'Stačiakampis iš žvaigždučių', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Įvedami du skaičiai: eilučių skaičius <i>e</i> ir stulpelių skaičius <i>s</i>. Ciklu cikle nupieškite stačiakampį: kraštuose – žvaigždutės <code>*</code>, viduje – taškai <code>.</code> Paskutinėje eilutėje išveskite <code>Zvaigzduciu: </code> ir kiek žvaigždučių nupiešta.</p>
+<p><b>Ribojimai.</b> 1 ≤ e, s ≤ 20.</p>`,
+  sample: `4 6`, explain: 'Pirma ir paskutinė eilutės – vien žvaigždutės (******), vidurinėse – žvaigždutė, keturi taškai ir žvaigždutė (*....*). Žvaigždučių 6 + 6 + 2 + 2 = 16.',
+  hints: ['Išorinis ciklas – eilutės i, vidinis – stulpeliai j.', 'Kraštas, jei i == 0 || i == e - 1 || j == 0 || j == s - 1.', 'Po vidinio ciklo – endl.'],
+  solve(i) { const [e, s] = t8n(i); const o = []; let c = 0; for (let r = 0; r < e; r++) { let l = ''; for (let j = 0; j < s; j++) { const k = r === 0 || r === e - 1 || j === 0 || j === s - 1; l += k ? '*' : '.'; if (k) c++; } o.push(l); } o.push('Zvaigzduciu: ' + c); return o.join('\n'); },
+  gen() { return `${rnd(1, 20)} ${rnd(1, 20)}`; },
+  sol: T8SRC(`    int e, s, kiek = 0;
+    fin >> e >> s;
+    for (int i = 0; i < e; i++) {
+        for (int j = 0; j < s; j++) {
+            if (i == 0 || i == e - 1 || j == 0 || j == s - 1) {
+                fout << "*";
+                kiek++;
+            } else {
+                fout << ".";
+            }
+        }
+        fout << endl;
+    }
+    fout << "Zvaigzduciu: " << kiek << endl;`) },
+{ id: 'P75', mod: 'g8b', io: 'con', lvl: 2, title: 'Rikiavimas burbuliuku', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Pirmoje eilutėje <i>n</i>, antroje – <i>n</i> sveikųjų skaičių. Surikiuokite juos <b>didėjimo</b> tvarka burbuliuko metodu (sukeičiami gretimi elementai, kai kairysis didesnis už dešinįjį). Išveskite surikiuotus skaičius vienoje eilutėje, o kitoje – <code>Sukeitimu: </code> ir kiek kartų elementai buvo sukeisti.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 100; −1000 ≤ skaičiai ≤ 1000.</p>`,
+  sample: `5
+5 1 4 2 8`, explain: 'Surikiuota: 1 2 4 5 8. Sukeitimai: 5↔1, 5↔4, 5↔2, 4↔2 – iš viso 4.',
+  hints: ['Du įdėti ciklai: for (int i = 0; i < n - 1; i++) for (int j = 0; j < n - 1 - i; j++)', 'Sukeitimas per pagalbinį kintamąjį: int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;', 'Lygių elementų nekeisk.'],
+  solve(i) { const v = t8n(i), n = v[0], a = v.slice(1, 1 + n); let s = 0; for (let x = 0; x < n; x++) for (let y = x + 1; y < n; y++) if (a[x] > a[y]) s++; return `${a.slice().sort((p, q) => p - q).join(' ')}\nSukeitimu: ${s}`; },
+  gen(big) { const n = big ? rnd(50, 100) : rnd(1, 8); return n + '\n' + Array.from({ length: n }, () => rnd(-30, 30)).join(' '); },
+  sol: T8SRC(`    int n, a[100], suk = 0;
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        fin >> a[i];
+    }
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) {
+            if (a[j] > a[j + 1]) {
+                int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+                suk++;
+            }
+        }
+    }
+    for (int i = 0; i < n; i++) {
+        fout << a[i] << " ";
+    }
+    fout << endl << "Sukeitimu: " << suk << endl;`) },
+{ id: 'P76', mod: 'g8b', io: 'con', lvl: 3, title: 'Cezario šifras', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Pirmoje eilutėje poslinkis <i>k</i>, antroje – žodis iš mažųjų lotyniškų raidžių. Užšifruokite žodį Cezario šifru: kiekviena raidė pakeičiama raide, esančia per <i>k</i> vietų toliau abėcėlėje (po <code>z</code> vėl eina <code>a</code>). Išveskite <code>Sifras: </code> ir užšifruotą žodį, kitoje eilutėje – <code>Atgal: </code> ir iššifruotą (pradinį) žodį, gautą iš šifro.</p>
+<p><b>Ribojimai.</b> 0 ≤ k ≤ 25; žodžio ilgis 1–50.</p>`,
+  sample: `3
+zuikis`, explain: 'z + 3 → c (po z eina a, b, c), u → x, i → l, k → n, i → l, s → v. Šifras: cxlnlv. Iššifruojant atimama 3.',
+  hints: ['Raidės numeris abėcėlėje: z[i] - \'a\' (nuo 0 iki 25).', 'Nauja raidė: char(\'a\' + (z[i] - \'a\' + k) % 26).', 'Iššifruojant pridėk 26 − k, kad neišeitų neigiamas skaičius.'],
+  solve(i) { const w = i.trim().split(/\s+/); const k = +w[0], z = w[1]; const sh = (s, d) => [...s].map(c => String.fromCharCode(97 + (c.charCodeAt(0) - 97 + d) % 26)).join(''); const e = sh(z, k); return `Sifras: ${e}\nAtgal: ${sh(e, 26 - k)}`; },
+  gen(big) { const k = rnd(0, 25); const l = big ? rnd(30, 50) : rnd(1, 9); return `${k}\n${Array.from({ length: l }, () => String.fromCharCode(97 + rnd(0, 25))).join('')}`; },
+  sol: T8SRC(`    int k;
+    string z;
+    fin >> k >> z;
+    string s = z;
+    for (int i = 0; i < z.length(); i++) {
+        s[i] = char('a' + (z[i] - 'a' + k) % 26);
+    }
+    string atgal = s;
+    for (int i = 0; i < s.length(); i++) {
+        atgal[i] = char('a' + (s[i] - 'a' + 26 - k) % 26);
+    }
+    fout << "Sifras: " << s << endl;
+    fout << "Atgal: " << atgal << endl;`, `
+#include <string>`) },
+// ---------- 8 klasė: modeliavimas ir simuliacijos (g8f) ----------
+{ id: 'P77', mod: 'g8f', io: 'con', lvl: 1, title: 'Taupymo modelis', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Į banką padedama <i>s</i> eurų, kasmet pridedama <i>p</i> procentų palūkanų. Įvedami <i>s</i>, <i>p</i> ir metų skaičius <i>m</i>. Kiekvieniems metams išveskite eilutę: metų numerį ir sumą metų pabaigoje dviejų skaitmenų po kablelio tikslumu.</p>
+<p><b>Ribojimai.</b> 1 ≤ s ≤ 10 000; 1 ≤ p ≤ 20; 1 ≤ m ≤ 30; s ir p – sveikieji.</p>`,
+  sample: `1000 4 3`, explain: '1 metai: 1000 + 1000 · 4 / 100 = 1040.00; 2 metai: 1040 + 41,6 = 1081.60; 3 metai: 1081,6 + 43,264 = 1124.86 (1124,864 suapvalinus).',
+  hints: ['Suma realusis skaičius: double suma = s;', 'Kiekvienais metais: suma = suma + suma * p / 100;', 'Išvedimas: fout << fixed << setprecision(2).'],
+  solve(i) { const [s, p, m] = t8n(i); let x = s; const o = []; for (let y = 1; y <= m; y++) { x = x + x * p / 100; o.push(`${y} ${t8f2(x)}`); } return o.join('\n'); },
+  gen() { return safeGen(() => `${rnd(1, 10000)} ${rnd(1, 20)} ${rnd(1, 30)}`, this.solve); },
+  sol: T8SRC(`    int s, p, m;
+    fin >> s >> p >> m;
+    double suma = s;
+    for (int y = 1; y <= m; y++) {
+        suma = suma + suma * p / 100;
+        fout << y << " " << fixed << setprecision(2) << suma << endl;
+    }`, `
+#include <iomanip>`) },
+{ id: 'P78', mod: 'g8f', io: 'con', lvl: 2, title: 'Krentantis kamuolys', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Kamuolys numetamas iš <i>h</i> metrų aukščio. Kiekvieną kartą atšokęs jis pakyla tik iki <i>k</i> procentų ankstesnio aukščio. Modeliuokite atšokimus, kol kamuolys atšoka žemiau nei 0,1 m. Kiekvienam atšokimui išveskite eilutę: atšokimo numerį ir aukštį dviejų skaitmenų po kablelio tikslumu (paskutinė eilutė – pirmasis atšokimas, žemesnis nei 0,1 m). Paskutinėje eilutėje – <code>Atsokimu: </code> ir jų skaičius.</p>
+<p><b>Ribojimai.</b> 1 ≤ h ≤ 100; 10 ≤ k ≤ 90; sveikieji skaičiai.</p>`,
+  sample: `3 40`, explain: 'Aukščiai: 3 · 0,4 = 1.20; 1,2 · 0,4 = 0.48; 0,48 · 0,4 = 0.19 (0,192); 0,192 · 0,4 = 0.08 (0,0768) – ketvirtasis jau žemiau 0,1 m, todėl modeliavimas baigiamas. Atšokimų 4.',
+  hints: ['Ciklas do … while arba while: aukštis = aukštis * k / 100; numeris++; išvesti; kol aukštis >= 0.1.', 'Aukštį laikyk double.', 'Sąlyga patikrinama po išvedimo, kad būtų išvestas ir pirmas atšokimas žemiau 0,1 m.'],
+  solve(i) { const [h0, k] = t8n(i); let h = h0, n = 0; const o = []; do { h = h * k / 100; n++; o.push(`${n} ${t8f2(h)}`); } while (h >= 0.1); o.push('Atsokimu: ' + n); return o.join('\n'); },
+  gen() { return safeGen(() => `${rnd(1, 100)} ${rnd(10, 90)}`, this.solve); },
+  sol: T8SRC(`    int h0, k;
+    fin >> h0 >> k;
+    double h = h0;
+    int n = 0;
+    do {
+        h = h * k / 100;
+        n++;
+        fout << n << " " << fixed << setprecision(2) << h << endl;
+    } while (h >= 0.1);
+    fout << "Atsokimu: " << n << endl;`, `
+#include <iomanip>`) },
+{ id: 'P79', mod: 'g8f', io: 'con', lvl: 2, title: 'Populiacijos modelis', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Saloje gyvena <i>z</i> zuikių. Kasmet jų padaugėja <i>p</i> procentų (prieaugis apvalinamas žemyn iki sveiko skaičiaus), bet sala išmaitina ne daugiau kaip <i>r</i> zuikių – jei jų tampa daugiau, perteklius išmiršta ir lieka <i>r</i>. Įvedami <i>z</i>, <i>p</i>, <i>r</i> ir metų skaičius <i>m</i>. Kiekvieniems metams išveskite eilutę: metų numerį ir zuikių skaičių metų pabaigoje. Paskutinėje eilutėje – <code>Riba pasiekta: </code> ir metų, kai pirmą kartą pasiekta riba <i>r</i>, numerį arba 0, jei nepasiekta.</p>
+<p><b>Ribojimai.</b> 1 ≤ z ≤ r ≤ 100 000; 1 ≤ p ≤ 100; 1 ≤ m ≤ 50.</p>`,
+  sample: `40 30 100 5`, explain: '1 m.: 40 + 12 = 52; 2 m.: 52 + 15 = 67; 3 m.: 67 + 20 = 87; 4 m.: 87 + 26 = 113 > 100, lieka 100 – riba pasiekta 4 metais; 5 m.: 100 + 30 = 130 > 100, lieka 100.',
+  hints: ['Prieaugis sveikaisiais skaičiais: z * p / 100 (int dalyba apvalina žemyn).', 'Po prieaugio: if (z > r) z = r;', 'Pirmų ribos metų numerį įsimink tik vieną kartą (kai jis dar 0).'],
+  solve(i) { const [z0, p, r, m] = t8n(i); let z = z0, f = 0; const o = []; for (let y = 1; y <= m; y++) { z = z + Math.floor(z * p / 100); if (z >= r) { z = r; if (!f) f = y; } o.push(`${y} ${z}`); } o.push('Riba pasiekta: ' + f); return o.join('\n'); },
+  gen() { const r = rnd(10, 100000); return `${rnd(1, r)} ${rnd(1, 100)} ${r} ${rnd(1, 50)}`; },
+  sol: T8SRC(`    int z, p, r, m, riba = 0;
+    fin >> z >> p >> r >> m;
+    for (int y = 1; y <= m; y++) {
+        z = z + z * p / 100;
+        if (z >= r) {
+            z = r;
+            if (riba == 0) riba = y;
+        }
+        fout << y << " " << z << endl;
+    }
+    fout << "Riba pasiekta: " << riba << endl;`) },
+{ id: 'P80', mod: 'g8f', io: 'con', lvl: 3, title: 'Ligos plitimo modelis', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Mokykloje <i>n</i> mokinių, pirmą dieną serga <i>s</i>. Kiekvieną dieną pagal dienos pradžios skaičius apskaičiuojama: <b>naujai susirgę</b> = <code>sergantys * k / 100</code> (sveikoji dalyba), bet ne daugiau nei dar nesirgusių; <b>pasveikę</b> = <code>sergantys / d</code> (sveikoji dalyba). Tada skaičiai atnaujinami: nesirgusių sumažėja naujai susirgusiais, sergančių padaugėja naujai susirgusiais ir sumažėja pasveikusiais. Pasveikę daugiau neserga. Įvedami <i>n</i>, <i>s</i>, <i>k</i>, <i>d</i> ir dienų skaičius <i>t</i>. Kiekvienai dienai išveskite eilutę: dienos numerį, nesirgusius, sergančius ir pasveikusius. Paskutinėje eilutėje – <code>Daugiausia serganciu: </code> ir didžiausią sergančių skaičių per visas dienas.</p>
+<p><b>Ribojimai.</b> 1 ≤ s ≤ n ≤ 10 000; 1 ≤ k ≤ 300; 2 ≤ d ≤ 14; 1 ≤ t ≤ 60.</p>`,
+  sample: `100 2 50 5 4`, explain: '1 d.: naujų 2 · 50 / 100 = 1, pasveiksta 2 / 5 = 0 → nesirgę 97, serga 3, pasveikę 0. 2 d.: naujų 1, pasveiksta 0 → 96, 4, 0. 3 d.: naujų 2, pasveiksta 0 → 94, 6, 0. 4 d.: naujų 3, pasveiksta 1 → 91, 8, 1. Daugiausia sergančių 8.',
+  hints: ['Trys kintamieji: sveiki = n − s, serga = s, pasveiko = 0.', 'Kiekvieną dieną: nauji = serga * k / 100; jei nauji > sveiki, nauji = sveiki; sveiksta = serga / d.', 'Tada: sveiki -= nauji; serga = serga + nauji − sveiksta; pasveiko += sveiksta.'],
+  solve(i) { const [n, s, k, d, t] = t8n(i); let h = n - s, c = s, r = 0, mx = s; const o = []; for (let y = 1; y <= t; y++) { let nw = Math.floor(c * k / 100); if (nw > h) nw = h; const rc = Math.floor(c / d); h -= nw; c = c + nw - rc; r += rc; if (c > mx) mx = c; o.push(`${y} ${h} ${c} ${r}`); } o.push('Daugiausia serganciu: ' + mx); return o.join('\n'); },
+  gen() { const n = rnd(10, 10000); return `${n} ${rnd(1, Math.max(1, Math.floor(n / 20)))} ${rnd(20, 300)} ${rnd(2, 14)} ${rnd(1, 60)}`; },
+  sol: T8SRC(`    int n, s, k, d, t;
+    fin >> n >> s >> k >> d >> t;
+    int sveiki = n - s, serga = s, pasveiko = 0, daugiausia = s;
+    for (int y = 1; y <= t; y++) {
+        int nauji = serga * k / 100;
+        if (nauji > sveiki) nauji = sveiki;
+        int sveiksta = serga / d;
+        sveiki = sveiki - nauji;
+        serga = serga + nauji - sveiksta;
+        pasveiko = pasveiko + sveiksta;
+        if (serga > daugiausia) daugiausia = serga;
+        fout << y << " " << sveiki << " " << serga << " " << pasveiko << endl;
+    }
+    fout << "Daugiausia serganciu: " << daugiausia << endl;`) }
+);
+
+// ===== Blokinio programavimo užduotys 5–6 klasėms (Scratch) – po 10 kiekvienai klasei (7–12 kl. programuojama C++) =====
 // Užduotis atliekama Scratch ar MakeCode aplinkoje; mokinys pasižymi, kad atliko, ir gali įkelti projektą mokytojui.
 const BT = (id, mod, lvl, tool, title, goal, req, hints, extra) => ({ id, mod, blk: 1, lvl, tool, title, goal, req, hints, extra });
 const BTASKS = [
@@ -5473,69 +5880,7 @@ const BTASKS = [
     ['Perėjimą tikrink sąlyga „jei Taškai = 5, tada“.', 'Fono keitimui naudok transliuojamą žinutę „naujas lygis“.'], 'Pridėk paskutinį lygį su „bosu“.'),
   BT('B6-10', 'g6f', 3, 'Scratch', 'Kosminis šaudyklis', 'Sukurk žaidimą: erdvėlaivis šaudo į artėjančius asteroidus.',
     ['Erdvėlaivis juda į kairę ir dešinę.', 'Paspaudus tarpą, iššaunama kulka (klonas).', 'Pataikius į asteroidą, jis dingsta ir pridedamas taškas.', 'Asteroidas atsiranda atsitiktinėje vietoje.'],
-    ['Kulką kurk bloku „sukurk klono … “, o kai klonas pasiekia viršų – „ištrink šį kloną“.', 'Asteroidas tikrina „jei liečia Kulka, tada“.'], 'Pridėk laikmatį: per 60 sekundžių surink kuo daugiau taškų.'),
-  // ---------- 7 klasė: kintamieji, ciklai su sąlyga, derinimas; fizinis programavimas ----------
-  BT('B7-01', 'g7b', 1, 'Scratch', 'Skaičių suma', 'Programa paprašo skaičiaus n ir apskaičiuoja 1 + 2 + … + n.',
-    ['Programa paklausia skaičiaus n.', 'Sumą skaičiuoja ciklu, didindama kintamąjį „i“.', 'Pasako rezultatą, pvz., „Suma: 55“, kai n = 10.'],
-    ['Kintamieji: suma = 0, i = 1. Kartok n kartų: suma = suma + i, i = i + 1.', 'Patikrink su n = 10: turi gautis 55.'], 'Apskaičiuok ir lyginių skaičių sumą iki n.'),
-  BT('B7-02', 'g7b', 1, 'Scratch', 'Daugybos lentelė', 'Veikėjas pasako pasirinkto skaičiaus daugybos lentelę.',
-    ['Programa klausia skaičiaus nuo 1 iki 10.', 'Veikėjas paeiliui pasako 10 eilučių, pvz., „7 × 3 = 21“.', 'Naudojamas ciklas ir kintamasis-skaitiklis.'],
-    ['Skaitiklis i nuo 1 iki 10; sakinį sudėk iš kelių „sujunk“ blokų.', 'Kad būtų matyti visos eilutės, rašyk jas į sąrašą.'], 'Patikrink, ar įvestas skaičius tikrai nuo 1 iki 10.'),
-  BT('B7-03', 'g7b', 2, 'Scratch', 'Didžiausias skaičius', 'Programa paprašo 5 skaičių ir randa didžiausią.',
-    ['Programa paklausia 5 skaičių.', 'Didžiausią randa palaipsniui, lygindama su kintamuoju „max“.', 'Pasako didžiausią skaičių ir kelintas jis buvo įvestas.'],
-    ['Pirmąjį skaičių iškart priskirk „max“.', 'Lygink: „jei atsakymas > max, tada max = atsakymas“.'], 'Rask ir mažiausią skaičių bei vidurkį.'),
-  BT('B7-04', 'g7b', 2, 'Scratch', 'Rask ir ištaisyk klaidas', 'Mokytojo pateiktoje (ar draugo) programoje rask ir ištaisyk 3 klaidas.',
-    ['Pasirink programą su klaidomis (pvz., blogai skaičiuojanti vidurkį).', 'Kiekvieną klaidą užrašyk komentare: kas buvo blogai ir kaip ištaisyta.', 'Ištaisyta programa veikia su keliais skirtingais duomenimis.'],
-    ['Derindamas rodyk kintamųjų reikšmes scenoje.', 'Programą vykdyk po žingsnį, įterpdamas „lauk 1 sekundę“.'], 'Sugalvok draugui programą su klaida ir paprašyk jos rasti.'),
-  BT('B7-05', 'g7b', 3, 'Scratch', 'Pinigų taupyklė', 'Modelis: kas savaitę taupoma suma, o kiek savaičių reikės iki tikslo?',
-    ['Programa klausia tikslo sumos ir kiek eurų taupoma per savaitę.', 'Ciklu „kartok, kol“ skaičiuoja savaites.', 'Pasako, per kiek savaičių bus sutaupyta, ir kiek liks virš tikslo.'],
-    ['Kartok, kol „sutaupyta < tikslas“: pridėk savaitės sumą ir padidink savaičių skaičių.', 'Patikrink su 100 € ir 15 € per savaitę: 7 savaitės, liks 5 €.'], 'Tegul kas 4-ą savaitę pridedama premija – 5 €.'),
-  BT('B7-06', 'g7b', 3, 'Scratch', 'Skaitmenų suma', 'Programa randa įvesto skaičiaus skaitmenų sumą.',
-    ['Programa klausia natūraliojo skaičiaus.', 'Skaitmenis atskiria naudodama dalybos liekaną ir sveikąją dalybą.', 'Pasako skaitmenų sumą ir skaitmenų skaičių.'],
-    ['Paskutinis skaitmuo: „liekana dalijant iš 10“.', 'Nukirpti paskutinį skaitmenį: „apvalink žemyn (n / 10)“.'], 'Patikrink, ar skaičius dalijasi iš 3 (pagal skaitmenų sumą).'),
-  BT('B7-07', 'g7f', 1, 'MakeCode', 'Mirksinti širdelė', 'micro:bit ekrane mirksi širdelė, o paspaudus mygtuką rodoma šypsena.',
-    ['Paleidus programą, širdelė mirksi be galo.', 'Paspaudus A mygtuką, parodoma šypsena.', 'Paspaudus B mygtuką, parodomas tavo vardas.'],
-    ['Blokai: „rodyti piktogramą“ ir „pauzė (ms)“ bloke „visada“.', 'Mygtukams – „kai paspaudžiamas mygtukas A“.'], 'Jei turi micro:bit, perkelk programą į jį; jei ne – užtenka simuliatoriaus.'),
-  BT('B7-08', 'g7f', 2, 'MakeCode', 'Žingsniamatis', 'micro:bit skaičiuoja žingsnius pagal judesį.',
-    ['Sujudinus (pakračius) įrenginį, kintamasis „žingsniai“ padidėja 1.', 'Paspaudus A, parodomas žingsnių skaičius.', 'Paspaudus A ir B kartu, skaičius nunulinamas.'],
-    ['Naudok įvykį „kai pakratoma“.', 'Simuliatoriuje pakratymą imituok paspaudęs mygtuką SHAKE.'], 'Rodyk rodyklę į viršų kas 10 žingsnių.'),
-  BT('B7-09', 'g7f', 2, 'MakeCode', 'Termometras su signalu', 'Įrenginys rodo temperatūrą ir įspėja, kai per šalta ar per karšta.',
-    ['Ekrane nuolat rodoma temperatūra.', 'Jei temperatūra < 18 °C, rodoma rodyklė žemyn, jei > 26 °C – rodyklė aukštyn.', 'Kitais atvejais rodoma varnelė.'],
-    ['Temperatūrą gausi bloku „temperatūra (°C)“.', 'Naudok „jei … tada … kitaip jei …“.'], 'Įrašyk kas minutę matuojamas temperatūras ir parodyk vidurkį.'),
-  BT('B7-10', 'g7f', 3, 'MakeCode', 'Akmuo, žirklės, popierius', 'micro:bit žaidimas: pakračius įrenginį, atsitiktinai parenkamas ženklas.',
-    ['Pakračius parenkamas atsitiktinis skaičius 0–2.', 'Pagal skaičių parodomas akmens, žirklių arba popieriaus ženklas.', 'Mygtukas A prideda tašką sau, B – priešininkui, A + B parodo rezultatą.'],
-    ['Atsitiktinis skaičius: „pasirinkti atsitiktinį nuo 0 iki 2“.', 'Kiekvienam skaičiui – atskira „jei“ šaka su savo piktograma.'], 'Žaiskite su draugu per radiją: kiekvienas turi savo micro:bit.'),
-  // ---------- 8 klasė: sąrašai, savos funkcijos, modeliavimas ----------
-  BT('B8-01', 'g8b', 1, 'Scratch', 'Pirkinių sąrašas', 'Programa leidžia sudaryti pirkinių sąrašą.',
-    ['Vartotojas įveda pirkinius, kol parašo „baigti“.', 'Visi pirkiniai saugomi sąraše ir matomi scenoje.', 'Pabaigoje pasakoma, kiek pirkinių sąraše.'],
-    ['Naudok „pridėk … prie sąrašo“ ir „sąrašo ilgis“.', 'Cikle tikrink: „kartok, kol atsakymas = baigti“.'], 'Leisk ištrinti pirkinį pagal pavadinimą.'),
-  BT('B8-02', 'g8b', 1, 'Scratch', 'Pažymių vidurkis', 'Programa surenka pažymius į sąrašą ir apskaičiuoja vidurkį.',
-    ['Įvedami pažymiai (1–10) saugomi sąraše.', 'Vidurkis skaičiuojamas einant per sąrašą ciklu.', 'Parodomas vidurkis, didžiausias ir mažiausias pažymys.'],
-    ['Elementą gausi bloku „sąrašo … elementas i“.', 'Vidurkis = suma / sąrašo ilgis.'], 'Neleisk įvesti pažymio, kuris nėra nuo 1 iki 10.'),
-  BT('B8-03', 'g8b', 2, 'Scratch', 'Žodžių skaičiuoklė', 'Programa suskaičiuoja, kiek kartų sąraše pasikartoja nurodytas žodis.',
-    ['Sąraše yra bent 15 žodžių (įvestų arba importuotų iš failo).', 'Vartotojas įveda ieškomą žodį.', 'Programa ciklu suskaičiuoja, kiek kartų jis yra sąraše, ir parodo pirmą jo vietą.'],
-    ['Eik per sąrašą su indeksu i nuo 1 iki sąrašo ilgio.', 'Pirmą vietą įsimink tik tada, kai ji dar nerasta (0).'], 'Rask dažniausiai pasikartojantį žodį.'),
-  BT('B8-04', 'g8b', 2, 'Scratch', 'Burbuliuko rikiavimas', 'Sukurk programą, kuri surikiuoja skaičių sąrašą ir parodo kiekvieną žingsnį.',
-    ['Sąraše 8 atsitiktiniai skaičiai.', 'Rikiuojama burbuliuko metodu – keičiami gretimi elementai.', 'Po kiekvieno sukeitimo programa trumpam sustoja, kad būtų matyti eiga.'],
-    ['Reikia dviejų įdėtų ciklų.', 'Sukeitimui naudok pagalbinį kintamąjį „laikinas“.'], 'Suskaičiuok, kiek sukeitimų prireikė.'),
-  BT('B8-05', 'g8b', 3, 'Scratch', 'Šifruotojas', 'Sukurk programą, kuri užšifruoja ir iššifruoja žodį Cezario šifru.',
-    ['Programa klausia žodžio ir poslinkio.', 'Kiekviena raidė pakeičiama raide, esančia per poslinkį toliau abėcėlėje.', 'Yra ir atvirkštinis veiksmas – iššifravimas.'],
-    ['Abėcėlę laikyk kintamajame „abcdefghijklmnopqrstuvwxyz“ ir rask raidės vietą.', 'Perėjimą per abėcėlės galą spręsk liekana: (vieta + poslinkis) mod 26.'], 'Sukurk savą bloką „šifruok (žodis, poslinkis)“.'),
-  BT('B8-06', 'g8b', 3, 'Scratch', 'Viktorina iš sąrašų', 'Sukurk viktoriną, kurios klausimai ir atsakymai saugomi dviejuose sąrašuose.',
-    ['Klausimai sąraše „Klausimai“, teisingi atsakymai – sąraše „Atsakymai“.', 'Klausimai užduodami atsitiktine tvarka, nė vienas nekartojamas.', 'Pabaigoje rodomas rezultatas procentais.'],
-    ['Abiejų sąrašų elementai su tuo pačiu numeriu priklauso vienam klausimui.', 'Užduotą klausimą pažymėk – pvz., įrašyk jo numerį į sąrašą „Užduoti“.'], 'Klausimus ir atsakymus importuok iš tekstinio failo.'),
-  BT('B8-07', 'g8f', 1, 'Scratch', 'Krentantis kamuolys', 'Sumodeliuok kamuolį, kuris krenta ir atšoka, kol sustoja.',
-    ['Kamuolio greitis kas kartą padidėja dėl traukos (pvz., −1).', 'Atsimušęs į žemę, kamuolys praranda dalį greičio.', 'Galima keisti traukos ir atšokimo stiprumą slankikliais.'],
-    ['Kintamasis „greitis“: kiekviename žingsnyje greitis = greitis − 1, y = y + greitis.', 'Atsimušimas: greitis = −greitis × 0,8.'], 'Pridėk vėją, kuris stumia kamuolį į šoną.'),
-  BT('B8-08', 'g8f', 2, 'Scratch', 'Epidemijos modelis', 'Sumodeliuok, kaip liga plinta tarp atsitiktinai judančių žmonių.',
-    ['Scenoje 30 klonų, vienas iš jų užsikrėtęs (raudonas).', 'Sveikas, palietęs užsikrėtusį, užsikrečia.', 'Po kurio laiko užsikrėtęs pasveiksta (pažaliuoja) ir nebeužsikrečia.', 'Ekrane rodomas sveikų, sergančių ir pasveikusių skaičius.'],
-    ['Kiekvieno klono būsena – kintamasis „tik šiam veikėjui“.', 'Pakeisk užkrečiamumo tikimybę ir palygink rezultatus.'], 'Pridėk „karantiną“: dalis žmonių nejuda.'),
-  BT('B8-09', 'g8f', 2, 'Scratch', 'Ekosistema: kiškiai ir lapės', 'Sumodeliuok, kaip kinta kiškių ir lapių skaičius.',
-    ['Kiškiai dauginasi, jei turi maisto; lapės minta kiškiais.', 'Kiekvieną „dieną“ skaičiai perskaičiuojami pagal taisykles.', 'Skaičiai įrašomi į sąrašus ir pavaizduojami grafiku (taškais ar linija).'],
-    ['Paprasčiausios taisyklės: kiškiai = kiškiai + kiškiai × 0,1 − lapės × 0,2.', 'Neleisk skaičiams tapti neigiamiems.'], 'Pakeisk pradines reikšmes ir paaiškink, kas atsitinka.'),
-  BT('B8-10', 'g8f', 3, 'Scratch', 'Eismo simuliacija', 'Sumodeliuok sankryžą su šviesoforu ir automobiliais.',
-    ['Automobiliai (klonai) atvažiuoja atsitiktiniais laiko tarpais.', 'Degant raudonai, automobiliai sustoja prieš sankryžą ir nesusiduria.', 'Skaičiuojama, kiek automobilių pravažiavo per minutę.', 'Galima keisti žalios šviesos trukmę.'],
-    ['Automobilis tikrina: „jei spalva = raudona ir x arti linijos, tada stovėk“.', 'Kad nesusidurtų, automobilis tikrina, ar priekyje esantis per arti.'], 'Rask žalios šviesos trukmę, kai pravažiuoja daugiausia automobilių.')
+    ['Kulką kurk bloku „sukurk klono … “, o kai klonas pasiekia viršų – „ištrink šį kloną“.', 'Asteroidas tikrina „jei liečia Kulka, tada“.'], 'Pridėk laikmatį: per 60 sekundžių surink kuo daugiau taškų.')
 ];
 const mBT = m => BTASKS.filter(t => t.mod === m.id);
 
@@ -10104,14 +10449,19 @@ pakeisk elementą (i + 1) į laikinas</pre>
 <p><b>Savas blokas</b> (Mano blokai → Sukurti bloką) leidžia pakartotinai naudoti veiksmą, pvz., „šifruok (žodis) (poslinkis)“.</p>
 `);
 thIns('g8f', `
-<h3>Simuliacijos Scratch aplinkoje</h3>
+<h3>Simuliacijos C++ kalba</h3>
+<p>Kompiuterinis modelis – tai programa, kuri žingsnis po žingsnio (kas dieną, kas metus) perskaičiuoja dydžius pagal taisykles:</p>
+<pre><code>double suma = 1000;
+for (int metai = 1; metai &lt;= 3; metai++) {
+    suma = suma + suma * 4 / 100;      // taisyklė: +4 % per metus
+    cout &lt;&lt; metai &lt;&lt; " " &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; suma &lt;&lt; endl;
+}</code></pre>
 <ul>
-<li><b>Trauka:</b> kintamasis „greitis“. Kiekviename žingsnyje: greitis = greitis − 1 (trauka), y = y + greitis. Atsimušus į žemę: greitis = −greitis × 0,8 (dalis energijos prarandama).</li>
-<li><b>Slankiklis:</b> dešiniuoju pelės klavišu ant kintamojo scenoje pasirink „slankiklis“ – taip modelio parametrus galima keisti nesustabdžius programos.</li>
-<li><b>Daug vienodų objektų:</b> „sukurk klono [savęs]“ ir „kai pradedu kaip klonas“. Kintamasis „tik šiam veikėjui“ kiekvienam klonui saugo savo reikšmę (pvz., būseną: sveikas, serga, pasveiko).</li>
-<li><b>Tikimybė:</b> įvykis su 30 % tikimybe – „jei (atsitiktinis nuo 1 iki 100) ≤ 30, tada …“.</li>
-<li><b>Grafikas:</b> kas „dieną“ pridėk reikšmę į sąrašą, o pieštuku nupiešk tašką, kurio x – diena, y – reikšmė.</li>
-<li><b>Paprastos ekosistemos taisyklės:</b> kiškiai = kiškiai + kiškiai × 0,1 − lapės × 0,2; lapės = lapės + kiškiai × 0,01 − lapės × 0,05. Neleisk skaičiams tapti neigiamiems.</li>
+<li><b>Pokytis per žingsnį:</b> nauja reikšmė = sena + prieaugis − nuostoliai. Prieaugis dažnai – procentai: <code>z * p / 100</code> (su <code>int</code> – apvalinama žemyn).</li>
+<li><b>Ribos:</b> <code>if (z &gt; r) z = r;</code> – populiacija negali viršyti, kiek išmaitina aplinka.</li>
+<li><b>Kol įvyks sąlyga:</b> <code>do { … } while (h &gt;= 0.1);</code> – pvz., kamuolys atšoka, kol aukštis didesnis už 0,1 m.</li>
+<li><b>Keli dydžiai kartu:</b> pvz., ligos modelyje nesirgę, sergantys ir pasveikę; pirmiausia apskaičiuojami pokyčiai pagal dienos pradžios reikšmes, tik tada atnaujinami visi dydžiai.</li>
+<li><b>Atsitiktinumas:</b> <code>rand() % 6 + 1</code> – kauliuko metimas (<code>#include &lt;cstdlib&gt;</code>, <code>srand(time(0))</code> kas kartą kitokiems skaičiams).</li>
 </ul>
 `);
 
@@ -10162,6 +10512,10 @@ const TTH = (() => {
     'B7-07': ['Įvestis ir išvestis', 'Kaip veikia programa'], 'B7-08': ['Įvestis ir išvestis'], 'B7-09': ['Įvestis ir išvestis'], 'B7-10': ['Įvestis ir išvestis', 'Kaip veikia programa'],
     'B8-01': ['Sąrašai', 'Sąrašų operacijos'], 'B8-02': ['Algoritmai su sąrašais'], 'B8-03': [R8, 'Algoritmai su sąrašais'], 'B8-04': [R8, 'Ciklas cikle'], 'B8-05': [R8], 'B8-06': ['Sąrašų operacijos', 'Algoritmai su sąrašais'],
     'B8-07': [M8], 'B8-08': [M8, 'Simuliacija su atsitiktinumu'], 'B8-09': [M8, 'Populiacijos modelis'], 'B8-10': [M8],
+    P61: ['Pirmoji C++ programa', 'Kintamieji ir priskyrimas'], P62: ['Ciklas for', 'Ciklo sekimas lentele'], P63: ['Ciklas for'], P64: ['Skaičiavimo algoritmai C++ kalba', 'Sąlyga if'], P65: ['Ciklas su sąlyga while'], P66: ['Skaičiavimo algoritmai C++ kalba', 'Ciklas su sąlyga while'],
+    P67: ['Jutiklių duomenų apdorojimas C++ kalba', 'Kaip veikia Arduino programa'], P68: ['Jutiklių duomenų apdorojimas C++ kalba'], P69: ['Jutiklių duomenų apdorojimas C++ kalba'], P70: ['Jutiklių duomenų apdorojimas C++ kalba'],
+    P71: ['Masyvai', 'Algoritmai su masyvais'], P72: ['Algoritmai su masyvais'], P73: ['Masyvai', 'Algoritmai su masyvais'], P74: ['Ciklas cikle', 'Loginės operacijos'], P75: ['Rikiavimas burbuliuku'], P76: ['Simboliai ir Cezario šifras'],
+    P77: ['Simuliacijos C++ kalba'], P78: ['Simuliacijos C++ kalba'], P79: ['Simuliacijos C++ kalba', 'Populiacijos modelis'], P80: ['Simuliacijos C++ kalba', 'Modelio ribos'],
     P45: ['Loginiai operatoriai', 'Išspręstas pavyzdys: keliamieji metai'], P46: ['Ciklas for', 'Ciklo žingsnis ir didelės sumos'], P47: ['Ciklas cikle', 'Ciklo žingsnis ir didelės sumos'],
     P48: ['Eilutės (string)', 'Žodžių skaitymas po vieną'], P49: ['Burbulo rikiavimas'], P50: ['Funkcijos: kodėl ir kaip', 'Didelių skaičių tipas long long'],
     P51: [T11], P52: [T11, 'Masyvo algoritmai'], P53: [T11, 'Masyvo algoritmai'], P54: [T11, 'Masyvo algoritmai'], P55: [T11, 'Masyvo algoritmai'], P56: [T11],
@@ -11185,8 +11539,531 @@ const TPARTS = {
 "l": [
 "1 ≤ k ≤ 100; žodžio ilgis 1–30."
 ]
+},
+"P61": {
+"g": [],
+"d": [
+"Įvedami du sveikieji skaičiai: šie metai ir tavo gimimo metai."
+],
+"r": [],
+"o": [
+"Išveskite <code>Dabar: </code> ir kiek tau metų šiemet (jei gimtadienis jau buvo), kitoje eilutėje – <code>Po 10 metu: </code> ir kiek metų bus po dešimties metų."
+],
+"l": [
+"2000 ≤ gimimo metai &lt; šie metai ≤ 2100."
+]
+},
+"P62": {
+"g": [],
+"d": [
+"Įvedamas natūralusis skaičius <i>n</i>."
+],
+"r": [],
+"o": [
+"Ciklu apskaičiuokite sumą 1 + 2 + … + <i>n</i> ir išveskite <code>Suma: </code> ir sumą."
+],
+"l": [
+"1 ≤ n ≤ 10 000."
+]
+},
+"P63": {
+"g": [],
+"d": [
+"Įvedamas skaičius <i>k</i>."
+],
+"r": [],
+"o": [
+"Išveskite jo daugybos lentelę: 10 eilučių formatu <code>k x i = rezultatas</code>, kai <i>i</i> nuo 1 iki 10."
+],
+"l": [
+"1 ≤ k ≤ 100."
+]
+},
+"P64": {
+"g": [],
+"d": [
+"Pirmoje eilutėje skaičių kiekis <i>n</i>, antroje – <i>n</i> sveikųjų skaičių."
+],
+"r": [
+"Raskite didžiausią skaičių ir kelintas jis įvestas (jei tokių keli – pirmojo numerį, numeruojama nuo 1)."
+],
+"o": [
+"Išveskite <code>Didziausias: </code> ir skaičių, kitoje eilutėje – <code>Vieta: </code> ir numerį."
+],
+"l": [
+"1 ≤ n ≤ 100; −1000 ≤ skaičiai ≤ 1000."
+]
+},
+"P65": {
+"g": [
+"Norima sutaupyti <i>t</i> eurų, kas savaitę į taupyklę dedant po <i>s</i> eurų."
+],
+"d": [],
+"r": [
+"Ciklu <code>while</code> suskaičiuokite, per kiek savaičių bus sutaupyta bent <i>t</i> eurų."
+],
+"o": [
+"Išveskite <code>Savaiciu: </code> ir savaičių skaičių, kitoje eilutėje – <code>Liks: </code> ir kiek eurų bus sutaupyta virš tikslo."
+],
+"l": [
+"1 ≤ s ≤ 100; 1 ≤ t ≤ 10 000; skaičiai sveikieji."
+]
+},
+"P66": {
+"g": [],
+"d": [
+"Įvedamas natūralusis skaičius."
+],
+"r": [
+"Raskite, kiek jis turi skaitmenų ir kokia jų suma.",
+"Skaitmenis atskirkite dalybos liekana <code>% 10</code> ir sveikąja dalyba <code>/ 10</code>."
+],
+"o": [
+"Išveskite <code>Skaitmenu: </code> ir kiekį, kitoje eilutėje – <code>Suma: </code> ir sumą."
+],
+"l": [
+"1 ≤ skaičius ≤ 2 000 000 000."
+]
+},
+"P67": {
+"g": [
+"Mikrovaldiklis kas valandą matuoja temperatūrą klasėje."
+],
+"d": [
+"Pirmoje eilutėje matavimų skaičius <i>n</i>, antroje – temperatūros (sveikieji skaičiai)."
+],
+"r": [],
+"o": [
+"Kiekvienam matavimui išveskite eilutę: temperatūrą ir būseną – <code>SALTA</code>, jei mažiau nei 18 °C, <code>KARSTA</code>, jei daugiau nei 26 °C, kitaip <code>GERAI</code>.",
+"Paskutinėje eilutėje – <code>Signalu: </code> ir kiek kartų buvo SALTA arba KARSTA."
+],
+"l": [
+"1 ≤ n ≤ 48; −10 ≤ temperatūra ≤ 40."
+]
+},
+"P68": {
+"g": [
+"Judesio jutiklis kas akimirką pateikia pagreičio stiprumą.",
+"Žingsniu laikoma, kai reikšmė <b>pakyla virš</b> 600, nors prieš tai buvo ne didesnė už 600 (pirmoji reikšmė, didesnė už 600, irgi skaičiuojama žingsniu)."
+],
+"d": [
+"Pirmoje eilutėje matavimų skaičius <i>n</i>, antroje – reikšmės."
+],
+"r": [],
+"o": [
+"Išveskite <code>Zingsniu: </code> ir žingsnių skaičių, kitoje eilutėje – <code>Didziausia: </code> ir didžiausią reikšmę."
+],
+"l": [
+"1 ≤ n ≤ 1000; 0 ≤ reikšmė ≤ 2000."
+]
+},
+"P69": {
+"g": [
+"Šviesos jutiklis pateikia reikšmes nuo 0 (tamsu) iki 1023 (labai šviesu).",
+"Lempa <b>įjungiama</b>, kai reikšmė mažesnė nei 300, ir <b>išjungiama</b>, kai reikšmė didesnė nei 500; tarpinėms reikšmėms lempa lieka tokia, kokia buvo.",
+"Pradžioje lempa išjungta."
+],
+"d": [
+"Pirmoje eilutėje <i>n</i>, antroje – <i>n</i> matavimų."
+],
+"r": [],
+"o": [
+"Išveskite <code>Ijungimu: </code> ir kiek kartų lempa buvo įjungta, kitoje eilutėje – <code>Dege: </code> ir per kiek matavimų lempa degė."
+],
+"l": [
+"1 ≤ n ≤ 1000."
+]
+},
+"P70": {
+"g": [
+"Dirvos drėgmės jutiklis kas valandą matuoja drėgmę procentais.",
+"Jei drėgmė mažesnė nei 40 %, mikrovaldiklis tą valandą įjungia siurblį."
+],
+"d": [
+"Pirmoje eilutėje valandų skaičius <i>n</i>, antroje – drėgmės reikšmės."
+],
+"r": [],
+"o": [
+"Išveskite <code>Laistyta valandu: </code> ir kiek valandų buvo laistoma, kitoje eilutėje – <code>Ilgiausiai be pertraukos: </code> ir ilgiausią iš eilės einančių laistymo valandų skaičių."
+],
+"l": [
+"1 ≤ n ≤ 200; 0 ≤ drėgmė ≤ 100."
+]
+},
+"P71": {
+"g": [],
+"d": [
+"Pirmoje eilutėje pažymių skaičius <i>n</i>, antroje – <i>n</i> pažymių (1–10)."
+],
+"r": [
+"Išsaugokite juos masyve."
+],
+"o": [
+"Išveskite <code>Vidurkis: </code> ir vidurkį dviejų skaitmenų po kablelio tikslumu, kitoje eilutėje – <code>Geriausias: </code> ir didžiausią pažymį, trečioje – <code>Blogiausias: </code> ir mažiausią."
+],
+"l": [
+"1 ≤ n ≤ 50."
+]
+},
+"P72": {
+"g": [],
+"d": [
+"Pirmoje eilutėje žodžių skaičius <i>n</i>, antroje – <i>n</i> žodžių, trečioje – ieškomas žodis."
+],
+"r": [
+"Išsaugokite žodžius masyve."
+],
+"o": [
+"Išveskite <code>Kartu: </code> ir kiek kartų ieškomas žodis pasitaiko, kitoje eilutėje – <code>Pirma vieta: </code> ir jo pirmos vietos numerį (nuo 1) arba 0, jei žodžio nėra."
+],
+"l": [
+"1 ≤ n ≤ 100; žodžiai iš mažųjų lotyniškų raidžių."
+]
+},
+"P73": {
+"g": [],
+"d": [
+"Pirmoje eilutėje skaičių kiekis <i>n</i>, antroje – <i>n</i> sveikųjų skaičių."
+],
+"r": [],
+"o": [
+"Išveskite juos atvirkščia tvarka vienoje eilutėje, o kitoje – <code>Lyginiu: </code> ir kiek tarp jų lyginių skaičių."
+],
+"l": [
+"1 ≤ n ≤ 100; 0 ≤ skaičiai ≤ 1000."
+]
+},
+"P74": {
+"g": [],
+"d": [
+"Įvedami du skaičiai: eilučių skaičius <i>e</i> ir stulpelių skaičius <i>s</i>."
+],
+"r": [],
+"o": [
+"Ciklu cikle nupieškite stačiakampį: kraštuose – žvaigždutės <code>*</code>, viduje – taškai <code>.</code> Paskutinėje eilutėje išveskite <code>Zvaigzduciu: </code> ir kiek žvaigždučių nupiešta."
+],
+"l": [
+"1 ≤ e, s ≤ 20."
+]
+},
+"P75": {
+"g": [],
+"d": [
+"Pirmoje eilutėje <i>n</i>, antroje – <i>n</i> sveikųjų skaičių."
+],
+"r": [
+"Surikiuokite juos <b>didėjimo</b> tvarka burbuliuko metodu (sukeičiami gretimi elementai, kai kairysis didesnis už dešinįjį)."
+],
+"o": [
+"Išveskite surikiuotus skaičius vienoje eilutėje, o kitoje – <code>Sukeitimu: </code> ir kiek kartų elementai buvo sukeisti."
+],
+"l": [
+"1 ≤ n ≤ 100; −1000 ≤ skaičiai ≤ 1000."
+]
+},
+"P76": {
+"g": [],
+"d": [
+"Pirmoje eilutėje poslinkis <i>k</i>, antroje – žodis iš mažųjų lotyniškų raidžių."
+],
+"r": [
+"Užšifruokite žodį Cezario šifru: kiekviena raidė pakeičiama raide, esančia per <i>k</i> vietų toliau abėcėlėje (po <code>z</code> vėl eina <code>a</code>)."
+],
+"o": [
+"Išveskite <code>Sifras: </code> ir užšifruotą žodį, kitoje eilutėje – <code>Atgal: </code> ir iššifruotą (pradinį) žodį, gautą iš šifro."
+],
+"l": [
+"0 ≤ k ≤ 25; žodžio ilgis 1–50."
+]
+},
+"P77": {
+"g": [
+"Į banką padedama <i>s</i> eurų, kasmet pridedama <i>p</i> procentų palūkanų."
+],
+"d": [
+"Įvedami <i>s</i>, <i>p</i> ir metų skaičius <i>m</i>."
+],
+"r": [],
+"o": [
+"Kiekvieniems metams išveskite eilutę: metų numerį ir sumą metų pabaigoje dviejų skaitmenų po kablelio tikslumu."
+],
+"l": [
+"1 ≤ s ≤ 10 000; 1 ≤ p ≤ 20; 1 ≤ m ≤ 30; s ir p – sveikieji."
+]
+},
+"P78": {
+"g": [
+"Kamuolys numetamas iš <i>h</i> metrų aukščio.",
+"Kiekvieną kartą atšokęs jis pakyla tik iki <i>k</i> procentų ankstesnio aukščio."
+],
+"d": [],
+"r": [
+"Modeliuokite atšokimus, kol kamuolys atšoka žemiau nei 0,1 m."
+],
+"o": [
+"Kiekvienam atšokimui išveskite eilutę: atšokimo numerį ir aukštį dviejų skaitmenų po kablelio tikslumu (paskutinė eilutė – pirmasis atšokimas, žemesnis nei 0,1 m).",
+"Paskutinėje eilutėje – <code>Atsokimu: </code> ir jų skaičius."
+],
+"l": [
+"1 ≤ h ≤ 100; 10 ≤ k ≤ 90; sveikieji skaičiai."
+]
+},
+"P79": {
+"g": [
+"Saloje gyvena <i>z</i> zuikių.",
+"Kasmet jų padaugėja <i>p</i> procentų (prieaugis apvalinamas žemyn iki sveiko skaičiaus), bet sala išmaitina ne daugiau kaip <i>r</i> zuikių – jei jų tampa daugiau, perteklius išmiršta ir lieka <i>r</i>."
+],
+"d": [
+"Įvedami <i>z</i>, <i>p</i>, <i>r</i> ir metų skaičius <i>m</i>."
+],
+"r": [],
+"o": [
+"Kiekvieniems metams išveskite eilutę: metų numerį ir zuikių skaičių metų pabaigoje.",
+"Paskutinėje eilutėje – <code>Riba pasiekta: </code> ir metų, kai pirmą kartą pasiekta riba <i>r</i>, numerį arba 0, jei nepasiekta."
+],
+"l": [
+"1 ≤ z ≤ r ≤ 100 000; 1 ≤ p ≤ 100; 1 ≤ m ≤ 50."
+]
+},
+"P80": {
+"g": [
+"Mokykloje <i>n</i> mokinių, pirmą dieną serga <i>s</i>.",
+"Kiekvieną dieną pagal dienos pradžios skaičius apskaičiuojama: <b>naujai susirgę</b> = <code>sergantys * k / 100</code> (sveikoji dalyba), bet ne daugiau nei dar nesirgusių; <b>pasveikę</b> = <code>sergantys / d</code> (sveikoji dalyba).",
+"Tada skaičiai atnaujinami: nesirgusių sumažėja naujai susirgusiais, sergančių padaugėja naujai susirgusiais ir sumažėja pasveikusiais.",
+"Pasveikę daugiau neserga."
+],
+"d": [
+"Įvedami <i>n</i>, <i>s</i>, <i>k</i>, <i>d</i> ir dienų skaičius <i>t</i>."
+],
+"r": [],
+"o": [
+"Kiekvienai dienai išveskite eilutę: dienos numerį, nesirgusius, sergančius ir pasveikusius.",
+"Paskutinėje eilutėje – <code>Daugiausia serganciu: </code> ir didžiausią sergančių skaičių per visas dienas."
+],
+"l": [
+"1 ≤ s ≤ n ≤ 10 000; 1 ≤ k ≤ 300; 2 ≤ d ≤ 14; 1 ≤ t ≤ 60."
+]
 }
 };
+
+// ===== 7–8 klasių programavimas C++ kalba (7–12 klasėse programuojama C++, ne blokais) =====
+(() => {
+  const M = id => MODS.find(m => m.id === id);
+  const set = (id, o) => { const m = M(id); if (m) Object.assign(m, o); };
+
+  // ---------------- 7 klasė: kintamieji, ciklai ir derinimas ----------------
+  set('g7b', {
+    title: 'Programavimas C++: kintamieji, ciklai ir derinimas', short: 'C++: kintamieji ir ciklai',
+    lead: 'Pirmosios C++ programos: įvestis ir išvestis, kintamieji, sąlyga, ciklai for ir while, programos sekimas ir klaidų paieška.',
+    theory: `
+<h3>Nuo skaičiuotuvų iki programų</h3>
+<p>Pirmieji kompiuteriai užėmė visą kambarį, o programos jiems buvo rašomos perforuotomis kortomis. Vienas seniausių žinomų algoritmų – <b>Euklido algoritmas</b> dviejų skaičių didžiausiam bendram dalikliui rasti: kol skaičiai skirtingi, iš didesnio atimamas mažesnis. Šiandien algoritmai užrašomi <b>programavimo kalbomis</b>. Mes mokysimės <b>C++</b> – ja rašomos žaidimų varikliai, naršyklės, mikrovaldiklių programos, ji naudojama ir brandos egzamine.</p>
+<h3>Pirmoji C++ programa</h3>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    cout &lt;&lt; "Labas!" &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<ul>
+<li><code>#include &lt;iostream&gt;</code> – prijungiama įvesties ir išvesties biblioteka.</li>
+<li><code>int main() { … }</code> – pagrindinė funkcija; programa vykdoma nuo jos pradžios, sakinys po sakinio.</li>
+<li><code>cout &lt;&lt;</code> – išvedimas į ekraną; <code>endl</code> – nauja eilutė.</li>
+<li>Kiekvienas sakinys baigiamas kabliataškiu <code>;</code>.</li>
+</ul>
+<p>Programą rašome aplinkoje (pvz., Code::Blocks arba internetinėje, pvz., <i>onlinegdb.com</i>), paleidžiame ir matome rezultatą.</p>
+<h3>Kintamieji ir priskyrimas</h3>
+<p><b>Kintamasis</b> – pavadinta vieta atmintyje reikšmei saugoti. Prieš naudojant jį reikia <b>aprašyti</b> nurodant tipą:</p>
+<table><thead><tr><th>Tipas</th><th>Reikšmės</th><th>Pavyzdys</th></tr></thead><tbody>
+<tr><td><code>int</code></td><td>sveikieji skaičiai</td><td><code>int amzius = 13;</code></td></tr>
+<tr><td><code>double</code></td><td>realieji skaičiai</td><td><code>double kaina = 2.5;</code></td></tr>
+<tr><td><code>string</code></td><td>tekstas</td><td><code>string vardas = "Ona";</code></td></tr></tbody></table>
+<p><b>Priskyrimas</b> <code>x = x + 5;</code> reiškia: paimk dabartinę x reikšmę, pridėk 5 ir įrašyk atgal į x. Sutrumpinimai: <code>x += 5;</code>, <code>x++;</code> (padidinti 1).</p>
+<p><b>Įvestis:</b> <code>cin &gt;&gt; x;</code> – skaičius įvedamas klaviatūra. <b>Aritmetika:</b> <code>+ - * /</code>; dalijant du <code>int</code> gaunama <b>sveikoji dalis</b> (<code>17 / 5 = 3</code>), o <code>%</code> – <b>dalybos liekana</b> (<code>17 % 5 = 2</code>).</p>
+<pre><code>int a, b;
+cin &gt;&gt; a &gt;&gt; b;
+cout &lt;&lt; "Suma: " &lt;&lt; a + b &lt;&lt; endl;</code></pre>
+<h3>Sąlyga if</h3>
+<pre><code>if (t &lt; 18) {
+    cout &lt;&lt; "Salta";
+} else if (t &gt; 26) {
+    cout &lt;&lt; "Karsta";
+} else {
+    cout &lt;&lt; "Gerai";
+}</code></pre>
+<p>Palyginimai: <code>==</code> (lygu), <code>!=</code> (nelygu), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>. Dėmesio: <code>=</code> – priskyrimas, <code>==</code> – palyginimas.</p>
+<h3>Ciklas for</h3>
+<p>Kai žinoma, <b>kiek kartų</b> kartoti:</p>
+<pre><code>for (int i = 1; i &lt;= 10; i++) {
+    cout &lt;&lt; i &lt;&lt; " ";       // 1 2 3 … 10
+}</code></pre>
+<p>Skliaustuose trys dalys: pradžia (<code>int i = 1</code>), sąlyga tęsti (<code>i &lt;= 10</code>) ir žingsnis (<code>i++</code>).</p>
+<h3>Ciklas su sąlyga while</h3>
+<p>Kai nežinoma, kiek kartų – kartojama, <b>kol sąlyga teisinga</b>:</p>
+<pre><code>int sutaupyta = 0, savaites = 0;
+while (sutaupyta &lt; 100) {
+    sutaupyta += 15;
+    savaites++;
+}
+cout &lt;&lt; savaites;          // 7</code></pre>
+<p>Cikle būtina keisti kintamąjį, nuo kurio priklauso sąlyga, – kitaip ciklas niekada nesibaigs (<b>begalinis ciklas</b>).</p>
+<h3>Ciklo sekimas lentele</h3>
+<p>Kad suprastum, ką daro programa, sek ją lentele – po kiekvieno ciklo žingsnio užrašyk kintamųjų reikšmes:</p>
+<pre><code>int s = 0;
+for (int i = 1; i &lt;= 4; i++) s = s + i;</code></pre>
+<table><thead><tr><th>i</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><td>s</td><td>1</td><td>3</td><td>6</td><td>10</td></tr></tbody></table>
+<h3>Skaičiavimo algoritmai C++ kalba</h3>
+<ul>
+<li><b>Suma:</b> <code>suma = 0;</code> cikle <code>suma += x;</code></li>
+<li><b>Kiekis pagal sąlygą:</b> <code>if (x % 2 == 0) kiek++;</code></li>
+<li><b>Didžiausias:</b> pirmą reikšmę priskirk <code>max</code>, kitas lygink: <code>if (x &gt; max) max = x;</code></li>
+<li><b>Skaitmenys:</b> paskutinis skaitmuo <code>x % 10</code>, „nukirpti“ jį – <code>x = x / 10;</code>, kartoti <code>while (x &gt; 0)</code>.</li>
+</ul>
+<h3>Klaidų paieška (derinimas)</h3>
+<ul>
+<li><b>Sintaksės klaida</b> – programa nesikompiliuoja (pvz., trūksta <code>;</code> arba skliausto). Skaityk pirmą klaidos pranešimą ir eilutės numerį.</li>
+<li><b>Loginė klaida</b> – programa veikia, bet rezultatas neteisingas (pvz., pamiršta pradinė reikšmė <code>suma = 0</code>).</li>
+<li>Laikinai išvesk tarpines reikšmes: <code>cout &lt;&lt; "i=" &lt;&lt; i &lt;&lt; " s=" &lt;&lt; s &lt;&lt; endl;</code></li>
+<li>Išbandyk su mažais duomenimis, kurių atsakymą žinai.</li>
+</ul>`,
+    qs: [
+      { t: 'in', q: 'Ką išves programa?', code: `int a = 7, b = 3;\ncout << a / b << " " << a % b;`, ans: ['2 1'], e: 'Sveikoji dalis 7 / 3 = 2, liekana 7 % 3 = 1.' },
+      { t: 'in', q: 'Ką išves programa?', code: `int x = 5;\nx = x + 3;\nx = x * 2;\ncout << x;`, ans: ['16'], e: '5 + 3 = 8, 8 · 2 = 16.' },
+      { t: 'in', q: 'Ką išves programa?', code: `int s = 0;\nfor (int i = 1; i <= 5; i++) {\n    s = s + i;\n}\ncout << s;`, ans: ['15'], e: '1 + 2 + 3 + 4 + 5 = 15.' },
+      { t: 'in', q: 'Kiek kartų bus išvesta „Labas“?', code: `for (int i = 3; i <= 10; i++) {\n    cout << "Labas" << endl;\n}`, ans: ['8'], e: 'i įgyja reikšmes 3, 4, …, 10 – tai 8 reikšmės.' },
+      { t: 'in', q: 'Ką išves programa?', code: `int k = 1, n = 0;\nwhile (k < 50) {\n    k = k * 2;\n    n++;\n}\ncout << n;`, ans: ['6'], e: 'k: 2, 4, 8, 16, 32, 64 – po 6 kartų k ≥ 50.' },
+      { t: 'in', q: 'Ką išves programa?', code: `int t = 26;\nif (t < 18) cout << "Salta";\nelse if (t > 26) cout << "Karsta";\nelse cout << "Gerai";`, ans: ['Gerai'], e: '26 nėra daugiau nei 26, todėl vykdoma else šaka.' },
+      { t: 'mc', q: 'Kas yra kintamasis?', a: ['Pavadinta vieta atmintyje reikšmei saugoti', 'Programos klaida', 'Ciklo sąlyga', 'Kompiuterio dalis'], c: 0, e: 'Kintamasis turi vardą, tipą ir reikšmę, kurią galima keisti.' },
+      { t: 'mc', q: 'Kada geriau naudoti while, o ne for?', a: ['Kai tiksliai žinoma, kiek kartų kartoti', 'Kai nežinoma, kiek kartų – kartojama, kol tenkinama sąlyga', 'Niekada', 'Kai programoje nėra kintamųjų'], c: 1, e: 'for patogus, kai kartojimų skaičius žinomas, while – kai jis priklauso nuo sąlygos.' },
+      { t: 'mc', q: 'Programa niekada nesibaigia. Kokia dažniausia priežastis?', a: ['Ciklo sąlyga visada lieka teisinga – cikle nekeičiamas kintamasis', 'Per mažas ekranas', 'Trūksta #include', 'Kintamasis per ilgu vardu'], c: 0, e: 'Begalinis ciklas atsiranda, kai cikle niekas nekeičia sąlygoje naudojamo kintamojo.' },
+      { t: 'mc', q: 'Programa turėjo išvesti 10, bet išveda keistą didelį skaičių. Kokia tikėtina klaida?', a: ['Kintamajam suma nepriskirta pradinė reikšmė 0', 'Per daug tarpų programoje', 'Pamirštas endl', 'Naudojamas cout vietoj cin'], c: 0, e: 'Neinicializuoto kintamojo reikšmė atsitiktinė – sumą reikia pradėti nuo 0.' },
+      { t: 'mc', q: 'Kuris būdas padeda rasti loginę klaidą?', a: ['Laikinai išvesti tarpines kintamųjų reikšmes', 'Ištrinti visą programą', 'Pakeisti kintamųjų vardus', 'Paleisti 100 kartų nieko nekeičiant'], c: 0, e: 'Tarpinės reikšmės parodo, kuriame žingsnyje skaičiavimas nukrypsta.' },
+      { t: 'match', q: 'Priskirk ženklą jo reikšmei.', pairs: [['=', 'priskyrimas'], ['==', 'palyginimas „lygu“'], ['%', 'dalybos liekana'], ['!=', 'palyginimas „nelygu“']], e: 'Dažna klaida – if (x = 5) vietoje if (x == 5).' }
+    ]
+  });
+
+  // ---------------- 7 klasė: fizinis programavimas (Arduino, C++) ----------------
+  set('g7f', {
+    lead: 'Kaip programa valdo tikrus įrenginius: mikrovaldiklis (pvz., Arduino), jutikliai, šviesos diodai, mygtukai. Arduino programuojamas C++ kalba.',
+    theory: `
+<h3>Kas yra mikrovaldiklis</h3>
+<p><b>Mikrovaldiklis</b> – mažas kompiuteris viename luste, valdantis įrenginį: skalbimo mašiną, mikrobangų krosnelę, šviesoforą. Mokyklose dažnai naudojamas <b>Arduino</b> – plokštė su mikrovaldikliu, prie kurios jungiami jutikliai ir kiti įrenginiai. Arduino programos rašomos <b>C++</b> kalba.</p>
+<h3>Įvestis ir išvestis</h3>
+<table><thead><tr><th>Įvestis (jutikliai)</th><th>Išvestis (vykdikliai)</th></tr></thead><tbody>
+<tr><td>mygtukas, temperatūros, šviesos, drėgmės, judesio, atstumo jutikliai</td><td>šviesos diodas (LED), garsiakalbis, variklis, ekranėlis</td></tr></tbody></table>
+<p>Jutiklis paverčia fizikinį dydį skaičiumi: pvz., šviesos jutiklis grąžina reikšmę nuo 0 (tamsu) iki 1023 (labai šviesu).</p>
+<h3>Kaip veikia Arduino programa</h3>
+<pre><code>void setup() {                 // vykdoma vieną kartą įjungus
+    pinMode(13, OUTPUT);       // 13 kontaktas – išvestis (LED)
+}
+
+void loop() {                  // kartojama be galo
+    int sviesa = analogRead(A0);   // jutiklio reikšmė 0–1023
+    if (sviesa &lt; 300) {
+        digitalWrite(13, HIGH);    // tamsu – įjungti LED
+    } else {
+        digitalWrite(13, LOW);     // šviesu – išjungti
+    }
+    delay(100);                    // palaukti 0,1 s
+}</code></pre>
+<ul>
+<li><code>setup()</code> vykdoma vieną kartą, <code>loop()</code> – nuolat iš naujo, todėl jutikliai tikrinami nuolat.</li>
+<li><code>digitalWrite(kontaktas, HIGH/LOW)</code> – įjungti arba išjungti; <code>digitalRead</code> – nuskaityti mygtuką; <code>analogRead</code> – nuskaityti jutiklio reikšmę; <code>delay(ms)</code> – palaukti.</li>
+<li><code>Serial.println(x);</code> išveda reikšmę į kompiuterio ekraną – taip patogu stebėti jutiklio duomenis.</li>
+</ul>
+<h3>Programos įkėlimas</h3>
+<ol><li>Programa parašoma Arduino IDE (arba išbandoma simuliatoriuje, pvz., <i>Tinkercad Circuits</i>).</li><li>Patikrinama (kompiliuojama).</li><li>Plokštė prijungiama USB laidu ir programa įkeliama.</li><li>Stebima, ar įrenginys veikia, ir taisomos klaidos.</li></ol>
+<h3>Jutiklių duomenų apdorojimas C++ kalba</h3>
+<p>Mikrovaldiklio programa dažnai apdoroja <b>jutiklio reikšmių seką</b>. Tuos pačius algoritmus galima išbandyti ir kompiuteryje, kai reikšmės įvedamos klaviatūra:</p>
+<ul>
+<li><b>Būsena pagal ribas:</b> <code>if (t &lt; 18) … else if (t &gt; 26) … else …</code></li>
+<li><b>Įvykio skaičiavimas („kilimo“ momentas):</b> žingsnis įvyksta, kai reikšmė pakyla virš ribos, o ankstesnė buvo žemiau: <code>if (x &gt; 600 &amp;&amp; ankst &lt;= 600) zingsniai++; ankst = x;</code></li>
+<li><b>Įrenginio būsena:</b> <code>bool dega = false;</code> – lempa įjungiama ir išjungiama pagal skirtingas ribas, kad nemirksėtų ties viena riba.</li>
+<li><b>Ilgiausia atkarpa:</b> skaitiklis didinamas, kol sąlyga tenkinama, ir nunulinamas, kai nebetenkinama.</li>
+</ul>
+<h3>Projektų idėjos</h3>
+<ul><li>Naktinė lemputė (šviesos jutiklis + LED).</li><li>Žingsniamatis (judesio jutiklis).</li><li>Termometras su signalu.</li><li>Automatinis augalų laistymas (drėgmės jutiklis + siurblys).</li></ul>
+<h3>Išmanieji įrenginiai aplink mus</h3>
+<p><b>Daiktų internetas</b> – įrenginiai, kurie keičiasi duomenimis internetu: išmanūs termostatai, apsaugos kameros, laikrodžiai. Jie patogūs, bet renka duomenis apie mus, todėl svarbu keisti numatytuosius slaptažodžius ir atnaujinti programinę įrangą.</p>`
+  });
+  { const m = M('g7f'); if (m) {
+    m.qs = m.qs.filter(q => !/amžinai|blok|micro:?bit|MakeCode|ekranėlis|sujudintas/i.test(q.q + JSON.stringify(q.a || '')));
+    m.qs.push(
+      { t: 'mc', q: 'Kodėl jutiklio tikrinimas rašomas funkcijoje loop()?', a: ['Ji vykdoma vieną kartą', 'Ji kartojama be galo, todėl jutiklis tikrinamas nuolat', 'Ji taupo baterijos energiją', 'Taip įrenginys veikia tyliau'], c: 1, e: 'setup() vykdoma vieną kartą, o loop() – nuolat iš naujo.' },
+      { t: 'in', q: 'Šviesos jutiklis rodo 250. Ką padarys programa: įjungs ar išjungs LED? (parašyk įjungs arba išjungs)', code: `int sviesa = analogRead(A0);\nif (sviesa < 300) digitalWrite(13, HIGH);\nelse digitalWrite(13, LOW);`, ans: ['įjungs', 'ijungs'], e: '250 < 300, todėl LED įjungiamas (HIGH).' },
+      { t: 'in', q: 'Kiek žingsnių suskaičiuos programa, jei jutiklio reikšmės buvo 300, 700, 650, 200, 800?', code: `int ankst = 0, z = 0;\n// kiekvienai reikšmei x:\nif (x > 600 && ankst <= 600) z++;\nankst = x;`, ans: ['2'], e: '700 – žingsnis (prieš tai 300), 650 – tas pats žingsnis, 800 – antras (prieš tai 200).' },
+      { t: 'mc', q: 'Ką daro komanda delay(1000)?', a: ['Palaukia 1 sekundę', 'Išjungia įrenginį', 'Nuskaito 1000 reikšmių', 'Įjungia 1000 LED'], c: 0, e: 'delay matuojamas milisekundėmis: 1000 ms = 1 s.' }
+    );
+  } }
+
+  // ---------------- 8 klasė: ciklas cikle, loginiai operatoriai, masyvai ----------------
+  set('g8b', {
+    title: 'Programavimas C++: ciklas cikle, loginės operacijos ir masyvai', short: 'C++: masyvai',
+    lead: 'Ciklas cikle, loginės operacijos &&, ||, !, masyvai ir jų algoritmai: suma, didžiausias, paieška, rikiavimas; rezultatų pateikimas.',
+    theory: `
+<h3>Ciklas cikle</h3>
+<p>Ciklo viduje gali būti kitas ciklas. Vidinis ciklas įvykdomas <b>visas</b> kiekvieną kartą, kai kartojamas išorinis:</p>
+<pre><code>for (int i = 1; i &lt;= 3; i++) {        // eilutės
+    for (int j = 1; j &lt;= 4; j++) {    // stulpeliai
+        cout &lt;&lt; "*";
+    }
+    cout &lt;&lt; endl;
+}</code></pre>
+<p>Nupiešiamos 3 eilutės po 4 žvaigždutes – iš viso 3 · 4 = 12. Taip piešiamos figūros, pildomos lentelės, lyginamos visos poros.</p>
+<h3>Loginės operacijos</h3>
+<table><thead><tr><th>C++</th><th>Reikšmė</th><th>Teisinga, kai</th></tr></thead><tbody>
+<tr><td><code>&amp;&amp;</code></td><td>ir</td><td>teisingos abi sąlygos</td></tr>
+<tr><td><code>||</code></td><td>arba</td><td>teisinga bent viena</td></tr>
+<tr><td><code>!</code></td><td>ne</td><td>sąlyga klaidinga</td></tr></tbody></table>
+<pre><code>if (amzius &gt; 12 &amp;&amp; amzius &lt; 18) cout &lt;&lt; "Paauglys";
+if (diena == 6 || diena == 7) cout &lt;&lt; "Savaitgalis";</code></pre>
+<h3>Masyvai</h3>
+<p><b>Masyvas</b> – daug to paties tipo reikšmių po vienu vardu. Elementai numeruojami nuo <b>0</b>:</p>
+<pre><code>int p[50];                      // vietos 50 pažymių
+int n;
+cin &gt;&gt; n;
+for (int i = 0; i &lt; n; i++) {
+    cin &gt;&gt; p[i];                // p[0], p[1], …, p[n-1]
+}</code></pre>
+<p>Jei masyve 5 elementai, paskutinis yra <code>p[4]</code>. Kreiptis į <code>p[5]</code> – klaida (už masyvo ribų).</p>
+<h3>Algoritmai su masyvais</h3>
+<ul>
+<li><b>Suma ir vidurkis:</b> <code>for (…) suma += p[i];</code> vidurkis – <code>(double) suma / n</code> (kad dalyba būtų reali).</li>
+<li><b>Didžiausias:</b> <code>int max = p[0];</code> ir <code>if (p[i] &gt; max) max = p[i];</code> – pradėk nuo pirmo elemento, ne nuo 0.</li>
+<li><b>Paieška:</b> <code>if (z[i] == ieskomas) { kiek++; if (vieta == 0) vieta = i + 1; }</code></li>
+<li><b>Atvirkščia tvarka:</b> <code>for (int i = n - 1; i &gt;= 0; i--)</code></li>
+<li><b>Du skaitmenys po kablelio:</b> <code>cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; x;</code> (reikia <code>#include &lt;iomanip&gt;</code>).</li>
+</ul>
+<h3>Rikiavimas burbuliuku</h3>
+<p>Gretimi elementai lyginami ir sukeičiami, jei stovi ne ta tvarka. Po kiekvieno praėjimo didžiausias elementas „išplaukia“ į galą:</p>
+<pre><code>for (int i = 0; i &lt; n - 1; i++) {
+    for (int j = 0; j &lt; n - 1 - i; j++) {
+        if (a[j] &gt; a[j + 1]) {
+            int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;   // sukeitimas
+        }
+    }
+}</code></pre>
+<h3>Simboliai ir Cezario šifras</h3>
+<p>Raidė <code>char</code> kompiuteryje saugoma kaip skaičius, todėl ją galima „perstumti“. Raidės numeris abėcėlėje: <code>c - 'a'</code> (nuo 0 iki 25). Cezario šifras su poslinkiu <i>k</i>: <code>char('a' + (c - 'a' + k) % 26)</code> – liekana <code>% 26</code> po <code>z</code> grąžina į <code>a</code>. Iššifruojant pridedama <code>26 - k</code>.</p>
+<h3>Rezultato pateikimas</h3>
+<p>Vietoj <code>8.7</code> geriau išvesti <code>Vidurkis: 8.70</code>. Vartotojui turi būti aišku, ką reiškia kiekvienas skaičius; daug rezultatų patogu išvesti eilutėmis ar lentele.</p>`,
+    qs: [
+      { t: 'in', q: 'Kiek žvaigždučių išves programa?', code: `for (int i = 1; i <= 3; i++) {\n    for (int j = 1; j <= 5; j++) {\n        cout << "*";\n    }\n    cout << endl;\n}`, ans: ['15'], e: '3 eilutės po 5 – iš viso 15.' },
+      { t: 'in', q: 'Ką išves programa?', code: `int k = 0;\nfor (int i = 1; i <= 4; i++)\n    for (int j = 1; j <= i; j++)\n        k++;\ncout << k;`, ans: ['10'], e: 'Vidinis ciklas kartojamas 1 + 2 + 3 + 4 = 10 kartų.' },
+      { t: 'in', q: 'Ką išves programa?', code: `int a[5] = {4, 7, 1, 9, 3};\ncout << a[1] + a[3];`, ans: ['16'], e: 'Numeruojama nuo 0: a[1] = 7, a[3] = 9, suma 16.' },
+      { t: 'in', q: 'Ką išves programa?', code: `int a[4] = {5, 8, 2, 10};\nint m = a[0];\nfor (int i = 1; i < 4; i++)\n    if (a[i] < m) m = a[i];\ncout << m;`, ans: ['2'], e: 'Ieškoma mažiausio elemento – 2.' },
+      { t: 'in', q: 'Ką išves programa?', code: `int a[5] = {3, 6, 9, 12, 15};\nint s = 0;\nfor (int i = 0; i < 5; i++)\n    if (a[i] % 2 == 0) s += a[i];\ncout << s;`, ans: ['18'], e: 'Lyginiai 6 ir 12, suma 18.' },
+      { t: 'mc', q: 'Kada sąlyga (amzius > 12 && amzius < 18) teisinga?', a: ['Kai amzius = 12', 'Kai amzius = 15', 'Kai amzius = 18', 'Kai amzius = 20'], c: 1, e: '&& teisinga, kai teisingos abi dalys: amžius nuo 13 iki 17.' },
+      { t: 'mc', q: 'Kada sąlyga (lyja || sninga) teisinga?', a: ['Tik kai ir lyja, ir sninga', 'Kai lyja, sninga arba abu', 'Niekada', 'Kai nei lyja, nei sninga'], c: 1, e: '|| teisinga, kai teisinga bent viena dalis.' },
+      { t: 'mc', q: 'Masyve int p[10] yra 10 elementų. Koks paskutinio elemento indeksas?', a: ['10', '9', '1', '0'], c: 1, e: 'Indeksai nuo 0 iki 9.' },
+      { t: 'mc', q: 'Kodėl ieškant didžiausio elemento max pradžioje prilyginamas p[0], o ne 0?', a: ['Taip greičiau', 'Jei visi skaičiai neigiami, max = 0 būtų neteisingas atsakymas', 'Nes 0 – ne skaičius', 'Nėra skirtumo'], c: 1, e: 'Pvz., masyve −5, −2, −8 didžiausias yra −2, o pradėjus nuo 0 gautume 0.' },
+      { t: 'in', q: 'Kokia raidė gausis užšifravus „y“ Cezario šifru su poslinkiu 3?', ans: ['b'], e: 'y → z → a → b (po z vėl eina a).' },
+      { t: 'mc', q: 'Kuris rezultato pateikimas aiškiausias?', a: ['8.7', 'Vidurkis: 8.70', 'x = 8.7', '???'], c: 1, e: 'Paaiškinimas šalia skaičiaus padeda suprasti rezultatą.' },
+      { t: 'ord', q: 'Surikiuok masyvą 5 1 4 burbuliuku: kokia bus tvarka po kiekvieno sukeitimo? Surikiuok būsenas nuo pradžios.', items: ['5 1 4', '1 5 4', '1 4 5'], e: 'Pirmiausia sukeičiami 5 ir 1, tada 5 ir 4.' }
+    ]
+  });
+})();
 
 // ===== Programa =====
 {
@@ -11212,7 +12089,7 @@ const partLabel = m => PART[m.part]?.short || '';
 const activeParts = f => { const ps = Object.keys(PART).map(k => isNaN(+k) ? k : +k).filter(p => mods(p).some(m => f(m) > 0)); return ps.length ? ps : [1, 2]; };
 const mods = p => MODS.filter(m => m.part === p);
 const mTasks = m => TASKS.filter(t => t.mod === m.id);
-// visos temos užduotys: C++ ir blokinio programavimo (5–8 kl.)
+// visos temos užduotys: C++, blokinio programavimo (5–6 kl.) ir Excel
 const mAllT = m => mTasks(m).concat(typeof mBT === 'function' ? mBT(m) : [], typeof ETASKS !== 'undefined' ? ETASKS.filter(t => t.mod === m.id) : []);
 const qOk = m => m.qs.filter((q, i) => P.q[m.id]?.[i]?.ok).length;
 const tOk = m => mAllT(m).filter(t => P.tk[t.id]).length;
@@ -11517,7 +12394,7 @@ function home() {
 function partPage(p) {
   const ms = mods(p), G = PART[p].grade;
   const lede = G ? (GLEDE[p] || '') : p === 1 ? 'Elektroninis testas: 90 minučių, 40 taškų. Klausimai iš šešių sričių – kiekvienos srities dalis nurodyta prie temos.' : 'Trijų dalių egzaminas: 180 minučių, 60 taškų. Daugiau nei pusė taškų – už programavimą.';
-  main.innerHTML = `${gradeSwitch(p)}<section class="thead"><p class="kicker">${G ? `<a href="#zemesnes">5–12 klasės</a> · ${G <= 8 ? 'programuojama blokais' : 'programuojama C++'}` : `<a href="#zemesnes">5–12 klasės</a> · ${p === 1 ? 'egzaminas laikomas III gimnazijos klasėje' : 'egzaminas laikomas IV gimnazijos klasėje'}`}</p><h1>${PART[p].name}</h1>
+  main.innerHTML = `${gradeSwitch(p)}<section class="thead"><p class="kicker">${G ? `<a href="#zemesnes">5–12 klasės</a> · ${G <= 6 ? 'programuojama blokais' : 'programuojama C++'}` : `<a href="#zemesnes">5–12 klasės</a> · ${p === 1 ? 'egzaminas laikomas III gimnazijos klasėje' : 'egzaminas laikomas IV gimnazijos klasėje'}`}</p><h1>${PART[p].name}</h1>
   <p class="lede">${lede}</p></section>
   ${readyBar(p)}
   <div class="mlist">${ms.map(m => { const nt = mAllT(m).length; return `<a class="mrow" href="#${m.id}"><i class="bar" style="--c:${COL[m.id]}"><b style="--h:${mastery(m) * 100}%"></b></i><span class="mt"><b>${esc(m.title)}</b><span>${esc(m.lead)}</span></span><span class="ms"><span class="go">${mastery(m) > 0 ? 'Tęsti' : 'Pradėti'} →</span><br>${G ? '' : m.w ? `~${m.w} % taškų` : m.id === 'i0' ? 'Apie egzaminą' : 'Praktika'}${G ? '' : '<br>'}${m.qs.length ? `klausimai ${qOk(m)}/${m.qs.length}` : ''}${nt ? `${m.qs.length ? ' · ' : ''}užduotys ${tOk(m)}/${nt}` : ''}</span></a>`; }).join('')}</div>
@@ -11525,8 +12402,8 @@ function partPage(p) {
 }
 function gradesPage() {
   const all = GRADES.concat([1, 2]);
-  main.innerHTML = `<section class="thead"><h1>5–12 klasės</h1><p class="lede">Informatika pagal bendrąją programą: skaitmeninis turinys, algoritmai ir programavimas, duomenys, technologijos, bendravimas ir saugus elgesys. 5–8 klasėse programuojama blokais, 9–12 klasėse – C++, o 11–12 klasėse ruošiamasi VBE.</p></section>
-  <div class="next gall">${all.map(p => { const g = PART[p].grade, tag = !g ? (p === 1 ? 'C++ · VBE I dalis' : 'C++ · VBE II dalis') : g <= 8 ? 'Blokai' : 'C++'; return `<a data-g="${GNUM(p)}" class="ncard gnc" href="#${PART[p].hash}"><span class="nk">${tag} · ${mods(p).length} ${plur(mods(p).length, 'tema', 'temos', 'temų')}</span><b>${g ? PART[p].name : (p === 1 ? '11 klasė' : '12 klasė')}</b><span>Atlikta ${pct(ready(p))}</span><span class="go">${ready(p) > 0 ? 'Tęsti' : 'Pradėti'} →</span></a>`; }).join('')}</div>`;
+  main.innerHTML = `<section class="thead"><h1>5–12 klasės</h1><p class="lede">Informatika pagal bendrąją programą: skaitmeninis turinys, algoritmai ir programavimas, duomenys, technologijos, bendravimas ir saugus elgesys. 5–6 klasėse programuojama blokais, 7–12 klasėse – C++, o 11–12 klasėse ruošiamasi VBE.</p></section>
+  <div class="next gall">${all.map(p => { const g = PART[p].grade, tag = !g ? (p === 1 ? 'C++ · VBE I dalis' : 'C++ · VBE II dalis') : g <= 6 ? 'Blokai' : 'C++'; return `<a data-g="${GNUM(p)}" class="ncard gnc" href="#${PART[p].hash}"><span class="nk">${tag} · ${mods(p).length} ${plur(mods(p).length, 'tema', 'temos', 'temų')}</span><b>${g ? PART[p].name : (p === 1 ? '11 klasė' : '12 klasė')}</b><span>Atlikta ${pct(ready(p))}</span><span class="go">${ready(p) > 0 ? 'Tęsti' : 'Pradėti'} →</span></a>`; }).join('')}</div>`;
 }
 function modPage(m) {
   const nt = mAllT(m).length, tabs = [['th', 'Teorija', P.th[m.id] ? '✓' : '']];
@@ -13152,15 +14029,15 @@ const PM = {
   g6g: { area: 'D', goals: ['paaiškina, kaip naršyklė gauna tinklalapį iš serverio', 'išskaido adresą į protokolą, domeną ir kelią ir atpažįsta netikrą domeną', 'paaiškina slapukų paskirtį ir atsakingai renkasi jų nustatymus'], mistakes: ['Mano, kad spynelė reiškia patikimą svetainę.', 'Domeną nustato pagal pradžią, o ne pagal dalį prieš pirmą „/“.', 'Internetą tapatina su saitynu.'], hook: 'Parodykite 5 adresus – kurie iš tikrųjų priklauso bankui?', act: 'Vaidmenų žaidimas: mokiniai – naršyklė, DNS, serveris, maršruto parinktuvas – „perduoda“ puslapį popieriaus lapais.' },
   // ---------- 7 klasė ----------
   g7a: { area: 'C', goals: ['rašo formules su langelių adresais ir funkcijomis SUM, AVERAGE, MIN, MAX, COUNTIF', 'taiko santykines ir absoliučias nuorodas', 'sukuria tinkamą diagramą ir atpažįsta klaidų pranešimus'], mistakes: ['Formulę pradeda be „=“.', 'Kopijuodami formulę pamiršta $ prie pastovaus langelio.', 'Vidurkį skaičiuoja =A1+A2+A3/3 be skliaustų.'], hook: 'Pakeiskite vieną skaičių – ir visa lentelė persiskaičiuoja. Kodėl tai patogiau už skaičiuotuvą?', act: 'Kišenpinigių biudžeto lentelė su formulėmis ir diagrama.' },
-  g7b: { area: 'B', goals: ['naudoja kintamuosius skaičiavimams', 'naudoja ciklą su sąlyga ir paaiškina, kada jis baigiasi', 'seka programos vykdymą lentele ir derina klaidas'], mistakes: ['Painioja „kartoti, kol“ su „kartoti, kol teisinga“ (sąlyga – pabaigos, ne tęsimo).', 'Sukuria begalinį ciklą nekeisdami kintamojo.', 'Spėja rezultatą, nesekdami žingsnių.'], hook: 'Kiek kartų reikia padvigubinti 1, kad gautume daugiau nei 1000? Spėkite, tada patikrinkime programa.', act: 'Poromis: vienas rašo programą su paslėpta klaida, kitas ją randa naudodamas kintamųjų rodymą.' },
+  g7b: { area: 'B', goals: ['parašo C++ programą su kintamaisiais, įvestimi ir išvestimi', 'naudoja ciklus for ir while ir paaiškina, kada ciklas baigiasi', 'seka programos vykdymą lentele ir derina klaidas'], mistakes: ['Painioja = (priskyrimą) su == (palyginimą).', 'Sukuria begalinį while ciklą nekeisdami kintamojo.', 'Pamiršta pradinę reikšmę suma = 0.'], hook: 'Kiek kartų reikia padvigubinti 1, kad gautume daugiau nei 1000? Spėkite, tada patikrinkime programa.', act: 'Poromis: vienas rašo programą su paslėpta klaida, kitas ją randa naudodamas kintamųjų rodymą.' },
   g7c: { area: 'C', goals: ['verčia skaičius tarp dvejetainės, dešimtainės ir šešioliktainės sistemų', 'paaiškina, kodėl kompiuteris naudoja dvejetainę sistemą', 'skaito spalvų kodus #RRGGBB'], mistakes: ['Šešioliktainėje raides A–F laiko atskirais skaitmenimis be reikšmės.', 'Dvejetainių vietų reikšmes pradeda nuo 2, o ne nuo 1.', 'Liekanas skaito ne iš apačios.'], hook: 'Rankų pirštais suskaičiuokite iki 31 dvejetainiu būdu – vienos rankos užtenka!', act: 'Spalvų kodų žaidimas: viena grupė pasako #kodą, kita spėja spalvą, tada tikrina kompiuteriu.' },
   g7d: { area: 'D', goals: ['palygina spausdinimo ir skenavimo technologijas', 'atpažįsta kenkėjiškų programų rūšis ir apsaugos būdus', 'naudojasi elektroninėmis paslaugomis saugiai'], mistakes: ['Mano, kad antivirusinė programa apsaugo nuo visko.', 'Programas siunčiasi iš atsitiktinių svetainių.', 'Prisijungia prie e. paslaugų per nuorodas iš laiškų.'], hook: 'Parodykite išpirkos programos ekraną (paveikslėlį) – ką darytumėte?', act: 'Grupės sudaro atmintinę „5 taisyklės prieš virusus“ ir pristato.' },
   g7e: { area: 'A', goals: ['naudoja antraščių stilius ir automatinį turinį', 'įterpia puslapių numerius, lūžius, paveikslų pavadinimus', 'taisyklingai cituoja ir sudaro šaltinių sąrašą'], mistakes: ['Antraštes formatuoja ranka, todėl turinys nesusidaro.', 'Pakeitę tekstą neatnaujina turinio.', 'Nukopijuotą tekstą pateikia be šaltinio.'], hook: 'Parodykite 20 puslapių referatą be turinio ir paklauskite, kaip rasti 3 skyrių.', act: 'Iš paruošto neformatuoto teksto per pamoką padaryti tvarkingą referatą su turiniu ir šaltiniais.' },
-  g7f: { area: 'D', goals: ['paaiškina mikrovaldiklio, jutiklio ir vykdiklio paskirtį', 'parašo programą, kuri pagal jutiklio reikšmę valdo išvestį', 'išbando programą simuliatoriuje ir įkelia į įrenginį'], mistakes: ['Jutiklį tikrina tik vieną kartą, ne „amžinai“.', 'Painioja įvestį ir išvestį.', 'Iškart įkelia į įrenginį neišbandę simuliatoriuje.'], hook: 'Paklauskite: kiek mikrovaldiklių yra jūsų namuose? (skalbimo mašina, mikrobangė, televizorius…)', act: 'Projektas: žingsniamatis arba naktinė lemputė (simuliatoriuje, jei įrenginių nėra).' },
+  g7f: { area: 'D', goals: ['paaiškina mikrovaldiklio, jutiklio ir vykdiklio paskirtį', 'parašo programą, kuri pagal jutiklio reikšmę valdo išvestį', 'išbando programą simuliatoriuje ir įkelia į įrenginį'], mistakes: ['Jutiklį tikrina setup(), o ne loop() funkcijoje.', 'Painioja įvestį ir išvestį.', 'Iškart įkelia į įrenginį neišbandę simuliatoriuje.'], hook: 'Paklauskite: kiek mikrovaldiklių yra jūsų namuose? (skalbimo mašina, mikrobangė, televizorius…)', act: 'Projektas: žingsniamatis arba naktinė lemputė (simuliatoriuje, jei įrenginių nėra).' },
   g7g: { area: 'A', goals: ['paaiškina garso diskretizavimą ir kadrų dažnį', 'apskaičiuoja neglaudinto garso failo dydį', 'suplanuoja ir sumontuoja trumpą vaizdo įrašą laikydamiesi autorių teisių'], mistakes: ['Painioja bitus ir baitus skaičiuodami dydį.', 'Naudoja populiarią muziką be leidimo.', 'Filmuoja vertikaliai ir triukšmingoje aplinkoje.'], hook: 'Paleiskite tą pačią dainą 8 kbps ir 256 kbps kokybe – ar girdite skirtumą?', act: '30 sekundžių filmukas apie mokyklą: siužetinė lentelė, filmavimas, montavimas.' },
   // ---------- 8 klasė ----------
   g8a: { area: 'C', goals: ['vertina šaltinio patikimumą pagal autorių, datą, tikslą ir kitus šaltinius', 'atpažįsta klaidinančios informacijos rūšis', 'saugiai naudojasi debesų paslaugomis'], mistakes: ['Pasitiki informacija pagal „patiktukų“ skaičių.', 'Neskiria satyros nuo naujienos.', 'Netikrina nuotraukos kilmės.'], hook: 'Parodykite 3 antraštes (2 tikros, 1 išgalvota) – kuri netikra ir kodėl?', act: 'Faktų tikrintojų dirbtuvės: grupės tikrina po vieną „žinią“ ir pristato įrodymus.' },
-  g8b: { area: 'B', goals: ['naudoja sąrašus ir jų operacijas', 'parašo sumos, kiekio ir didžiausio radimo algoritmus sąrašui', 'naudoja logines operacijas ir, arba, ne'], mistakes: ['Pamiršta didinti indeksą i cikle.', 'Didžiausią pradeda nuo 0, o ne nuo pirmo elemento.', 'Painioja Scratch (nuo 1) ir C++ (nuo 0) numeraciją.'], hook: 'Kaip programa „prisimena“ 30 mokinių pažymių? 30 kintamųjų ar vienas sąrašas?', act: 'Programa „Klasės pažymiai“: įvesti sąrašą, rasti vidurkį, didžiausią, kiek dešimtukų.' },
+  g8b: { area: 'B', goals: ['naudoja C++ masyvus', 'parašo sumos, kiekio, didžiausio radimo ir rikiavimo algoritmus masyvui', 'naudoja logines operacijas &&, ||, !'], mistakes: ['Pamiršta didinti indeksą i cikle.', 'Didžiausią pradeda nuo 0, o ne nuo pirmo elemento.', 'Kreipiasi į elementą a[n] – už masyvo ribų (indeksai nuo 0 iki n − 1).'], hook: 'Kaip programa „prisimena“ 30 mokinių pažymių? 30 kintamųjų ar vienas masyvas?', act: 'Programa „Klasės pažymiai“: įvesti masyvą, rasti vidurkį, didžiausią, kiek dešimtukų.' },
   g8c: { area: 'C', goals: ['paaiškina simetrinio ir asimetrinio šifravimo skirtumą', 'palygina glaudinimą su nuostoliais ir be jų', 'paaiškina lentelių sąryšius (vienas su daugeliu)'], mistakes: ['Mano, kad viešuoju raktu galima iššifruoti.', 'Tekstui siūlo glaudinimą su nuostoliais.', 'Visus duomenis rašo vienoje lentelėje su pasikartojimais.'], hook: 'Kaip perduoti slaptą žinutę per klasę, jei visi gali ją pamatyti? (spynelės dėžutės analogija)', act: 'RLE glaudinimo varžybos: kuri grupė labiau suglaudins pateiktą piešinį.' },
   g8d: { area: 'E', goals: ['laikosi bendravimo grupėse taisyklių', 'atpažįsta pernelyg ilgo ekrano laiko požymius', 'reaguoja į patyčias kaip atsakingas stebėtojas'], mistakes: ['Grupėje dalijasi asmenine informacija apie kitus.', 'Patyčias laiko „juokais“.', 'Mano, kad ekrano laikas jų neveikia.'], hook: 'Tegul kiekvienas pažiūri telefono ekrano laiko ataskaitą (jei turi) – anonimiškai užrašykite skaičių.', act: 'Grupės kuria klasės skaitmeninio bendravimo susitarimą.' },
   g8e: { area: 'C', goals: ['rikiuoja ir filtruoja duomenis neprarasdami ryšio tarp stulpelių', 'naudoja IF, COUNTIF, SUMIF, AVERAGEIF', 'kuria paprastą „kas būtų, jei“ modelį ir daro išvadas'], mistakes: ['Rikiuoja tik vieną stulpelį.', 'Filtrą painioja su ištrynimu.', 'SUMIF argumentų tvarką sukeičia.'], hook: 'Duokite 200 eilučių lentelę ir paklauskite: kiek mokinių iš 8a gavo daugiau nei 8? Per kiek laiko suskaičiuotumėte ranka?', act: 'Klasės apklausos analizė su 4 formulėmis ir viena pagrįsta išvada.' },
