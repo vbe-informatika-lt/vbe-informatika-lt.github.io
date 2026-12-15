@@ -1110,6 +1110,9 @@ body.present .calcfab,body.present .calc{display:none!important}
 
 .wsteps{margin:.4em 0 0;padding-left:1.4em}.wsteps li{margin:.35em 0;line-height:1.55}.wsteps code{overflow-wrap:anywhere}
 .bezfig{margin:1em 0;text-align:center}.bezfig figcaption{font-size:.9em;color:var(--mut)}
+.prose pre+.cxth{margin:-6px 0 16px}
+.cxth .cxr{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.cxth .cxr>code{white-space:pre-wrap;overflow-wrap:anywhere}.cxr.cxe{min-height:6px;padding:0}
+@media (max-width:640px){.cxr,.cxth .cxr{grid-template-columns:1fr;gap:2px;padding:6px 12px;border-bottom:1px solid var(--line)}.cxr>code{overflow-x:auto}}
 /* suderinamumas su telefonais ir kitomis naršyklėmis */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 img,svg,video,canvas{max-width:100%}
@@ -10105,14 +10108,27 @@ const VIDS = keys => `<h3>Naudingi vaizdo įrašai</h3><div class="vids">${keys.
 // ===== C++ kodo paaiškinimas eilutė po eilutės ir vykdymo lentelė =====
 const cxHash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 const CX_LIB = { iostream: 'įvestis ir išvestis (cin, cout)', fstream: 'darbas su failais', vector: 'vektoriai (dinaminiai masyvai)', algorithm: 'algoritmai, pvz., sort', string: 'eilutės (string)', iomanip: 'išvedimo formatavimas (setprecision, setw)', sstream: 'eilutės skaidymas (stringstream)', cmath: 'matematinės funkcijos (sqrt, pow)', 'bits/stdc++.h': 'visos standartinės bibliotekos iš karto' };
-function cxCond(c) {
-  c = c.trim();
-  let m;
+function cxCond1(c) {
+  c = c.trim(); let m;
+  if ((m = c.match(/^\((.*)\)$/)) && !/[()]/.test(m[1])) c = m[1].trim();
+  if ((m = c.match(/^!\s*(\w+)\.empty\(\)$/))) return `<code>${m[1]}</code> netuščia`;
+  if ((m = c.match(/^(\w+)\.empty\(\)$/))) return `<code>${m[1]}</code> tuščia`;
+  if ((m = c.match(/^(\w+)\.back\(\)\s*==\s*(.+)$/))) return `paskutinis <code>${m[1]}</code> simbolis yra <code>${esc(m[2])}</code>`;
+  if ((m = c.match(/^(\w+)\s*!=\s*""$/))) return `<code>${m[1]}</code> netuščia`;
+  if ((m = c.match(/^(\w+)\s*==\s*""$/))) return `<code>${m[1]}</code> tuščia`;
+  if ((m = c.match(/^(\w+)\.find\((.+)\)\s*!=\s*string::npos$/))) return `<code>${m[1]}</code> yra <code>${esc(m[2])}</code>`;
   if ((m = c.match(/^(.+?)\s*%\s*2\s*==\s*0$/))) return `<code>${esc(m[1])}</code> lyginis`;
   if ((m = c.match(/^(.+?)\s*%\s*2\s*(==\s*1|!=\s*0)$/))) return `<code>${esc(m[1])}</code> nelyginis`;
   if ((m = c.match(/^(.+?)\s*%\s*(\w+)\s*==\s*0$/))) return `<code>${esc(m[1])}</code> dalijasi iš <code>${esc(m[2])}</code> be liekanos`;
   if ((m = c.match(/^(\w+)\s*%\s*(\w+)\s*!=\s*0$/))) return `<code>${esc(m[1])}</code> nesidalija iš <code>${esc(m[2])}</code>`;
+  if ((m = c.match(/^(\w+)\s*>=\s*'(.)'$/))) return `<code>${m[1]}</code> ≥ '${esc(m[2])}'`;
   return `<code>${esc(c)}</code>`;
+}
+function cxCond(c) {
+  c = c.trim(); const parts = []; let d = 0, q = false, cur = '';
+  for (let i = 0; i < c.length; i++) { const ch = c[i]; if ((ch === '"' || ch === "'") && c[i - 1] !== '\\') q = !q; if (!q && ch === '(') d++; if (!q && ch === ')') d--; if (!q && !d && (c.startsWith('&&', i) || c.startsWith('||', i))) { parts.push(cur, c[i] === '&' ? ' ir ' : ' arba '); cur = ''; i++; continue; } cur += ch; }
+  parts.push(cur);
+  return parts.length === 1 ? cxCond1(c) : parts.map((x, i) => i % 2 ? x : cxCond1(x)).join('');
 }
 function cxCut(s, open) { let d = 0; for (let i = s.indexOf(open); i < s.length; i++) { if (s[i] === '(') d++; if (s[i] === ')') { d--; if (!d) return s.slice(s.indexOf(open) + 1, i); } } return s; }
 function cxRange(init, cond, step) {
@@ -10125,32 +10141,95 @@ function cxRange(init, cond, step) {
   return v.length <= 8 ? ` – ${a[1]} įgyja reikšmes ${v.join(', ')} (${v.length} ${plur(v.length, 'kartas', 'kartai', 'kartų')})` : ` – ${a[1]} = ${v[0]}, ${v[1]}, …, ${v[v.length - 1]} (${v.length} ${plur(v.length, 'kartas', 'kartai', 'kartų')})`;
 }
 function cxParts(s) { const out = []; let cur = '', q = false, d = 0; for (let i = 0; i < s.length; i++) { const ch = s[i]; if (ch === '"' && s[i - 1] !== '\\') q = !q; if (!q && (ch === '(' || ch === '[')) d++; if (!q && (ch === ')' || ch === ']')) d--; if (!q && !d && s.startsWith('<<', i)) { out.push(cur.trim()); cur = ''; i++; continue; } cur += ch; } out.push(cur.trim()); return out.filter(Boolean); }
-function cxOut(parts) {
-  return parts.map(p => p === 'endl' || p === '"\\n"' || p === "'\\n'" ? 'perėjimas į naują eilutę' : p === '" "' || p === "' '" ? 'tarpas' : /^fixed$|^setprecision/.test(p) ? null : /^"/.test(p) ? `tekstas ${esc(p)}` : `<code>${esc(p)}</code> reikšmė`).filter(Boolean).join(', ');
-}
-function cxLine(raw, ctx) {
-  let l = raw.trim(); const cm = l.match(/\s\/\/\s*(.*)$/); if (cm) return '';
-  l = l.replace(/^}\s*/, ''); if (!l || l === '{' || l === '};' || l === ');' || l === '});') return '';
+function cxExprNote(p) {
   let m;
+  if (/\.(length|size)\(\)$/.test(p)) return ' (ilgis – kiek simbolių ar elementų)';
+  if ((m = p.match(/\.substr\(([^,()]+),\s*([^()]+)\)$/))) return ` (${esc(m[2].trim())} simbol. nuo ${esc(m[1].trim())}-osios pozicijos; pozicijos numeruojamos nuo 0)`;
+  if (/\.substr\([^,()]+\)$/.test(p)) return ' (eilutės dalis nuo nurodytos pozicijos iki galo)';
+  if (/\.find\(/.test(p)) return ' (pozicija, kurioje rasta, numeruojant nuo 0; jei nerasta – string::npos)';
+  if (/^stoi\(/.test(p)) return ' (tekstas paverčiamas sveikuoju skaičiumi)';
+  if (/^stod\(/.test(p)) return ' (tekstas paverčiamas realiuoju skaičiumi)';
+  if (/^to_string\(/.test(p)) return ' (skaičius paverčiamas tekstu)';
+  if (/^\(int\)/.test(p)) return ' (simbolio kodas ASCII lentelėje)';
+  if (/^\(char\)/.test(p)) return ' (simbolis, kurio kodas toks)';
+  if (/^\(double\)/.test(p)) return ' (paverčiama realiuoju skaičiumi, kad dalyba būtų tiksli)';
+  if (/^toupper\(/.test(p)) return ' (raidė paverčiama didžiąja)';
+  if (/^tolower\(/.test(p)) return ' (raidė paverčiama mažąja)';
+  if (/-\s*'0'/.test(p)) return ' (skaitmens simbolis paverčiamas skaičiumi)';
+  if (/^\(.*(<|>|==|!=).*\)$/.test(p)) return ' (palyginimo rezultatas: 1 – tiesa, 0 – netiesa)';
+  if ((m = p.match(/^(\w+)\[([^\]]+)\]$/))) return ` (elementas, kurio indeksas ${esc(m[2])}; numeruojama nuo 0)`;
+  if ((m = p.match(/^(\w+)\[([^\]]+)\]\.(\w+)$/))) return ` (${esc(m[1])}[${esc(m[2])}] struktūros laukas ${esc(m[3])})`;
+  if (/^\w+\s*%\s*\w+$/.test(p)) return ' (dalybos liekana)';
+  if (/^\w+\s*\/\s*\w+$/.test(p)) return ' (dalmuo; jei abu sveikieji – sveikoji dalyba)';
+  return '';
+}
+function cxOut(parts) {
+  return parts.map(p => { let m;
+    if (p === 'endl' || p === '"\\n"' || p === "'\\n'") return 'perėjimas į naują eilutę';
+    if (p === '" "' || p === "' '") return 'tarpas';
+    if (p === 'fixed') return null;
+    if ((m = p.match(/^setprecision\((\d+)\)$/))) return `(realieji skaičiai – su ${m[1]} skaitm. po kablelio)`;
+    if ((m = p.match(/^setw\((\d+)\)$/))) return `(kitam elementui skiriama ${m[1]} simbolių pločio vieta)`;
+    if ((m = p.match(/^setfill\('(.)'\)$/))) return `(tuščios vietos užpildomos simboliu „${esc(m[1])}“)`;
+    if (p === 'left') return '(lygiuojama prie kairiojo krašto)';
+    if (p === 'right') return '(lygiuojama prie dešiniojo krašto)';
+    if (/^"/.test(p)) return `tekstas ${esc(p)}`;
+    return `<code>${esc(p)}</code> reikšmė${cxExprNote(p)}`;
+  }).filter(Boolean).join(', ');
+}
+const CX_FN = { digitalWrite: 'į nurodytą kontaktą siunčiamas signalas HIGH (įjungta) arba LOW (išjungta)', digitalRead: 'nuskaitoma kontakto būsena (HIGH arba LOW)', analogRead: 'nuskaitoma jutiklio reikšmė (0–1023)', pinMode: 'nustatoma, ar kontaktas bus įėjimas, ar išėjimas', delay: 'palaukiama nurodytą milisekundžių skaičių', isdigit: 'tikrina, ar simbolis yra skaitmuo', isalpha: 'tikrina, ar simbolis yra raidė', isupper: 'tikrina, ar tai didžioji raidė', islower: 'tikrina, ar tai mažoji raidė', isspace: 'tikrina, ar tai tarpas', toupper: 'paverčia raidę didžiąja', tolower: 'paverčia raidę mažąja', sqrt: 'kvadratinė šaknis', pow: 'kėlimas laipsniu', abs: 'modulis (absoliutinė reikšmė)', max: 'didesnė iš dviejų reikšmių', min: 'mažesnė iš dviejų reikšmių' };
+function cxComment(l) { let q = false, c = false; for (let i = 0; i < l.length - 1; i++) { const ch = l[i]; if (ch === '"' && !c && l[i - 1] !== '\\') q = !q; else if (ch === "'" && !q && l[i - 1] !== '\\') c = !c; else if (!q && !c && ch === '/' && l[i + 1] === '/') return i; } return -1; }
+function cxLine(raw, ctx) {
+  let l = raw.trim(); if (!l) return '';
+  const ci = cxComment(l); if (ci >= 0) { l = l.slice(0, ci).trim(); if (!l) return 'komentaras – paaiškinimas žmogui, kompiliatorius jo nevykdo'; }
+  if (l === '}') return 'bloko pabaiga – čia baigiasi skliaustais { } apjungti veiksmai';
+  if (l === '{') return 'bloko pradžia';
+  if (l === '};') return 'struktūros aprašo pabaiga (po } būtinas kabliataškis)';
+  if (l === '});' || l === ');') return 'lyginimo funkcijos ir sort kvietimo pabaiga';
+  if (/^(\.\.\.|…)$/.test(l)) return 'čia praleista kodo dalis';
+  const e = cxLine0(l.replace(/^}\s*/, ''), ctx);
+  return e || cxFallback(l.replace(/^}\s*/, ''));
+}
+function cxFallback(l) {
+  let m;
+  if ((m = l.match(/^(\w+)\(([^()]*)\);?$/)) && CX_FN[m[1]]) return `<code>${m[1]}</code> – ${CX_FN[m[1]]}`;
+  if (/^\w+\s*-\s*'0'$/.test(l)) return 'skaitmens simbolis paverčiamas skaičiumi, pvz., \'7\' − \'0\' = 7';
+  if ((m = l.match(/^(\w+)\.(\w+)\((.*)\);$/))) return `kviečiamas <code>${m[1]}</code> veiksmas (metodas) <code>${m[2]}</code>`;
+  if ((m = l.match(/^(\w+)\((.*)\);$/))) return `kviečiama funkcija <code>${m[1]}</code>`;
+  return '';
+}
+function cxLine0(l, ctx) {
+  let m;
+  if ((m = l.match(/^else\s+(?!if\b)(?!\{)(.+;)$/))) return 'kitu atveju: ' + (cxLine0(m[1], ctx) || cxFallback(m[1]) || `<code>${esc(m[1])}</code>`);
+  if ((m = l.match(/^vector<(.+?)>\s+(\w+)\((\w+)\);$/))) return `vektorius <code>${m[2]}</code> iš <code>${m[3]}</code> elementų (indeksai nuo 0)`;
+  if (/^<</.test(l)) return 'tęsiamas išvedimas: ' + cxOut(cxParts(l.replace(/^<<\s*/, '').replace(/;$/, '')));
+  if ((m = l.match(/^(cout|fout|fr|ss)\s*<<\s*(.+?);?$/))) return (m[1] === 'cout' ? 'į ekraną išvedama: ' : m[1] === 'ss' ? 'į eilutės srautą rašoma: ' : 'į failą įrašoma: ') + cxOut(cxParts(m[2])) + (/;$/.test(l) ? '' : ' (tęsinys kitoje eilutėje)');
+  if ((m = l.match(/^((?:const\s+)?[\w<>:]+)\s+([A-Z]\w*)\((.*)\)\s*;$/)) && !/^(return|else)$/.test(m[1])) return `funkcijos <code>${m[2]}</code> antraštė (prototipas): pati funkcija aprašyta žemiau, o čia nurodoma, ką ji gauna ir grąžina`;
+  if ((m = l.match(/^(\w+)\s+(\w+)\(\)\s*const\s*\{/))) return `struktūros funkcija (metodas) <code>${m[2]}</code>, grąžinanti <code>${m[1]}</code>; <code>const</code> – laukų nekeičia`;
+  if ((m = l.match(/^(void|int|double|bool|string)\s+(\w+)\((.*)\)\s*\{(.+)\}$/))) return `vienos eilutės ${m[1] === 'void' ? 'procedūra' : 'funkcija'} <code>${m[2]}</code>: ${/&/.test(m[3]) ? 'parametras perduodamas nuoroda (&amp;), todėl keičiamas originalus kintamasis' : 'parametras perduodamas reikšme, todėl keičiama tik kopija'}`;
+  if ((m = l.match(/^stringstream\s+(\w+);$/))) return `sukuriamas eilutės srautas <code>${m[1]}</code>: į jį galima rašyti kaip į <code>cout</code>, o rezultatą paimti su <code>${m[1]}.str()</code>`;
+  if ((m = l.match(/^vector<(.+?)>\s+(\w+)\s*=\s*(\w+)\((.*)\);$/))) return `sukuriamas vektorius <code>${m[2]}</code> – jam priskiriamas funkcijos <code>${m[3]}</code> rezultatas`;
+  if ((m = l.match(/^vector<(.+?)>\s+(\w+(?:\s*,\s*\w+)+);$/))) return `sukuriami tušti vektoriai ${m[2].split(',').map(x => `<code>${x.trim()}</code>`).join(', ')}`;
+  if ((m = l.match(/^for\s*\(/)) && !/\{\s*$/.test(l)) { const f = cxCut(l, '('); const body = l.slice(l.indexOf(f) + f.length + 1).trim(); if (body) { const [ini, cond, step] = f.split(';').map(x => x.trim()); return `ciklas: pradžioje <code>${esc((ini || '').replace(/^(int|long long)\s+/, ''))}</code>, kartojama, kol ${cxCond(cond || '')}, po kiekvieno karto <code>${esc(step || '')}</code>${cxRange(ini || '', cond || '', step || '')}; kiekvieną kartą: ${cxLine0(body, ctx) || `<code>${esc(body)}</code>`}`; } }
   if ((m = l.match(/^#include\s*<(.+)>/))) return `prijungiama biblioteka: ${CX_LIB[m[1]] || m[1]}`;
   if (l === 'using namespace std;') return 'kad nereikėtų rašyti <code>std::</code> prieš <code>cout</code>, <code>string</code> ir kt.';
   if (/^int main\s*\(\s*\)/.test(l)) return 'pagrindinė funkcija – programa pradedama vykdyti nuo čia';
   if ((m = l.match(/^struct\s+(\w+)/))) return `aprašomas naujas duomenų tipas <code>${m[1]}</code> – struktūra, jungianti kelis laukus`;
-  if ((m = l.match(/^(?:const\s+)?(void|int|double|bool|string|long long|char|[A-Z]\w*)\s+([A-Za-z_]\w*)\s*\((.*)\)\s*\{$/)) && !/^(if|for|while)$/.test(m[2])) {
+  if ((m = l.match(/^(?:const\s+)?(void|int|double|bool|string|long long|char|[A-Z]\w*|vector<\w+>)\s+([A-Za-z_]\w*)\s*\((.*)\)\s*\{$/)) && !/^(if|for|while)$/.test(m[2])) {
     const refs = [...m[3].matchAll(/(const\s+)?[\w<>:]+\s*&\s*(\w+)/g)];
     const arr = /\w+\s*\[\s*\]/.test(m[3]) ? ' Masyvas perduodamas ne kopija – funkcija gali keisti jo elementus.' : '';
     const r = /\[\s*\]/.test(m[3]) && !refs.length ? arr : refs.length ? ` Parametr${refs.length > 1 ? 'ai' : 'as'} ${refs.map(x => `<code>${x[2]}</code>`).join(', ')} perduodam${refs.length > 1 ? 'i' : 'as'} nuoroda (&amp;)${refs.every(x => x[1]) ? ' – be kopijavimo, keisti negalima (const)' : ' – pakeitimai matomi ir už funkcijos ribų'}.` : m[3].trim() ? ' Parametrai perduodami reikšme – funkcija gauna kopijas.' : '';
     return (m[1] === 'void' ? `procedūra <code>${m[2]}</code> (nieko negrąžina).` : m[1] === 'bool' && /,/.test(m[3]) ? `lyginimo funkcija <code>${m[2]}</code>: grąžina true, kai pirmasis turi būti prieš antrąjį.` : `funkcija <code>${m[2]}</code>, grąžinanti <code>${m[1]}</code> reikšmę.`) + r;
   }
   if (/\[\]\s*\(.*\)\s*\{$/.test(l)) return 'lyginimo funkcija (lambda): grąžina true, kai <code>a</code> turi būti prieš <code>b</code>';
-  if ((m = l.match(/^for\s*\((.*)\)\s*\{$/))) {
+  if ((m = l.match(/^for\s*\((.*)\)\s*\{?$/))) {
     const f = cxCut(l, '(');
     const rg = f.match(/^(?:const\s+)?(?:auto|int|[A-Za-z_][\w<>]*)\s*(&?)\s*(\w+)\s*:\s*(.+)$/);
     if (rg) return `ciklas per visus <code>${esc(rg[3])}</code> elementus: kiekvieną kartą <code>${rg[2]}</code> – kitas elementas${rg[1] ? ' (nuoroda – elementą galima keisti)' : ''}`;
     const [ini, cond, step] = f.split(';').map(x => x.trim());
     return `ciklas: pradžioje <code>${esc(ini.replace(/^(int|long long|size_t)\s+/, ''))}</code>, kartojama, kol ${cxCond(cond)}, po kiekvieno karto <code>${esc(step)}</code>${cxRange(ini, cond, step)}`;
   }
-  if ((m = l.match(/^while\s*\((.*)\)\s*\{$/))) { const c = cxCut(l, '('); if ((m = c.match(/^getline\((\w+),\s*(\w+)(?:,\s*'(.)')?\)$/))) return `skaitoma po vieną eilutę${m[3] ? ` (lauką iki „${m[3]}“)` : ''} į <code>${m[2]}</code>, kol jų yra`; if ((m = c.match(/^(\w+)\s*>>\s*(.+)$/))) return `skaitoma iš <code>${m[1]}</code> į <code>${esc(m[2])}</code>, kol duomenų yra`; return `ciklas: kartojama, kol ${cxCond(c)}`; }
+  if ((m = l.match(/^while\s*\((.*)\)\s*\{?$/))) { const c = cxCut(l, '('); if ((m = c.match(/^getline\((\w+),\s*(\w+)(?:,\s*'(.)')?\)$/))) return `skaitoma po vieną eilutę${m[3] ? ` (lauką iki „${m[3]}“)` : ''} į <code>${m[2]}</code>, kol jų yra`; if ((m = c.match(/^(\w+)\s*>>\s*(.+)$/))) return `skaitoma iš <code>${m[1]}</code> į <code>${esc(m[2])}</code>, kol duomenų yra`; return `ciklas: kartojama, kol ${cxCond(c)}`; }
   if (l === 'do {') return 'ciklas su sąlyga gale: kūnas įvykdomas bent vieną kartą';
   if ((m = l.match(/^while\s*\((.*)\);$/))) return `kartojama dar kartą, jei ${cxCond(cxCut(l, '('))}`;
   if ((m = l.match(/^if\s*\(/))) return `jei ${cxCond(cxCut(l, '('))} – vykdomi veiksmai skliaustuose { }`;
@@ -10165,37 +10244,43 @@ function cxLine(raw, ctx) {
   if ((m = l.match(/^stringstream\s+(\w+)\((.+)\);$/))) return `eilutė <code>${esc(m[2])}</code> paruošiama skaidyti į dalis (žodžius ar laukus)`;
   if ((m = l.match(/^map<(.+)>\s+(\w+);$/))) return `asociatyvusis masyvas <code>${m[2]}</code>: kiekvienam raktui saugoma reikšmė (iš pradžių 0)`;
   if (l === 'return;') return 'procedūra baigiama anksčiau';
+  if ((m = l.match(/^(cout|fout)\s*<<\s*fixed\s*<<\s*setprecision\((\d+)\)\s*;$/))) return `nuo šiol realieji skaičiai ${m[1] === 'cout' ? 'išvedami' : 'rašomi į failą'} su ${m[2]} skaitm. po kablelio`;
+  if ((m = l.match(/^(\w+)\.ignore\(.*\);$/))) return `praleidžiamas eilutės pabaigos simbolis '\\n', likęs po skaičiaus – kitaip kitas <code>getline</code> nuskaitytų tuščią eilutę`;
+  if ((m = l.match(/^(\w+)\.get\((\w+),\s*(\d+)\);$/))) return `į simbolių masyvą <code>${m[2]}</code> nuskaitoma ${+m[3] - 1} simbolių (vienas vietos lieka pabaigos ženklui)`;
+  if ((m = l.match(/^(\w+)\.close\(\);$/))) return `failas <code>${m[1]}</code> uždaromas`;
+  if ((m = l.match(/^const\s+(?:char\s+(\w+)\[\]|string\s+(\w+))\s*=\s*"(.+)";$/))) return `konstanta <code>${m[1] || m[2]}</code> su failo vardu „${esc(m[3])}“ – pakeitus failą, keičiama tik ši eilutė`;
+  if ((m = l.match(/^(ifstream|ofstream)\s+(\w+)\((\w+)(?:,\s*ios::app)?\);$/))) return `atidaromas failas, kurio vardas konstantoje <code>${m[3]}</code>, ${m[1] === 'ifstream' ? 'skaitymui' : /app/.test(l) ? 'papildymui' : 'rašymui'}`;
   if ((m = l.match(/^(\w+)\.insert\(\w+\.begin\(\),\s*(.+)\);$/))) return `į <code>${m[1]}</code> pradžią įterpiama <code>${esc(m[2])}</code> – visi kiti pasislenka į dešinę`;
   if ((m = l.match(/^(\w+)\s*>>\s*(.+);$/)) && /^s{1,2}$|^ss\d?$/.test(m[1])) return `iš eilutės paeiliui paimami žodžiai (skirtukas – tarpai) į ${m[2].split('>>').map(x => `<code>${esc(x.trim())}</code>`).join(', ')}`;
   if ((m = l.match(/^(?:const\s+)?(int|double|long long|bool|char|string|auto|[A-Z]\w*)\s+(.+);$/)) && !/\(/.test(m[2].split('=')[0])) {
     const decl = m[2].split(/,(?![^{(]*[})])/).map(x => x.trim());
-    const ds = decl.map(d => { const [n, ...v] = d.split('='); const val = v.join('=').trim(); return val ? `<code>${esc(n.trim())}</code> = <code>${esc(val)}</code>` : `<code>${esc(n.trim())}</code>`; });
+    const ds = decl.map(d => { const [n, ...v] = d.split('='); const val = v.join('=').trim(); return val ? `<code>${esc(n.trim())}</code> = <code>${esc(val)}</code>${cxExprNote(val)}` : `<code>${esc(n.trim())}</code>`; });
     let note = ''; const val = m[2].split('=').slice(1).join('=');
     if (/^(int|long long)$/.test(m[1]) && /\b\d+\s*\/\s*\d+\b/.test(val) || m[1] === 'double' && /^\s*\d+\s*\/\s*\d+\s*$/.test(val)) note = ' Dėmesio: abu skaičiai sveikieji, todėl dalyba sveikoji – trupmeninė dalis atmetama.';
     if (/\b\w+\+\+/.test(val)) note += ' <code>x++</code> pirmiausia grąžina seną reikšmę, tik paskui padidina.';
     const tn = { int: 'sveikasis', double: 'realusis', 'long long': 'didelis sveikasis', bool: 'loginis', char: 'simbolis', string: 'eilutė', auto: 'tipas nustatomas automatiškai' }[m[1]] || `tipas ${m[1]}`;
-    return `sukuriam${decl.length > 1 ? 'i kintamieji' : 'as kintamasis'} (${tn}): ${ds.join(', ')}.${note}`;
+    return /^const\s/.test(l) ? `sukuriama konstanta (${tn}): ${ds.join(', ')} – programoje jos reikšmės pakeisti negalima.` : `sukuriam${decl.length > 1 ? 'i kintamieji' : 'as kintamasis'} (${tn}): ${ds.join(', ')}.${note}`;
   }
-  if ((m = l.match(/^(cout|fout|fr|cerr|\w+)\s*<<\s*(.+);$/)) && /^(cout|fout|fr|f|out|rez|cerr)$/.test(m[1])) { const o = cxOut(cxParts(m[2])); return (m[1] === 'cout' ? 'į ekraną išvedama ' : 'į failą įrašoma ') + o; }
+  if ((m = l.match(/^(cout|fout|fr|cerr|\w+)\s*<<\s*(.+);$/)) && /^(cout|fout|fr|f|out|rez|cerr)$/.test(m[1])) { const o = cxOut(cxParts(m[2])); return (m[1] === 'cout' ? 'į ekraną išvedama: ' : 'į failą įrašoma: ') + o; }
   if ((m = l.match(/^(cin|fin|fd|f|in|\w+)\s*>>\s*(.+);$/)) && /^(cin|fin|fd|in|f|df)$/.test(m[1])) return `${m[1] === 'cin' ? 'iš klaviatūros' : 'iš failo'} nuskaitoma į ${m[2].split('>>').map(x => `<code>${esc(x.trim())}</code>`).join(', ')}`;
-  if ((m = l.match(/^getline\((\w+),\s*(\w+)(?:,\s*'(.)')?\);$/))) return `į <code>${m[2]}</code> nuskaitoma ${m[3] ? `dalis iki simbolio „${m[3]}“` : 'visa eilutė'}`;
+  if ((m = l.match(/^getline\((\w+),\s*(\w+)(?:,\s*'(.)')?\);$/))) return m[3] ? `iš <code>${m[1]}</code> į <code>${m[2]}</code> nuskaitomas tekstas iki simbolio „${m[3]}“; pats „${m[3]}“ praleidžiamas, o jei laukas tuščias – <code>${m[2]}</code> tampa tuščia eilute` : `iš <code>${m[1]}</code> į <code>${m[2]}</code> nuskaitoma visa eilutė su tarpais (iki eilutės pabaigos)`;
   if ((m = l.match(/^swap\((.+),\s*(.+)\);$/))) return `sukeičiamos <code>${esc(m[1])}</code> ir <code>${esc(m[2])}</code> reikšmės`;
   if ((m = l.match(/^sort\((\w+)\.begin\(\),\s*\w+\.end\(\)(,.*)?\)?;?$/))) return `vektorius <code>${m[1]}</code> surikiuojamas${m[2] ? ' pagal lyginimo funkciją' : ' didėjimo tvarka'}`;
   if ((m = l.match(/^sort\((\w+),\s*\w+\s*\+\s*(\w+)(,.*)?\);$/))) return `masyvo <code>${m[1]}</code> pirmi ${m[2]} elementai surikiuojami${m[3] ? ' pagal lyginimo funkciją' : ' didėjimo tvarka'}`;
   if ((m = l.match(/^(\w+)\.push_back\((.+)\);$/))) return `į <code>${m[1]}</code> galą pridedamas elementas`;
   if ((m = l.match(/^(\w+)\.erase\(\w+\.begin\(\)\s*\+\s*(\w+)\);$/))) return `iš <code>${m[1]}</code> pašalinamas elementas indeksu <code>${m[2]}</code> – tolesni pasislenka per vieną į kairę`;
   if ((m = l.match(/^(\w+)\.insert\(\w+\.begin\(\)\s*\+\s*(\w+),\s*(.+)\);$/))) return `į <code>${m[1]}</code> vietą <code>${m[2]}</code> įterpiama <code>${esc(m[3])}</code> – tolesni pasislenka į dešinę`;
-  if ((m = l.match(/^(\w+)\.pop_back\(\);$/))) return `pašalinamas paskutinis <code>${m[1]}</code> elementas`;
-  if ((m = l.match(/^(\w+(?:\[[^\]]+\])?(?:\.\w+)?)\s*\+\+;$|^\+\+(\w+);$/))) return `<code>${m[1] || m[2]}</code> padidinama 1`;
+  if ((m = l.match(/^(\w+)\.pop_back\(\);$/))) return `pašalinamas paskutinis <code>${m[1]}</code> elementas (eilutėje – paskutinis simbolis, pvz., Windows '\\r')`;
+  if ((m = l.match(/^(\w+(?:\[.+\])?(?:\.\w+)?)\s*\+\+;$|^\+\+(\w+);$/))) return `<code>${esc(m[1] || m[2])}</code> padidinama 1${/\[\w+\[/.test(m[1] || '') ? ' (vidinio masyvo reikšmė naudojama kaip indeksas – taip skaičiuojami dažniai)' : ''}`;
   if ((m = l.match(/^(\w+(?:\[[^\]]+\])?(?:\.\w+)?)\s*--;$|^--(\w+);$/))) return `<code>${m[1] || m[2]}</code> sumažinama 1`;
-  if ((m = l.match(/^([\w.\[\]"+ -]+?)\s*([+\-*/%])=\s*(.+);$/))) return { '+': `prie <code>${esc(m[1])}</code> pridedama <code>${esc(m[3])}</code>`, '-': `iš <code>${esc(m[1])}</code> atimama <code>${esc(m[3])}</code>`, '*': `<code>${esc(m[1])}</code> padauginama iš <code>${esc(m[3])}</code>`, '/': `<code>${esc(m[1])}</code> padalijama iš <code>${esc(m[3])}</code> (sveikųjų dalyba, jei abu sveikieji)`, '%': `<code>${esc(m[1])}</code> pakeičiama dalybos iš <code>${esc(m[3])}</code> liekana` }[m[2]];
-  if ((m = l.match(/^([\w.\[\]+ -]+?)\s*=\s*(.+);$/))) return `<code>${esc(m[1])}</code> priskiriama <code>${esc(m[2])}</code>${/\b\w+\s*%\s*10\b/.test(m[2]) ? ' (paskutinis skaitmuo)' : /\/\s*10\b/.test(m[2]) ? ' (nubraukiamas paskutinis skaitmuo)' : ''}`;
+  if ((m = l.match(/^([\w.\[\]"+ -]+?)\s*([+\-*/%])=\s*(.+);$/))) return { '+': `prie <code>${esc(m[1])}</code> pridedama <code>${esc(m[3])}</code>${cxExprNote(m[3].trim())}`, '-': `iš <code>${esc(m[1])}</code> atimama <code>${esc(m[3])}</code>`, '*': `<code>${esc(m[1])}</code> padauginama iš <code>${esc(m[3])}</code>`, '/': `<code>${esc(m[1])}</code> padalijama iš <code>${esc(m[3])}</code> (sveikųjų dalyba, jei abu sveikieji)`, '%': `<code>${esc(m[1])}</code> pakeičiama dalybos iš <code>${esc(m[3])}</code> liekana` }[m[2]];
+  if ((m = l.match(/^([\w.\[\]+ ()%*/-]+?)\s*=\s*(.+);$/)) && !/[<>!=]$/.test(m[1])) return `<code>${esc(m[1])}</code> priskiriama <code>${esc(m[2])}</code>${/\b\w+\s*%\s*10\b/.test(m[2]) ? ' (paskutinis skaitmuo)' : /\/\s*10\b/.test(m[2]) ? ' (nubraukiamas paskutinis skaitmuo)' : ''}`;
   if ((m = l.match(/^(\w+)\((.*)\);$/))) return `kviečiama procedūra <code>${m[1]}</code>`;
   return '';
 }
 function codeExplainHTML(code) {
   const L = code.replace(/^\n/, '').split('\n'); const ctx = { inMain: false }; let any = 0;
-  const rows = L.map(l => { if (/int main\s*\(/.test(l)) ctx.inMain = true; else if (/^\S.*\)\s*\{$/.test(l)) ctx.inMain = false; const c = cxLine(l, ctx); if (c) any++; return `<div class="cxr"><code>${esc(l) || ' '}</code><span>${c}</span></div>`; });
+  const rows = L.map(l => { if (/int main\s*\(/.test(l)) ctx.inMain = true; else if (/^\S.*\)\s*\{$/.test(l)) ctx.inMain = false; const c = cxLine(l, ctx); if (c) any++; if (!l.trim()) return '<div class="cxr cxe"></div>'; return `<div class="cxr"><code>${esc(l)}</code><span>${c}</span></div>`; });
   return any ? `<div class="cx">${rows.join('')}</div>` : '';
 }
 function traceHTML(code) {
@@ -10207,6 +10292,22 @@ function codeHelpHTML(q, open) {
   const tr = q.notrace ? '' : traceHTML(q.code), cx = codeExplainHTML(q.code); if (!tr && !cx) return '';
   return `<details class="codehelp"${open ? ' open' : ''}><summary>Kaip veikia šis kodas</summary>${tr}${cx ? `<h4>Kodas eilutė po eilutės</h4>${cx}` : ''}</details>`;
 }
+
+// Teorijos kodo pavyzdžiai: po kiekvienu C++ kodo bloku – paaiškinimas kiekvienai eilutei
+const CX_KW = /\b(int|double|string|cout|cin|fout|fin|endl|setw|for|while|if|return|void|char|bool|struct|vector|getline|ifstream|ofstream|const|long|erase|insert|push_back|sort)\b/;
+function cxIsCpp(t) { return /;|#include|\{/.test(t) && CX_KW.test(t) && !/^\s*<\w/m.test(t.replace(/#include\s*<[^>]+>/g, '')); }
+function cxEnhance(root) {
+  root.querySelectorAll('.prose pre').forEach(pr => {
+    if (pr.dataset.cx || pr.closest('.task,.pq,.qcard,.qrw,.examtop,.codehelp,.solbox')) return;
+    pr.dataset.cx = '1';
+    const t = pr.textContent; if (!cxIsCpp(t)) return;
+    const h = codeExplainHTML(t.replace(/\n+$/, '')); if (!h) return;
+    pr.insertAdjacentHTML('afterend', `<details class="codehelp cxth"><summary>Paaiškinimas kiekvienai eilutei</summary>${h}</details>`);
+  });
+}
+(() => { let pend = false; const run = () => { pend = false; const m = document.querySelector('main'); if (m) cxEnhance(m); };
+  const start = () => { run(); new MutationObserver(() => { if (!pend) { pend = true; requestAnimationFrame(run); } }).observe(document.body, { childList: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); })();
 
 // Sugeneruota automatiškai (vbechk/gentr.js): C++ kodo vykdymo lentelės
 const TRACES = {"187a742":[{"loop":"for (int i = 1; i <= 5; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","5"],["3","14"],["4","30"],["5","55"]]}],"1j40xox":[{"loop":"for (int i = 10; i > 0; i -= 3)","h":["i","k"],"r":[["-","0"],["10","1"],["7","2"],["4","3"],["1","4"]]}],"1e1bg":[{"loop":"for (int i = 1; i < 5; i++)","h":["i","m"],"r":[["-","0"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"11rn11p":[{"loop":"while (n > 0)","h":["n","s"],"r":[["1234","0"],["123","4"],["12","7"],["1","9"],["0","10"]]}],"1e7g4vp":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","0"],["3","0"],["4","0"],["5","1"],["6","1"],["7","2"]]}],"5l1vbt":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","s"],"r":[["-","0"],["2","2"],["6","8"],["10","18"]]}],"8lrn0w":[{"loop":"for (int i = k; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 7, 1}"],["1","{5, 7, 7, 1}"],["2","{5, 7, 1, 1}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","5 "],["1","7 "],["2","1 "]]}],"1gmi6eb":[{"loop":"for (int i = 1; i <= 3; i++)","h":["i","k"],"r":[["-","0"],["1","3"],["2","5"],["3","6"]]}],"1vxrgs9":[{"loop":"for (int i = 0; i < 4; i++)","h":["i","b"],"r":[["-","0"],["0","0"],["1","8"],["2","8"],["3","14"]]}],"vkkhdp":[{"loop":"for (int j = 0; j < n - 1; j++)","h":["j","a"],"r":[["-","{7, 3, 9, 4}"],["0","{3, 7, 9, 4}"],["1","{3, 7, 9, 4}"],["2","{3, 7, 4, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","3 "],["1","7 "],["2","4 "],["3","9 "]]}],"hqncwk":[{"loop":"while (x > 1)","h":["x"],"r":[["10"],["3"],["1"]]}],"5ups7p":[{"loop":"for (int i = 0; i < 10; i += 3)","h":["i","išvesta"],"r":[["-",""],["0","0 "],["3","3 "],["6","6 "],["9","9 "]]}],"2g3g4y":[{"loop":"for (int i = 1; i <= 10; i++)","h":["i","s"],"r":[["-","0"],["1","0"],["2","0"],["3","3"],["4","3"],["5","3"],["6","9"],["7","9"],["8","9"],["9","18"],["10","18"]]}],"80onuw":[{"loop":"for (int i = n; i > 2; i--)","h":["i","a"],"r":[["-","{1, 3, 5, 7, 9, 0}"],["5","{1, 3, 5, 7, 9, 9}"],["4","{1, 3, 5, 7, 7, 9}"],["3","{1, 3, 5, 5, 7, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","3 "],["2","4 "],["3","5 "],["4","7 "],["5","9 "]]}],"gdx0qa":[{"loop":"for (int i = 1; i < n - 1; i++)","h":["i","a"],"r":[["-","{2, 4, 6, 8, 10}"],["1","{2, 6, 6, 8, 10}"],["2","{2, 6, 8, 8, 10}"],["3","{2, 6, 8, 10, 10}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","2 "],["1","6 "],["2","8 "],["3","10 "]]}],"osca3t":[{"loop":"for (int i = 1; i <= 30; i++)","h":["i","išvesta"],"r":[["-",""],["1",""],["2",""],["3",""],["4",""],["5",""],["6","6;"],["7",""],["8",""],["9",""],["10",""],["11",""],["12","12;"]],"more":18}],"ippf8t":[{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0",""],["1","2 "],["2",""],["3","4 "],["4",""],["5","6 "],["6",""],["7","8 "],["8",""]]},{"loop":"for (int i = 0; i < 9; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1",""],["2","3 "],["3",""],["4","5 "],["5",""],["6","7 "],["7",""],["8","9 "]]}],"110eqbz":[{"loop":"for (int i = 10; i > 0; i -= 2)","h":["i","s"],"r":[["-","0"],["10","10"],["8","18"],["6","24"],["4","28"],["2","30"]]}],"1fjuvf2":[{"loop":"for (int i = 0; i < s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","1"],["5","2"],["6","2"],["7","3"]]}],"wq33mk":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","0"],["2","1"],["3","1"],["4","2"]]}],"5u4kw9":[{"loop":"for (int i = s.length() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["2","\"c\""],["1","\"cb\""],["0","\"cba\""]]}],"trvfva":[{"loop":"while (ss >> z)","h":["k"],"r":[["0"],["1"],["2"],["3"]]}],"13rtpnr":[{"loop":"for (char c : s)","h":["c","k"],"r":[["-","0"],["'a'","0"],["','","1"],["'b'","1"],["','","2"],["','","3"],["'c'","3"]]}],"octvrn":[{"loop":"for (int i = s.size() - 1; i >= 0; i--)","h":["i","r"],"r":[["-","\"\""],["4","\"s\""],["3","\"sa\""],["2","\"sab\""],["1","\"saba\""],["0","\"sabaL\""]]}],"f7t5lb":[{"loop":"while (getline(ss, x, ';'))","h":["k"],"r":[["0"],["1"],["2"],["3"],["4"]]}],"ncxffw":[{"loop":"while (x != 1)","h":["x","k"],"r":[["6","0"],["3","1"],["10","2"],["5","3"],["16","4"],["8","5"],["4","6"],["2","7"],["1","8"]]}],"74tson":[{"loop":"for (int i = 0; i < 3; i++)","h":["i","s"],"r":[["-","0"],["0","9"],["1","16"],["2","26"]]}],"1lnh1iu":[{"loop":"for (int i = 0; i < s.n; i++)","h":["i","suma"],"r":[["-","0"],["0","2"],["1","9"],["2","13"]]}],"192wixu":[{"loop":"for (auto &r : v)","h":["išvesta"],"r":[[""],["Iguana "],["Katinas "],["Suo "]]}],"7anjvf":[{"loop":"for (auto x : g)","h":["išvesta"],"r":[[""],["Ida "],["Ada "],["Eva "],["Ona "]]}],"8d6oqc":[{"loop":"for (auto x : m)","h":["išvesta"],"r":[[""],["ku2 "],["sp5 "]]}],"wn8a0o":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["9","9 "],["1","1 "],["3","3 "],["4","4 "]]}],"sem1wk":[{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["4","4"],["3","3"],["1","1"]]}],"nwr40m":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mn"],"r":[["-","0"],["1","1"],["2","1"],["3","3"]]}],"sv9fd0":[{"loop":"for (int i = 0; i < 2; i++)","h":["i","a","k"],"r":[["-","{3, 1, 2}","0"],["0","{1, 2, 3}","2"],["1","{1, 2, 3}","2"]]}],"i4ilbd":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"]]}],"1bltt9p":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","r"],"r":[["-","-1"],["0","-1"],["1","1"],["2","1"],["3","3"],["4","3"]]}],"1if68ax":[{"loop":"while (n > 0)","h":["n","k"],"r":[["40521","0"],["4052","1"],["405","2"],["40","3"],["4","4"],["0","5"]]}],"1km2ryx":[{"loop":"while (n > 0)","h":["n","s"],"r":[["40521","0"],["4052","1"],["405","3"],["40","8"],["4","8"],["0","12"]]}],"1ic0tne":[{"loop":"while (b != 0)","h":["a","b"],"r":[["48","18"],["18","12"],["12","6"],["6","0"]]}],"qsyops":[{"loop":"for (int i = 1; i < 4; i++)","h":["i","mx"],"r":[["-","0"],["1","1"],["2","2"],["3","2"]]}],"1iun8jx":[{"loop":"while (l <= r)","h":["l","r","z"],"r":[["0","6","0"],["4","6","1"]]}],"14xxjne":[{"loop":"for (int i = v.size() - 1; i >= 0; i--)","h":["i","v"],"r":[["-","{3, 0, 5, 0, 7}"],["4","{3, 0, 5, 0, 7}"],["3","{3, 0, 5, 7}"],["2","{3, 0, 5, 7}"],["1","{3, 5, 7}"],["0","{3, 5, 7}"]]},{"loop":"for (int x : v)","h":["x","išvesta"],"r":[["-",""],["3","3 "],["5","5 "],["7","7 "]]}],"wncsfb":[{"loop":"while (i < v.size() && v[i] < x)","h":["i"],"r":[["0"],["1"],["2"]]},{"loop":"for (int y : v)","h":["y","išvesta"],"r":[["-",""],["1","1 "],["3","3 "],["5","5 "],["7","7 "],["9","9 "]]}],"pyrbii":[{"loop":"for (int x : a)","h":["x","p"],"r":[["-","1"],["3","3"],["4","12"],["2","24"],["5","120"]]}],"aucyqp":[{"loop":"for (int i = 2; i <= 10; i += 4)","h":["i","išvesta"],"r":[["-",""],["2","2 "],["6","6 "],["10","10 "]]}],"s5esby":[{"loop":"while (n > 1)","h":["n","k"],"r":[["100","0"],["50","1"],["25","2"],["12","3"],["6","4"],["3","5"],["1","6"]]}],"4a25iq":[{"loop":"for (int i = 1; i <= 4; i++)","h":["i","s"],"r":[["-","0"],["1","1"],["2","3"],["3","6"],["4","10"]]}],"1ec91bx":[{"loop":"for (int i = 2; i <= 10; i += 2)","h":["i","s"],"r":[["-","0"],["2","4"],["4","20"],["6","56"],["8","120"],["10","220"]]}],"1e6gq17":[{"loop":"while (n > 0)","h":["n","k"],"r":[["2026","0"],["202","0"],["20","1"],["2","1"],["0","2"]]}],"1svrrqt":[{"loop":"for (int i = 1; i <= 20; i++)","h":["i","k"],"r":[["-","0"],["1","1"],["2","2"],["3","2"],["4","3"],["5","4"],["6","4"],["7","4"],["8","4"],["9","4"],["10","5"],["11","5"],["12","5"]],"more":8}],"1sz3830":[{"loop":"for (int j = 0; j < 3; j++)","h":["j","a"],"r":[["-","{5, 1, 4, 2}"],["0","{1, 5, 4, 2}"],["1","{1, 4, 5, 2}"],["2","{1, 4, 2, 5}"]]},{"loop":"for (int i = 0; i < 4; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","4 "],["2","2 "],["3","5 "]]}],"1qbt3le":[{"loop":"for (int i = 0; i < n - 1; i++)","h":["i","a"],"r":[["-","{5, 2, 9, 1}"],["0","{1, 2, 9, 5}"],["1","{1, 2, 9, 5}"],["2","{1, 2, 5, 9}"]]},{"loop":"for (int i = 0; i < n; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","2 "],["2","5 "],["3","9 "]]}],"1ja8lv3":[{"loop":"for (int i = 0; i < 6; i++)","h":["i","k","p"],"r":[["-","0","-1"],["0","0","-1"],["1","1","1"],["2","2","1"],["3","2","1"],["4","3","1"],["5","3","1"]]}],"ozb85f":[{"loop":"for (int i = 10; i >= 1; i -= 3)","h":["i","išvesta"],"r":[["-",""],["10","10 "],["7","7 "],["4","4 "],["1","1 "]]}],"v47knm":[{"loop":"for (int i = 1; i <= 4; i++)","h":["i","s"],"r":[["-","0"],["1","2"],["2","6"],["3","12"],["4","20"]]}],"tdlkdk":[{"loop":"while (n > 1)","h":["n","k"],"r":[["100","0"],["50","1"],["25","2"],["12","3"],["6","4"],["3","5"],["1","6"]]}],"9qoe6k":[{"loop":"for (int i = 1; i <= 6; i++)","h":["i","p"],"r":[["-","1"],["1","1"],["2","2"],["3","6"],["4","24"],["5","120"],["6","720"]]}],"nkmzxc":[{"loop":"for (int i = 0; i < 4; i++)","h":["i","k"],"r":[["-","0"],["0","3"],["1","6"],["2","9"],["3","12"]]}],"1ld1e82":[{"loop":"for (int i = 1; i <= 30; i++)","h":["i","k"],"r":[["-","0"],["1","0"],["2","0"],["3","1"],["4","1"],["5","1"],["6","2"],["7","2"],["8","2"],["9","3"],["10","3"],["11","3"],["12","4"]],"more":18}],"1a6hnbo":[{"loop":"for (int i = 1; i <= 100; i *= 3)","h":["i","išvesta"],"r":[["-",""],["1","1 "],["3","3 "],["9","9 "],["27","27 "],["81","81 "]]}],"d49zgu":[{"loop":"for (int i = 0; i < 6; i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","1"],["2","1"],["3","2"],["4","2"],["5","3"]]}],"94w68c":[{"loop":"for (int i = 0; i < 5 / 2; i++)","h":["i","a"],"r":[["-","{1, 2, 3, 4, 5}"],["0","{5, 2, 3, 4, 1}"],["1","{5, 4, 3, 2, 1}"]]},{"loop":"for (int i = 0; i < 5; i++)","h":["i","išvesta"],"r":[["-",""],["0","5 "],["1","4 "],["2","3 "],["3","2 "],["4","1 "]]}],"1yj5g7m":[{"loop":"for (int i = 1; i < 5; i++)","h":["i","m"],"r":[["-","0"],["1","1"],["2","1"],["3","1"],["4","1"]]}],"7pifbx":[{"loop":"for (int i = 0; i < (int)s.length(); i++)","h":["i","k"],"r":[["-","0"],["0","0"],["1","1"],["2","1"],["3","1"],["4","2"],["5","2"]]}],"mb6ylf":[{"loop":"for (int i = 0; i < 5; i++)","h":["i","išvesta"],"r":[["-",""],["0","1 "],["1","3 "],["2","0 "],["3","2 "],["4","1 "]]}]};
