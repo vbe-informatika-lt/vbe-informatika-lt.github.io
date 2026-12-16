@@ -7480,6 +7480,67 @@ int main() {
 };
 TASKS.forEach(t => { if (!t.sol && SOL1[t.id]) t.sol = SOL1[t.id]; });
 
+// ===== Papildoma užduotis: teigiami ir neigiami skaičiai masyve =====
+TASKS.push(
+{ id: 'P81', mod: 'g8b', io: 'con', lvl: 2, title: 'Teigiami ir neigiami skaičiai', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
+  text: `<p>Pirmoje eilutėje skaičių kiekis <i>n</i>, antroje – <i>n</i> sveikųjų skaičių. Išsaugokite juos masyve ir surūšiuokite į du masyvus: teigiamų ir neigiamų (nulis nėra nei teigiamas, nei neigiamas). Išveskite <code>Teigiami: </code> ir teigiamus skaičius ta tvarka, kuria jie įvesti, kitoje eilutėje – <code>Neigiami: </code> ir neigiamus skaičius (jei tokių nėra – žodį <code>nera</code>). Trečioje eilutėje išveskite <code>Teigiamu vidurkis: </code> ir teigiamų skaičių vidurkį dviejų skaitmenų po kablelio tikslumu, o jei teigiamų nėra – <code>Teigiamu nera</code>.</p>
+<p><b>Ribojimai.</b> 1 ≤ n ≤ 50; −100 ≤ skaičiai ≤ 100.</p>`,
+  sample: `6
+4 -2 0 7 -5 3`, explain: 'Teigiami 4, 7, 3; neigiami −2, −5; nulis praleidžiamas. Vidurkis (4 + 7 + 3) / 3 = 4.67.',
+  hints: ['Du masyvai ir du skaitikliai: int teig[50], neig[50]; int kt = 0, kn = 0;', 'Teigiamą dėk į teig[kt] ir didink kt; neigiamą – į neig[kn] ir didink kn.', 'Vidurkis: sumuok teig[0] … teig[kt - 1] ir dalyk (double)suma / kt; jei kt == 0 – vidurkio nėra.'],
+  solve(i) {
+    const v = i.trim().split(/\s+/).map(Number), a = v.slice(1, 1 + v[0]);
+    const tp = a.filter(x => x > 0), ng = a.filter(x => x < 0);
+    const ln = (w, arr) => w + (arr.length ? ' ' + arr.join(' ') : ' nera');
+    return `${ln('Teigiami:', tp)}\n${ln('Neigiami:', ng)}\n${tp.length ? 'Teigiamu vidurkis: ' + fmt2(tp.reduce((s, x) => s + x, 0), tp.length) : 'Teigiamu nera'}`;
+  },
+  gen(big) { return safeGen(() => { const n = big ? rnd(30, 50) : rnd(1, 8); return n + '\n' + Array.from({ length: n }, () => rnd(big ? -100 : -20, big ? 100 : 20)).join(' '); }, this.solve); },
+  sol: T8SRC(`    int n, a[50];
+    int teig[50], neig[50];          // du nauji masyvai
+    int kt = 0, kn = 0;              // kiek juose skaičių (ir kur dėti kitą)
+    fin >> n;
+    for (int i = 0; i < n; i++) {
+        fin >> a[i];
+    }
+    // surūšiuojame: teigiamus į teig, neigiamus į neig, nulius praleidžiame
+    for (int i = 0; i < n; i++) {
+        if (a[i] > 0) {
+            teig[kt] = a[i];
+            kt++;
+        } else if (a[i] < 0) {
+            neig[kn] = a[i];
+            kn++;
+        }
+    }
+    fout << "Teigiami:";
+    if (kt == 0) {
+        fout << " nera";
+    }
+    for (int i = 0; i < kt; i++) {
+        fout << " " << teig[i];
+    }
+    fout << endl;
+    fout << "Neigiami:";
+    if (kn == 0) {
+        fout << " nera";
+    }
+    for (int i = 0; i < kn; i++) {
+        fout << " " << neig[i];
+    }
+    fout << endl;
+    // teigiamų vidurkis: suma ir dalyba iš teigiamų kiekio kt
+    if (kt == 0) {
+        fout << "Teigiamu nera" << endl;
+    } else {
+        int suma = 0;
+        for (int i = 0; i < kt; i++) {
+            suma += teig[i];
+        }
+        fout << "Teigiamu vidurkis: " << fixed << setprecision(2) << (double)suma / kt << endl;
+    }`, `
+#include <iomanip>`) }
+);
+
 // ===== Blokinio programavimo užduotys 5–6 klasėms (Scratch) – po 10 kiekvienai klasei (7–12 kl. programuojama C++) =====
 // Užduotis atliekama Scratch ar MakeCode aplinkoje; mokinys pasižymi, kad atliko, ir gali įkelti projektą mokytojui.
 const BT = (id, mod, lvl, tool, title, goal, req, hints, extra) => ({ id, mod, blk: 1, lvl, tool, title, goal, req, hints, extra });
@@ -14139,6 +14200,132 @@ const VEC_Q = [
 addQ('ii4', VEC_Q);
 thIns('g10f', VEC_TH); addQ('g10f', VEC_Q.map(q => ({ ...q })));
 
+// ---------- Teigiami ir neigiami skaičiai masyve (8 kl., 10 kl., VBE I dalis) ----------
+const PN_TH = `
+<h3>Teigiami ir neigiami skaičiai masyve</h3>
+<p>Dažnas uždavinys: iš skaičių sąrašo atskirti teigiamus ir neigiamus, o paskui, pavyzdžiui, apskaičiuoti teigiamų skaičių vidurkį. Skaičius <b>teigiamas</b>, jei <code>x &gt; 0</code>, <b>neigiamas</b>, jei <code>x &lt; 0</code>. <b>Nulis</b> nėra nei teigiamas, nei neigiamas.</p>
+<p>Pavyzdys: įvesta <code>6</code> ir <code>4 -2 0 7 -5 3</code>. Rezultatas: teigiami 4 7 3, neigiami −2 −5, teigiamų vidurkis 4.67.</p>
+<h4>1 žingsnis. Skaičius nuskaitome į masyvą</h4>
+<pre><code>int n, a[50];
+cin &gt;&gt; n;
+for (int i = 0; i &lt; n; i++) {
+    cin &gt;&gt; a[i];
+}</code></pre>
+<h4>2 žingsnis. Surūšiuojame į du masyvus</h4>
+<p>Kiekvienam naujam masyvui reikia savo skaitiklio. Skaitiklis rodo ir kiek skaičių jau įdėta, ir kurioje vietoje dėti kitą: pirmas teigiamas eina į <code>teig[0]</code>, antras – į <code>teig[1]</code> ir t. t.</p>
+<pre><code>int teig[50], neig[50];
+int kt = 0, kn = 0;            // kiek teigiamų ir kiek neigiamų
+for (int i = 0; i &lt; n; i++) {
+    if (a[i] &gt; 0) {
+        teig[kt] = a[i];
+        kt++;
+    } else if (a[i] &lt; 0) {
+        neig[kn] = a[i];
+        kn++;
+    }
+}</code></pre>
+<table><thead><tr><th><code>i</code></th><th><code>a[i]</code></th><th>Kur dedame</th><th><code>teig[]</code></th><th><code>neig[]</code></th><th><code>kt</code></th><th><code>kn</code></th></tr></thead><tbody>
+<tr><td>0</td><td>4</td><td><code>teig[0]</code></td><td>4</td><td>–</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>−2</td><td><code>neig[0]</code></td><td>4</td><td>−2</td><td>1</td><td>1</td></tr>
+<tr><td>2</td><td>0</td><td>niekur</td><td>4</td><td>−2</td><td>1</td><td>1</td></tr>
+<tr><td>3</td><td>7</td><td><code>teig[1]</code></td><td>4 7</td><td>−2</td><td>2</td><td>1</td></tr>
+<tr><td>4</td><td>−5</td><td><code>neig[1]</code></td><td>4 7</td><td>−2 −5</td><td>2</td><td>2</td></tr>
+<tr><td>5</td><td>3</td><td><code>teig[2]</code></td><td>4 7 3</td><td>−2 −5</td><td>3</td><td>2</td></tr>
+</tbody></table>
+<h4>3 žingsnis. Teigiamų skaičių vidurkis ciklu for</h4>
+<p>Sumuojame tik teigiamų masyvo elementus <code>teig[0]</code> … <code>teig[kt − 1]</code> ir daliname iš <b>teigiamų kiekio <code>kt</code></b>, o ne iš visų skaičių kiekio <code>n</code>. Prieš dalijant patikriname, ar teigiamų apskritai yra.</p>
+<pre><code>if (kt == 0) {
+    cout &lt;&lt; "Teigiamu nera" &lt;&lt; endl;
+} else {
+    int suma = 0;
+    for (int i = 0; i &lt; kt; i++) {
+        suma += teig[i];
+    }
+    double vid = (double)suma / kt;
+    cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; vid &lt;&lt; endl;
+}</code></pre>
+<p>Pavyzdyje: suma = 4 + 7 + 3 = 14, <code>kt</code> = 3, vidurkis 14 / 3 = 4.666… → 4.67.</p>
+<h4>Visa programa</h4>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+using namespace std;
+
+int main() {
+    int n, a[50];
+    int teig[50], neig[50];
+    int kt = 0, kn = 0;
+    cin &gt;&gt; n;
+    for (int i = 0; i &lt; n; i++) {
+        cin &gt;&gt; a[i];
+    }
+    for (int i = 0; i &lt; n; i++) {
+        if (a[i] &gt; 0) {
+            teig[kt] = a[i];
+            kt++;
+        } else if (a[i] &lt; 0) {
+            neig[kn] = a[i];
+            kn++;
+        }
+    }
+    cout &lt;&lt; "Teigiami:";
+    for (int i = 0; i &lt; kt; i++) {
+        cout &lt;&lt; " " &lt;&lt; teig[i];
+    }
+    cout &lt;&lt; endl &lt;&lt; "Neigiami:";
+    for (int i = 0; i &lt; kn; i++) {
+        cout &lt;&lt; " " &lt;&lt; neig[i];
+    }
+    cout &lt;&lt; endl;
+    if (kt == 0) {
+        cout &lt;&lt; "Teigiamu nera" &lt;&lt; endl;
+    } else {
+        int suma = 0;
+        for (int i = 0; i &lt; kt; i++) {
+            suma += teig[i];
+        }
+        cout &lt;&lt; "Teigiamu vidurkis: " &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; (double)suma / kt &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre>
+<h4>Kitas būdas: surikiuoti visą masyvą</h4>
+<p>Jei masyvą surikiuosime didėjimo tvarka, neigiami skaičiai atsidurs pradžioje, po jų – nuliai, o gale – teigiami. Bet tada dingsta pradinė įvedimo tvarka: iš <code>4 -2 0 7 -5 3</code> gaunama <code>-5 -2 0 3 4 7</code>. Todėl, kai reikia išlaikyti tvarką, skaičiai rūšiuojami į du masyvus, kaip parodyta aukščiau.</p>
+<pre><code>// burbulo metodas: didesni skaičiai „iškyla“ į galą
+for (int k = 0; k &lt; n - 1; k++) {
+    for (int i = 0; i &lt; n - 1 - k; i++) {
+        if (a[i] &gt; a[i + 1]) {
+            swap(a[i], a[i + 1]);
+        }
+    }
+}
+// trumpiau: sort(a, a + n);  (reikia #include &lt;algorithm&gt;)</code></pre>
+<h4>Dažnos klaidos</h4>
+<ul><li>Sąlyga <code>a[i] &gt;= 0</code> – tada ir nulis būtų laikomas teigiamu.</li>
+<li>Vidurkis dalijamas iš <code>n</code> (visų skaičių), o ne iš <code>kt</code> (teigiamų).</li>
+<li><code>suma / kt</code> be <code>(double)</code> – dalyba sveikoji, 14 / 3 = 4, o ne 4.67.</li>
+<li>Nepatikrinta, ar <code>kt</code> nėra 0 – dalyba iš nulio.</li>
+<li>Visi teigiami rašomi į tą pačią vietą <code>teig[0]</code>, nes pamirštama padidinti <code>kt</code>.</li></ul>
+`;
+const PN_Q = [
+  { t: 'mc', q: 'Kuri sąlyga atrenka tik teigiamus masyvo elementus?', a: ['a[i] > 0', 'a[i] >= 0', 'a[i] != 0', 'a[i] < 0'], c: 0, e: 'Nulis nėra teigiamas, todėl reikia griežto >.' },
+  { t: 'in', q: 'Ką išves programa?', code: 'int a[6] = {4, -2, 0, 7, -5, 3};\nint kt = 0;\nfor (int i = 0; i < 6; i++) {\n    if (a[i] > 0) {\n        kt++;\n    }\n}\ncout << kt;', ans: ['3'], e: 'Teigiami 4, 7 ir 3 – trys.' },
+  { t: 'in', q: 'Ką išves programa?', code: 'int teig[5] = {6, 1, 8};\nint kt = 3, suma = 0;\nfor (int i = 0; i < kt; i++) {\n    suma += teig[i];\n}\ncout << suma / kt;', ans: ['5'], e: '6 + 1 + 8 = 15, 15 / 3 = 5.' },
+  { t: 'mc', q: 'Teigiamų skaičių vidurkis skaičiuojamas: suma dalijama iš…', a: ['teigiamų skaičių kiekio kt', 'visų skaičių kiekio n', 'didžiausio teigiamo skaičiaus', 'neigiamų skaičių kiekio kn'], c: 0, e: 'Vidurkis – tų skaičių, kurie sudėti, suma, padalyta iš jų kiekio.' },
+  { t: 'mc', q: 'Kodėl rašoma (double)suma / kt, o ne suma / kt?', a: ['Kad dalyba būtų reali ir neprarastume trupmeninės dalies', 'Kad suma būtų didesnė', 'Kad nebūtų dalybos iš nulio', 'Kad rezultatas būtų sveikasis skaičius'], c: 0, e: 'Dalijant du int, trupmeninė dalis atmetama: 14 / 3 = 4.' },
+  { t: 'mc', q: 'Rūšiuojant teigiamus skaičius į masyvą teig[], kam reikalingas skaitiklis kt?', a: ['Jis rodo, kiek skaičių jau įdėta ir į kurią vietą dėti kitą', 'Jis saugo teigiamų skaičių sumą', 'Jis rodo didžiausią teigiamą skaičių', 'Jis nereikalingas – galima rašyti teig[i]'], c: 0, e: 'teig[kt] = a[i]; kt++; – kiekvienas naujas skaičius dedamas į kitą laisvą vietą. Su teig[i] masyve liktų tarpų.' }
+];
+thIns('g8b', PN_TH); addQ('g8b', PN_Q);
+thIns('g10f', PN_TH); addQ('g10f', PN_Q.map(q => ({ ...q })));
+thIns('i2', PN_TH); addQ('i2', PN_Q.map(q => ({ ...q })));
+if (typeof TTH !== 'undefined') TTH.P81 = ['Teigiami ir neigiami skaičiai masyve'];
+
+TPARTS.P81 = {
+  g: ['Meteorologai užrašė temperatūros pokyčius: teigiamas skaičius rodo atšilimą, neigiamas – atšalimą, 0 – kad temperatūra nepakito.'],
+  r: ['Skaičius išsaugokite masyve ir surūšiuokite į du masyvus: teigiamų ir neigiamų. Nulis nėra nei teigiamas, nei neigiamas.', 'Teigiamų skaičių vidurkį skaičiuokite ciklu <code>for</code> per teigiamų masyvą.'],
+  d: ['Pirmoje eilutėje skaičių kiekis <i>n</i>, antroje – <i>n</i> sveikųjų skaičių.'],
+  o: ['Išveskite <code>Teigiami: </code> ir teigiamus skaičius įvedimo tvarka, kitoje eilutėje – <code>Neigiami: </code> ir neigiamus skaičius (jei tokių nėra – žodį <code>nera</code>).', 'Trečioje eilutėje – <code>Teigiamu vidurkis: </code> ir vidurkį dviejų skaitmenų po kablelio tikslumu arba <code>Teigiamu nera</code>.'],
+  l: ['1 ≤ n ≤ 50; −100 ≤ skaičiai ≤ 100.']
+};
+
 // ===== Programavimo užduočių paaiškinimai žingsnis po žingsnio (su masyvų indeksais) =====
 const EXPL = {
 P1: [
@@ -14751,6 +14938,7 @@ P76: { g: 'Romos imperatorius Julijus Cezaris slaptus laiškus šifravo, kiekvie
 P77: { plan: ['Nuskaityk <code>s</code>, <code>p</code> ir <code>m</code>; <code>s</code> laikyk <code>double</code>.', 'Kasmet: <code>s = s + s * p / 100</code>.', 'Kiekvienais metais išvesk metų numerį ir sumą su <code>setprecision(2)</code>.'] },
 P78: { plan: ['Nuskaityk <code>h</code> ir <code>k</code>.', 'Ciklu: <code>h = h * k / 100</code>, padidink atšokimų skaičių ir išvesk aukštį.', 'Kartok, kol <code>h &gt;= 0.1</code> (paskutinis išvestas atšokimas jau žemesnis).'] },
 P79: { plan: ['Kasmet: <code>prieaugis = z * p / 100</code> (sveikoji dalyba), <code>z += prieaugis</code>.', 'Jei <code>z &gt; r</code>, tai <code>z = r</code> (daugiau maisto saloje nėra).', 'Pirmus metus, kai pasiekta riba, įsimink tik vieną kartą.'] },
+P81: { plan: ['Nuskaityk skaičius į masyvą <code>a[]</code>.', 'Sukurk du masyvus <code>teig[]</code>, <code>neig[]</code> ir skaitiklius <code>kt = 0</code>, <code>kn = 0</code>.', 'Ciklu: jei <code>a[i] &gt; 0</code> – <code>teig[kt] = a[i]; kt++;</code>, jei <code>a[i] &lt; 0</code> – <code>neig[kn] = a[i]; kn++;</code>, nulį praleisk.', 'Išvesk abu masyvus; jei kuris tuščias – „nera“.', 'Vidurkis: ciklu <code>for</code> susumuok <code>teig[0]</code> … <code>teig[kt − 1]</code> ir padalyk <code>(double)suma / kt</code>; jei <code>kt == 0</code> – „Teigiamu nera“.'] },
 P80: { plan: ['Pradžia: nesirgę <code>n − s</code>, serga <code>s</code>, pasveikę 0.', 'Kasdien pirmiau apskaičiuok naujus susirgusius ir pasveikusius iš dienos pradžios reikšmių, tik tada keisk kintamuosius.', 'Nauji negali viršyti nesirgusių; kiekvieną dieną išvesk tris skaičius ir atnaujink didžiausią sergančių skaičių.'] }
 };
 
@@ -14789,6 +14977,14 @@ function tPrepHTML(t, con) {
   const th = cs.length ? `<details class="tconc"><summary>Teorija šiai užduočiai (${cs.length} ${plur(cs.length, 'tema', 'temos', 'temų')})</summary><p class="muted">Šias C++ žinias naudoja užduoties sprendimas. Kiekviena tema – su pavyzdžiu ir eilučių paaiškinimais.</p>${cs.map(c => { const code = c.id === 'io' && con ? TCONC_IO_CON : c.c, d = c.id === 'io' && con ? 'Duomenys įvedami klaviatūra su <code>cin</code>, rezultatai išvedami į ekraną su <code>cout</code>. Egzamine tas pats daroma su failais: <code>ifstream fin</code> ir <code>ofstream fout</code>.' : c.d; return `<details class="tcc"><summary>${c.t}</summary><p>${d}</p>${C(code)}<details class="codehelp"><summary>Paaiškinimas kiekvienai eilutei</summary>${codeExplainHTML(code)}</details></details>`; }).join('')}</details>` : '';
   return plan + th;
 }
+
+EXPL.P81 = [
+ 'Skaičius laikome masyve: <code>a[0] = 4</code>, <code>a[1] = −2</code>, <code>a[2] = 0</code>, <code>a[3] = 7</code>, <code>a[4] = −5</code>, <code>a[5] = 3</code>.',
+ '<code>a[0] = 4 &gt; 0</code> → <code>teig[0] = 4</code>, <code>kt = 1</code>. <code>a[1] = −2 &lt; 0</code> → <code>neig[0] = −2</code>, <code>kn = 1</code>. <code>a[2] = 0</code> – nei teigiamas, nei neigiamas, praleidžiamas.',
+ '<code>a[3] = 7</code> → <code>teig[1] = 7</code>, <code>kt = 2</code>. <code>a[4] = −5</code> → <code>neig[1] = −5</code>, <code>kn = 2</code>. <code>a[5] = 3</code> → <code>teig[2] = 3</code>, <code>kt = 3</code>.',
+ 'Išvedame <code>teig[0..2]</code> = 4 7 3 ir <code>neig[0..1]</code> = −2 −5.',
+ 'Vidurkis: ciklu sudedame <code>teig[0] + teig[1] + teig[2]</code> = 4 + 7 + 3 = 14 ir daliname iš <code>kt</code>: 14 / 3 = 4.666… → 4.67.'
+];
 
 // ===== Programa =====
 {
