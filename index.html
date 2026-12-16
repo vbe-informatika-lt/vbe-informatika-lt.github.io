@@ -14336,6 +14336,49 @@ TPARTS.P81 = {
   l: ['1 ≤ n ≤ 50; −100 ≤ skaičiai ≤ 100.']
 };
 
+// ===== Užduočių sąlygų patikslinimai (peržiūra 2026-12-16) =====
+(function () {
+  const P = TPARTS;
+  const add = (id, k, s) => { (P[id][k] ||= []).push(s); };
+  const rep = (id, k, i, s) => { P[id][k][i] = s; };
+  const fixed = [];
+  const F = (id, fn) => { if (P[id]) { fn(); fixed.push(id); } };
+
+  F('P1', () => rep('P1', 'o', 0, 'Į failą <code>Rezultatai.txt</code> kiekvienam mokiniui (ta pačia tvarka kaip duomenyse) įrašykite eilutę: vardą ir pažymių vidurkį dviejų skaitmenų po kablelio tikslumu, atskirtus tarpu.'));
+  F('P2', () => add('P2', 'o', 'Jei kelių eilučių suma vienoda ir didžiausia, nurodykite pirmąją faile.'));
+  F('P4', () => { rep('P4', 'o', 0, 'Į failą <code>Rezultatai.txt</code> įrašykite knygas, kurių įvertinimų vidurkis ne mažesnis nei 4 (t. y. 4.00 ir daugiau), ta pačia tvarka kaip duomenyse: kiekvienoje eilutėje – pavadinimą ir vidurkį dviejų skaitmenų tikslumu, atskirtus tarpu.'); add('P4', 'o', 'Jei tinkamų knygų nėra, įrašykite tik eilutę <code>Tinkamu: 0</code>.'); });
+  F('P6', () => add('P6', 'o', 'Skirtingas reikšmes antroje eilutėje atskirkite tarpais.'));
+  F('P11', () => {
+    add('P11', 'r', '„Per mažai“ reiškia, kad sandėlyje esantis kiekis mažesnis už užsakomą. Jei kiekiai lygūs, užsakymas įvykdomas ir prekės likutis tampa 0.');
+    add('P11', 'r', 'Užsakymas gali būti ir tokios prekės, kurios sandėlyje nėra – tada rašoma <code>Nera</code>.');
+    P.P11.l = ['1 ≤ n ≤ 50; 1 ≤ m ≤ 100; prekių kodai skirtingi, be tarpų; kiekiai – sveikieji skaičiai nuo 0 iki 1000; vieneto kaina nuo 0.10 iki 99.99 su dviem skaitmenimis po taško.'];
+  });
+  F('P14', () => add('P14', 'o', 'Sąrašo elementus atskirkite tarpais.'));
+  F('P23', () => add('P23', 'o', 'Jei pašalinus neaugusius augalų neliko, po antraštės <code>Rusys:</code> daugiau nieko nerašykite.'));
+  F('P41', () => add('P41', 'o', 'Poslinkis <i>k</i> gali būti didesnis už <i>n</i>: paslinkus per <i>n</i> pozicijų, masyvas grįžta į pradinę padėtį, todėl pakanka paslinkti per <code>k % n</code> pozicijų.'));
+  F('P43', () => add('P43', 'o', 'Kai <i>n</i> = 1, seka sudaryta tik iš skaičiaus 1, o veiksmų skaičius lygus 0.'));
+  F('P47', () => add('P47', 'o', 'Žvaigždutės vienoje eilutėje rašomos be tarpų.'));
+  F('P65', () => {
+    P.P65.d = ['Įvedami du sveikieji skaičiai: pirmiau tikslas <i>t</i> (eurais), paskui savaitės įnašas <i>s</i> (eurais).'];
+    add('P65', 'o', 'Kiek liks virš tikslo – sutaupyta suma minus <i>t</i>; jei sutaupyta lygiai <i>t</i>, išveskite 0.');
+  });
+  F('P69', () => add('P69', 'o', 'Matavimas skaičiuojamas į <code>Dege</code>, jei po to matavimo (įvertinus įjungimą ar išjungimą) lempa dega.'));
+  F('P77', () => add('P77', 'o', 'Tarpinių sumų neapvalinkite – apvalinama tik išvedant.'));
+  F('P78', () => {
+    P.P78.d = ['Įvedami du sveikieji skaičiai: pradinis aukštis <i>h</i> metrais ir procentai <i>k</i>.'];
+    add('P78', 'r', 'Kiekvieno atšokimo aukštis lygus ankstesniam aukščiui, padaugintam iš <i>k</i> / 100. Pirmasis atšokimas skaičiuojamas nuo aukščio <i>h</i>.');
+  });
+  F('P79', () => rep('P79', 'o', 1, 'Paskutinėje eilutėje – <code>Riba pasiekta: </code> ir metų, kai zuikių skaičius pirmą kartą tapo lygus <i>r</i>, numerį arba 0, jei riba nepasiekta.'));
+
+  // sąlygos tekstas (naudojamas egzamine, darbuose, spausdinant) sutapatinamas su pataisytomis dalimis
+  const lbl = (t, k) => k === 'd' ? (t.io === 'con' ? 'Duomenys (įvedami klaviatūra).' : 'Duomenys.') : k === 'o' ? (t.io === 'con' ? 'Rezultatas (išvedamas į ekraną).' : 'Rezultatas.') : '';
+  fixed.forEach(id => {
+    const t = TASKS.find(x => x.id === id), S = P[id]; if (!t) return;
+    const par = (k, b) => (S[k] && S[k].length) ? `<p>${b ? `<b>${b}</b> ` : ''}${S[k].join(' ').replace(/\n/g, '<br>')}</p>` : '';
+    t.text = par('g') + par('r') + par('d', lbl(t, 'd')) + par('o', lbl(t, 'o')) + par('l', 'Ribojimai.');
+  });
+})();
+
 // ===== Programavimo užduočių paaiškinimai žingsnis po žingsnio (su masyvų indeksais) =====
 const EXPL = {
 P1: [
