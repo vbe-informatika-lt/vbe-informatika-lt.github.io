@@ -1108,7 +1108,7 @@ body.present .calcfab,body.present .calc{display:none!important}
 @media (max-width:640px){.etq{grid-template-columns:1fr}}
 .btreq label{font-weight:400}
 
-.wsteps{margin:.4em 0 0;padding-left:1.4em}.wsteps li{margin:.35em 0;line-height:1.55}.wsteps code{overflow-wrap:anywhere}
+.wsteps{margin:.4em 0 0;padding-left:1.4em}.wsteps table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.5em 0;font-size:.92em}.wsteps li{margin:.35em 0;line-height:1.55}.wsteps code{overflow-wrap:anywhere}
 .bezfig{margin:1em 0;text-align:center}.bezfig figcaption{font-size:.9em;color:var(--mut)}
 .prose pre+.cxth{margin:-6px 0 16px}
 .cxth .cxr{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.cxth .cxr>code{white-space:pre-wrap;overflow-wrap:anywhere}.cxr.cxe{min-height:6px;padding:0}
@@ -5059,11 +5059,14 @@ int main() {
 },
 {
   id: 'P52', mod: 'i2', io: 'con', title: 'Ilgiausia didėjanti atkarpa', inFile: 'Duomenys.txt', outFile: 'Rezultatai.txt',
-  text: `<p>Pirmoje eilutėje dienų skaičius <i>n</i>, antroje – kiekvienos dienos temperatūra. Raskite ilgiausią iš eilės einančių dienų atkarpą, kurioje temperatūra kasdien <b>griežtai kilo</b>. Išveskite <code>Ilgis: </code> ir atkarpos ilgį, kitoje eilutėje – <code>Pradzia: </code> ir pirmosios jos dienos numerį (dienos numeruojamos nuo 1). Jei tokių atkarpų kelios, nurodykite ankstyviausią.</p>
+  text: `<p>Meteorologijos stotis kiekvieną dieną užrašo vidutinę dienos temperatūrą. Pavasarį orai šyla netolygiai, todėl norima sužinoti, kiek ilgiausiai temperatūra kilo be pertraukos ir nuo kurios dienos tai prasidėjo.</p>
+<p><b>Kylanti atkarpa</b> – kelios iš eilės einančios dienos, kurių kiekvienos temperatūra <b>griežtai didesnė</b> už ankstesnės dienos temperatūrą. Jei temperatūra nepasikeitė arba nukrito, atkarpa nutrūksta, o nuo tos dienos prasideda nauja. Atkarpos <b>ilgis</b> – kiek dienų joje yra, įskaitant pirmąją. Pavyzdžiui, temperatūros 2, 4, 6, 8 sudaro 4 dienų atkarpą. Viena diena taip pat yra atkarpa, kurios ilgis 1. Raskite ilgiausią kylančią atkarpą ir jos pirmosios dienos numerį.</p>
+<p><b>Duomenys.</b> Pirmoje eilutėje – dienų skaičius <i>n</i>. Antroje eilutėje – <i>n</i> sveikųjų skaičių, atskirtų tarpais: 1-osios, 2-osios, …, <i>n</i>-osios dienos temperatūra (°C).</p>
+<p><b>Rezultatas.</b> Pirmoje eilutėje išveskite <code>Ilgis: </code> ir ilgiausios kylančios atkarpos ilgį (dienų skaičių). Antroje eilutėje – <code>Pradzia: </code> ir pirmosios tos atkarpos dienos numerį (dienos numeruojamos nuo 1). Jei yra kelios vienodo ilgio ilgiausios atkarpos, nurodykite tą, kuri prasideda anksčiausiai. Jei temperatūra nė karto nepakilo, ilgiausia atkarpa yra viena diena: išveskite <code>Ilgis: 1</code> ir <code>Pradzia: 1</code>.</p>
 <p><b>Ribojimai.</b> 1 ≤ n ≤ 1000; −30 ≤ temperatūra ≤ 35.</p>`,
   sample: `8
 3 5 7 7 2 4 6 8`,
-  explain: 'Atkarpa 3 5 7 (dienos 1–3) ilgio 3, tada 7 = 7 – kilimas nutrūksta. Atkarpa 2 4 6 8 (dienos 5–8) ilgio 4 – ilgiausia.',
+  explain: 'Atkarpa 3, 5, 7 (dienos 1–3) ilgio 3; 4-ąją dieną vėl 7 – temperatūra nepakilo, todėl kilimas nutrūksta. Atkarpa 2, 4, 6, 8 (dienos 5–8) ilgio 4 – ilgiausia.',
   hints: ['Laikyk dabartinės atkarpos ilgį ir pradžią; jei a[i] > a[i − 1], ilgis++, kitaip pradėk naują atkarpą nuo i.', 'Po kiekvieno žingsnio palygink su geriausia rasta.', 'Atkarpa iš vienos dienos irgi tinka – ilgis 1.'],
   solve(inp) { const v = t7n(inp); const n = v[0], a = v.slice(1, 1 + n); let bl = 1, bp = 1, l = 1, p = 1; for (let i = 1; i < n; i++) { if (a[i] > a[i - 1]) l++; else { l = 1; p = i + 1; } if (l > bl) { bl = l; bp = p; } } return `Ilgis: ${bl}\nPradzia: ${bp}`; },
   gen(big) { const n = big ? rnd(300, 1000) : rnd(1, 10); let t = rnd(-10, 10); return n + '\n' + Array.from({ length: n }, () => (t = Math.max(-30, Math.min(35, t + rnd(-3, 4))))).join(' '); },
@@ -13228,16 +13231,23 @@ const TPARTS = {
 ]
 },
 "P52": {
-"g": [],
-"d": [
-"Pirmoje eilutėje dienų skaičius <i>n</i>, antroje – kiekvienos dienos temperatūra."
+"g": [
+"Meteorologijos stotis kiekvieną dieną užrašo vidutinę dienos temperatūrą. Pavasarį orai šyla netolygiai, todėl norima sužinoti, kiek ilgiausiai temperatūra kilo be pertraukos ir nuo kurios dienos tai prasidėjo."
 ],
 "r": [
-"Raskite ilgiausią iš eilės einančių dienų atkarpą, kurioje temperatūra kasdien <b>griežtai kilo</b>."
+"<b>Kylanti atkarpa</b> – kelios iš eilės einančios dienos, kurių kiekvienos temperatūra <b>griežtai didesnė</b> už ankstesnės dienos temperatūrą. Jei temperatūra nepasikeitė arba nukrito, atkarpa nutrūksta, o nuo tos dienos prasideda nauja.",
+"Atkarpos <b>ilgis</b> – kiek dienų joje yra, įskaitant pirmąją. Pavyzdžiui, temperatūros 2, 4, 6, 8 sudaro 4 dienų atkarpą. Viena diena taip pat yra atkarpa, kurios ilgis 1.",
+"Raskite ilgiausią kylančią atkarpą ir jos pirmosios dienos numerį."
+],
+"d": [
+"Pirmoje eilutėje – dienų skaičius <i>n</i>.",
+"Antroje eilutėje – <i>n</i> sveikųjų skaičių, atskirtų tarpais: 1-osios, 2-osios, …, <i>n</i>-osios dienos temperatūra (°C)."
 ],
 "o": [
-"Išveskite <code>Ilgis: </code> ir atkarpos ilgį, kitoje eilutėje – <code>Pradzia: </code> ir pirmosios jos dienos numerį (dienos numeruojamos nuo 1).",
-"Jei tokių atkarpų kelios, nurodykite ankstyviausią."
+"Pirmoje eilutėje išveskite <code>Ilgis: </code> ir ilgiausios kylančios atkarpos ilgį (dienų skaičių).",
+"Antroje eilutėje – <code>Pradzia: </code> ir pirmosios tos atkarpos dienos numerį (dienos numeruojamos nuo 1).",
+"Jei yra kelios vienodo ilgio ilgiausios atkarpos, nurodykite tą, kuri prasideda anksčiausiai.",
+"Jei temperatūra nė karto nepakilo, ilgiausia atkarpa yra viena diena: išveskite <code>Ilgis: 1</code> ir <code>Pradzia: 1</code>."
 ],
 "l": [
 "1 ≤ n ≤ 1000; −30 ≤ temperatūra ≤ 35."
@@ -14644,10 +14654,12 @@ P51: [
  'Vidurkis: (4 + 7 + 3) / 3.0 = 14 / 3.0 = 4.666… → 4.67.'
 ],
 P52: [
- 'Masyvas: <code>t[0..7] = 3 5 7 7 2 4 6 8</code>. Kintamieji: <code>dab</code> – dabartinės atkarpos ilgis, <code>geriaus</code> ir <code>prad</code>.',
- '<code>t[1] &gt; t[0]</code> → dab = 2; <code>t[2] &gt; t[1]</code> → dab = 3 → geriaus = 3, prad = 1. <code>t[3] = t[2]</code> – kilimas nutrūksta, dab = 1.',
- '<code>t[4] = 2 &lt; 7</code> → dab = 1 (atkarpa prasideda 5-ąją dieną). <code>t[5]</code>, <code>t[6]</code>, <code>t[7]</code> kyla → dab = 2, 3, 4.',
- '4 &gt; 3 → geriaus = 4, prad = 5. Keičiama tik kai griežtai ilgesnė, todėl esant lygioms lieka ankstyvesnė.'
+ 'Temperatūras laikome masyve: <code>a[0] = 3</code>, <code>a[1] = 5</code>, <code>a[2] = 7</code>, <code>a[3] = 7</code>, <code>a[4] = 2</code>, <code>a[5] = 4</code>, <code>a[6] = 6</code>, <code>a[7] = 8</code>.',
+ 'Kintamieji: <code>ilg</code> ir <code>prad</code> – dabartinės kylančios atkarpos ilgis ir pirmoji diena; <code>geriausias</code> ir <code>gPrad</code> – ilgiausios iki šiol rastos atkarpos ilgis ir pradžia. Pradžioje visi lygūs 1: viena diena jau yra atkarpa, prasidedanti 1-ąją dieną.',
+ 'Ciklu nuo <code>i = 1</code> lyginame kiekvieną dieną su ankstesne: jei <code>a[i] &gt; a[i − 1]</code>, atkarpa tęsiasi (<code>ilg++</code>), kitaip nauja atkarpa prasideda nuo šios dienos (<code>ilg = 1</code>, <code>prad = i + 1</code>). Po to, jei <code>ilg &gt; geriausias</code>, įsimename naują geriausią.<table><thead><tr><th><code>i</code></th><th>Palyginimas</th><th>Kyla?</th><th><code>ilg</code></th><th><code>prad</code></th><th><code>geriausias</code></th><th><code>gPrad</code></th></tr></thead><tbody><tr><td>1</td><td>5 &gt; 3</td><td>taip</td><td>2</td><td>1</td><td>2</td><td>1</td></tr><tr><td>2</td><td>7 &gt; 5</td><td>taip</td><td>3</td><td>1</td><td>3</td><td>1</td></tr><tr><td>3</td><td>7 &gt; 7</td><td>ne</td><td>1</td><td>4</td><td>3</td><td>1</td></tr><tr><td>4</td><td>2 &gt; 7</td><td>ne</td><td>1</td><td>5</td><td>3</td><td>1</td></tr><tr><td>5</td><td>4 &gt; 2</td><td>taip</td><td>2</td><td>5</td><td>3</td><td>1</td></tr><tr><td>6</td><td>6 &gt; 4</td><td>taip</td><td>3</td><td>5</td><td>3 (3 nėra daugiau už 3)</td><td>1</td></tr><tr><td>7</td><td>8 &gt; 6</td><td>taip</td><td>4</td><td>5</td><td>4</td><td>5</td></tr></tbody></table>',
+ 'Kai <code>i = 3</code>, temperatūra nepakilo (7 lygu 7) – „griežtai kilo“ reiškia <code>&gt;</code>, ne <code>&gt;=</code>, todėl kilimas nutrūksta.',
+ 'Kai <code>i = 6</code>, antroji atkarpa tokio pat ilgio (3) kaip pirmoji, bet geriausia nekeičiama, nes tikrinama <code>ilg &gt; geriausias</code>. Taip esant lygioms atkarpoms lieka ankstyvesnė.',
+ 'Rezultatas: <code>geriausias = 4</code> (dienos 5–8: 2, 4, 6, 8), <code>gPrad = 5</code> → Ilgis: 4, Pradzia: 5.'
 ],
 P53: [
  'Masyvas: <code>a[0..6] = 80 95 70 95 80 60 80</code>.',
@@ -14693,8 +14705,8 @@ P59: [
 ],
 P60: [
  'Žodis simetriškas, jei kiekvienam <code>i &lt; ilgis / 2</code> galioja <code>s[i] == s[ilgis − 1 − i]</code>.',
- '„savas“: <code>s[0] = s[4]</code> (s), <code>s[1] = s[3]</code> (a) → TAIP. „upe“: <code>s[0] = u</code>, <code>s[2] = e</code> → NE.',
- '„sulus“: s = s, u = u → TAIP. „abba“: <code>s[0] = s[3]</code>, <code>s[1] = s[2]</code> → TAIP.',
+ '„savas“: <code>s[0] == s[4]</code> (abu s), <code>s[1] == s[3]</code> (abu a) → TAIP. „upe“: <code>s[0]</code> yra u, o <code>s[2]</code> – e, jie nelygūs → NE.',
+ '„sulus“: s ir s, u ir u sutampa → TAIP. „abba“: <code>s[0] == s[3]</code>, <code>s[1] == s[2]</code> → TAIP.',
  'Simetriškų 3.'
 ],
 P61: [
@@ -14891,8 +14903,7 @@ P50: { g: 'Kėlimas laipsniu – tai daugyba iš to paties skaičiaus kelis kart
   plan: ['Funkcijoje <code>laipsnis(a, n)</code>: <code>long long r = 1;</code>, ciklu <code>n</code> kartų <code>r = r * a</code>; grąžink <code>r</code>.', 'Kai <code>n = 0</code>, ciklas nevyksta – grąžinama 1.', 'Kiekvienai porai išvesk <code>a^n = rezultatas</code>.'] },
 P51: { g: 'Iš skaičių sąrašo reikia atskirti teigiamus ir apskaičiuoti jų vidurkį.',
   plan: ['Nuskaityk skaičius į masyvą <code>a[]</code>.', 'Ciklu skaičiuok ir sumuok tik tuos, kurių <code>a[i] &gt; 0</code> (nulis nėra teigiamas).', 'Jei teigiamų yra – vidurkis <code>(double)suma / kiek</code>, kitaip išvesk nurodytą pranešimą.'] },
-P52: { g: 'Pavasarį orai šyla netolygiai. Reikia rasti ilgiausią laikotarpį, kai temperatūra kasdien kilo.',
-  plan: ['Nuskaityk temperatūras į <code>t[]</code>. Kintamieji: <code>dab</code> – dabartinės atkarpos ilgis, <code>ilg</code> ir <code>prad</code> – geriausios.', 'Jei <code>t[i] &gt; t[i − 1]</code>, <code>dab++</code>; kitaip atkarpa prasideda iš naujo: <code>dab = 1</code>.', 'Kai <code>dab &gt; ilg</code>, įsimink ilgį ir pradžią <code>i − dab + 2</code> (numeruojant nuo 1).'] },
+P52: { plan: ['Nuskaityk temperatūras į masyvą <code>a[]</code>.', 'Kintamieji: <code>ilg</code>, <code>prad</code> – dabartinė atkarpa; <code>geriausias</code>, <code>gPrad</code> – geriausia rasta. Pradžioje visi lygūs 1.', 'Ciklu nuo <code>i = 1</code>: jei <code>a[i] &gt; a[i − 1]</code> – <code>ilg++</code>; kitaip <code>ilg = 1</code>, <code>prad = i + 1</code> (dienos numeruojamos nuo 1).', 'Po to, jei <code>ilg &gt; geriausias</code>, įsimink <code>geriausias = ilg</code> ir <code>gPrad = prad</code>. Griežtas <code>&gt;</code> palieka ankstyvesnę iš lygių atkarpų.'] },
 P53: { g: 'Konkurse reikia rasti antrąją vietą – antrą pagal dydį skirtingą taškų sumą.',
   plan: ['Nuskaityk taškus į <code>a[]</code> ir rask didžiausią reikšmę.', 'Antrą kartą eik per masyvą ir rask didžiausią tarp tų, kurie mažesni už didžiausią.', 'Jei tokios nėra – išvesk „Antros vietos nera“; kitaip suskaičiuok, kiek <code>a[i]</code> jai lygūs.'] },
 P54: { g: 'Į surikiuotą sąrašą reikia įterpti naują reikšmę, nesugadinant tvarkos.',
