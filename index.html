@@ -11849,7 +11849,8 @@ function cxFallback(l) {
 function cxLine0(l, ctx) {
   let m;
   if ((m = l.match(/^else\s+(?!if\b)(?!\{)(.+;)$/))) return 'kitu atveju: ' + (cxLine0(m[1], ctx) || cxFallback(m[1]) || `<code>${esc(m[1])}</code>`);
-  if ((m = l.match(/^vector<(.+?)>\s+(\w+)\((\w+)\);$/))) return `vektorius <code>${m[2]}</code> iš <code>${m[3]}</code> elementų (indeksai nuo 0)`;
+  if ((m = l.match(/^vector<(.+?)>\s+(\w+)\((\w+)\);$/))) return `sukuriamas vektorius <code>${m[2]}</code> iš <code>${m[3]}</code> elementų, visi lygūs 0 (indeksai nuo 0)`;
+  if ((m = l.match(/^vector<(.+?)>\s+(\w+)\((\w+),\s*(.+)\);$/))) return `sukuriamas vektorius <code>${m[2]}</code> iš <code>${m[3]}</code> elementų, visi lygūs <code>${esc(m[4])}</code>`;
   if (/^<</.test(l)) return 'tęsiamas išvedimas: ' + cxOut(cxParts(l.replace(/^<<\s*/, '').replace(/;$/, '')));
   if ((m = l.match(/^(cout|fout|fr|ss)\s*<<\s*(.+?);?$/))) return (m[1] === 'cout' ? 'į ekraną išvedama: ' : m[1] === 'ss' ? 'į eilutės srautą rašoma: ' : 'į failą įrašoma: ') + cxOut(cxParts(m[2])) + (/;$/.test(l) ? '' : ' (tęsinys kitoje eilutėje)');
   if ((m = l.match(/^((?:const\s+)?[\w<>:]+)\s+([A-Z]\w*)\((.*)\)\s*;$/)) && !/^(return|else)$/.test(m[1])) return `funkcijos <code>${m[2]}</code> antraštė (prototipas): pati funkcija aprašyta žemiau, o čia nurodoma, ką ji gauna ir grąžina`;
@@ -11915,7 +11916,7 @@ function cxLine0(l, ctx) {
   if ((m = l.match(/^swap\((.+),\s*(.+)\);$/))) return `sukeičiamos <code>${esc(m[1])}</code> ir <code>${esc(m[2])}</code> reikšmės`;
   if ((m = l.match(/^sort\((\w+)\.begin\(\),\s*\w+\.end\(\)(,.*)?\)?;?$/))) return `vektorius <code>${m[1]}</code> surikiuojamas${m[2] ? ' pagal lyginimo funkciją' : ' didėjimo tvarka'}`;
   if ((m = l.match(/^sort\((\w+),\s*\w+\s*\+\s*(\w+)(,.*)?\);$/))) return `masyvo <code>${m[1]}</code> pirmi ${m[2]} elementai surikiuojami${m[3] ? ' pagal lyginimo funkciją' : ' didėjimo tvarka'}`;
-  if ((m = l.match(/^(\w+)\.push_back\((.+)\);$/))) return `į <code>${m[1]}</code> galą pridedamas elementas`;
+  if ((m = l.match(/^(\w+)\.push_back\((.+)\);$/))) return `į <code>${m[1]}</code> galą pridedama <code>${esc(m[2])}</code> reikšmė – vektorius pailgėja vienu elementu`;
   if ((m = l.match(/^(\w+)\.erase\(\w+\.begin\(\)\s*\+\s*(\w+)\);$/))) return `iš <code>${m[1]}</code> pašalinamas elementas indeksu <code>${m[2]}</code> – tolesni pasislenka per vieną į kairę`;
   if ((m = l.match(/^(\w+)\.insert\(\w+\.begin\(\)\s*\+\s*(\w+),\s*(.+)\);$/))) return `į <code>${m[1]}</code> vietą <code>${m[2]}</code> įterpiama <code>${esc(m[3])}</code> – tolesni pasislenka į dešinę`;
   if ((m = l.match(/^(\w+)\.pop_back\(\);$/))) return `pašalinamas paskutinis <code>${m[1]}</code> elementas (eilutėje – paskutinis simbolis, pvz., Windows '\\r')`;
@@ -14031,6 +14032,113 @@ int n;                  // kiek elementų tikrai nuskaityta (n &lt;= CMax)</code
 <p>Taip aišku, ką reiškia skaičius 100, o prireikus didesnio masyvo keičiama tik viena eilutė. Paprasto masyvo dydis turi būti konstanta, o tikrasis elementų kiekis <code>n</code> – atskiras kintamasis. Plačiau apie konstantas – 9 klasės temoje „C++ pradmenys“.</p>
 `);
 
+// ---------- Vektoriai (vector) – 10 kl. ir VBE II dalis ----------
+const VEC_TH = `
+<h3>Vektoriai (vector)</h3>
+<p><b>Vektorius</b> – masyvas, kurio dydis gali keistis programos vykdymo metu. Jis aprašytas bibliotekoje <code>&lt;vector&gt;</code>. Elementai, kaip ir masyve, numeruojami nuo 0: <code>a[0]</code>, <code>a[1]</code>, …, <code>a[a.size() - 1]</code>. Vektorius patogus, kai iš anksto nežinoma, kiek bus duomenų: nereikia spėti didžiausio kiekio <code>CMax</code>.</p>
+<h4>Kaip aprašyti vektorių</h4>
+<pre><code>#include &lt;vector&gt;
+using namespace std;
+
+vector&lt;int&gt; a;                  // tuščias vektorius
+vector&lt;int&gt; b(5);               // 5 elementai, visi lygūs 0
+vector&lt;double&gt; c(3, 1.5);       // 3 elementai, visi lygūs 1.5
+vector&lt;int&gt; d = {4, 7, 1};      // trys nurodyti elementai
+vector&lt;string&gt; vardai;          // tuščias eilučių vektorius
+vector&lt;Mokinys&gt; m;              // tuščias struktūrų vektorius</code></pre>
+<h4>Svarbiausi veiksmai</h4>
+<table><thead><tr><th>Veiksmas</th><th>Ką daro</th><th>Pavyzdys (a = {4, 7, 1})</th></tr></thead><tbody>
+<tr><td><code>a.push_back(x)</code></td><td>prideda <code>x</code> į pabaigą</td><td><code>a.push_back(9)</code> → {4, 7, 1, 9}</td></tr>
+<tr><td><code>a.pop_back()</code></td><td>pašalina paskutinį elementą</td><td>→ {4, 7}</td></tr>
+<tr><td><code>a.size()</code></td><td>elementų skaičius</td><td>3</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code>-asis elementas (nuo 0)</td><td><code>a[1]</code> = 7</td></tr>
+<tr><td><code>a.front()</code>, <code>a.back()</code></td><td>pirmas ir paskutinis elementas</td><td>4 ir 1</td></tr>
+<tr><td><code>a.empty()</code></td><td>ar vektorius tuščias</td><td><code>false</code></td></tr>
+<tr><td><code>a.clear()</code></td><td>pašalina visus elementus</td><td>→ {}</td></tr>
+<tr><td><code>a.insert(a.begin() + i, x)</code></td><td>įterpia <code>x</code> į vietą <code>i</code>, kiti pasislenka į dešinę</td><td><code>a.insert(a.begin() + 1, 5)</code> → {4, 5, 7, 1}</td></tr>
+<tr><td><code>a.erase(a.begin() + i)</code></td><td>pašalina <code>i</code>-ąjį elementą, kiti pasislenka į kairę</td><td><code>a.erase(a.begin())</code> → {7, 1}</td></tr>
+<tr><td><code>sort(a.begin(), a.end())</code></td><td>surikiuoja didėjimo tvarka (reikia <code>&lt;algorithm&gt;</code>)</td><td>→ {1, 4, 7}</td></tr>
+</tbody></table>
+<h4>Duomenų skaitymas į vektorių</h4>
+<p>Kai faile nenurodyta, kiek bus skaičių, jie skaitomi, kol pavyksta, ir kiekvienas pridedamas į vektoriaus galą:</p>
+<pre><code>vector&lt;int&gt; a;
+int x;
+while (fin &gt;&gt; x) {
+    a.push_back(x);
+}
+cout &lt;&lt; "Nuskaityta: " &lt;&lt; a.size() &lt;&lt; endl;</code></pre>
+<p>Struktūrų vektorius pildomas taip pat: pirmiau užpildomas vienas struktūros kintamasis, tada jis pridedamas.</p>
+<pre><code>struct Mokinys {
+    string vardas;
+    int taskai;
+};
+
+vector&lt;Mokinys&gt; m;
+Mokinys x;
+while (fin &gt;&gt; x.vardas &gt;&gt; x.taskai) {
+    m.push_back(x);
+}</code></pre>
+<h4>Vektoriaus perėjimas ciklu</h4>
+<pre><code>int suma = 0;
+for (int i = 0; i &lt; (int)a.size(); i++) {
+    suma += a[i];
+}
+for (int x : a) {          // kiekvienam a elementui x
+    cout &lt;&lt; x &lt;&lt; " ";
+}
+for (Mokinys &amp;y : m) {     // &amp; – keičiamas pats elementas, ne jo kopija
+    y.taskai += 5;
+}</code></pre>
+<p><code>a.size()</code> grąžina beženklį skaičių, todėl jis paverčiamas į <code>int</code>. Ypač svarbu, kai vektorius tuščias: <code>a.size() - 1</code> tada būtų ne −1, o milžiniškas skaičius.</p>
+<h4>Vektorius funkcijose</h4>
+<pre><code>// &amp; – funkcija pildo main vektorių (be &amp; pildytų kopiją)
+void Skaityti(vector&lt;Mokinys&gt; &amp;m) {
+    ifstream fin("Duomenys.txt");
+    Mokinys x;
+    while (fin &gt;&gt; x.vardas &gt;&gt; x.taskai) {
+        m.push_back(x);
+    }
+}
+
+// const &amp; – vektorius nekopijuojamas ir funkcija jo nepakeis
+double Vidurkis(const vector&lt;Mokinys&gt; &amp;m) {
+    int suma = 0;
+    for (int i = 0; i &lt; (int)m.size(); i++) {
+        suma += m[i].taskai;
+    }
+    return (double)suma / m.size();
+}</code></pre>
+<h4>Masyvas ar vektorius?</h4>
+<table><thead><tr><th></th><th>Masyvas <code>int a[100]</code></th><th>Vektorius <code>vector&lt;int&gt; a</code></th></tr></thead><tbody>
+<tr><td>Dydis</td><td>nustatomas iš anksto, nekinta</td><td>didėja ir mažėja programos metu</td></tr>
+<tr><td>Kiekis</td><td>reikia atskiro kintamojo <code>n</code></td><td>žino pats: <code>a.size()</code></td></tr>
+<tr><td>Įterpimas, šalinimas</td><td>elementus pastumti ciklu</td><td><code>insert</code>, <code>erase</code>, <code>push_back</code>, <code>pop_back</code></td></tr>
+<tr><td>Perdavimas funkcijai</td><td>visada keičiamas originalas</td><td>reikia <code>&amp;</code>, kitaip perduodama kopija</td></tr>
+</tbody></table>
+<h4>Dažnos klaidos</h4>
+<ul><li><code>vector&lt;int&gt; a; a[0] = 4;</code> – klaida: tuščiame vektoriuje elemento <code>a[0]</code> nėra. Elementai pridedami su <code>push_back</code>.</li>
+<li>Indeksas už ribų (<code>a[a.size()]</code>) netikrinamas – programa gali „nulūžti“ arba gauti atsitiktinę reikšmę.</li>
+<li>Funkcijos parametras be <code>&amp;</code> – pakeitimai daromi kopijoje, o <code>main</code> vektorius lieka nepakitęs.</li>
+<li>Šalinant elementus cikle nuo pradžios, po <code>erase</code> kitas elementas „užima“ šalinamojo vietą ir praleidžiamas. Patogiau eiti nuo galo: <code>for (int i = (int)a.size() - 1; i &gt;= 0; i--)</code>.</li></ul>
+`;
+const VEC_Q = [
+  { t: 'mc', q: 'Kuris sakinys prideda reikšmę 5 į vektoriaus a pabaigą?', a: ['a.push_back(5);', 'a[a.size()] = 5;', 'a.add(5);', 'a.insert(5);'], c: 0, e: 'push_back padidina vektorių vienu elementu ir įrašo jį gale.' },
+  { t: 'in', q: 'Ką išves programa?', code: 'vector<int> a = {3, 8, 1};\na.push_back(6);\ncout << a.size();', ans: ['4'], e: 'Buvo 3 elementai, pridėtas dar vienas – 4.' },
+  { t: 'in', q: 'Ką išves programa?', code: 'vector<int> a = {3, 8, 1, 6};\na.erase(a.begin() + 1);\ncout << a[1];', ans: ['1'], e: 'Pašalinamas a[1] = 8, lieka {3, 1, 6}, todėl a[1] = 1.' },
+  { t: 'in', q: 'Ką išves programa?', code: 'vector<int> a = {5, 2, 9};\na.insert(a.begin(), 7);\ncout << a[0] + a[3];', ans: ['16'], e: 'Po įterpimo a = {7, 5, 2, 9}: 7 + 9 = 16.' },
+  { t: 'in', q: 'Ką išves programa?', code: 'vector<int> a = {4, 1, 7};\nsort(a.begin(), a.end());\na.pop_back();\ncout << a.back();', ans: ['4'], e: 'Surikiavus {1, 4, 7}, pašalinus paskutinį – {1, 4}; paskutinis elementas 4.' },
+  { t: 'mc', q: 'Kodėl funkcijos antraštėje void Skaityti(vector<int> &a) reikalingas &?', a: ['Kad funkcijos pridėti elementai liktų main vektoriuje', 'Kad vektorius būtų surikiuotas', 'Kad vektoriaus elementai būtų numeruojami nuo 1', 'Be & programa nesukompiliuojama'], c: 0, e: 'Be & funkcija gautų kopiją ir pildytų ją, o main vektorius liktų tuščias.' },
+  { t: 'mc', q: 'Kas nutiks įvykdžius vector<int> a; a[0] = 4; ?', a: ['Klaida: vektorius tuščias, elemento a[0] nėra', 'Vektorius taps {4}', 'a[0] taps 0', 'Vektorius automatiškai prailgės'], c: 0, e: 'Indeksu galima kreiptis tik į esamus elementus; pridėti reikia su push_back.' },
+  { t: 'mc', q: 'Kuo vektorius patogesnis už masyvą, kai įrašų skaičius faile nežinomas?', a: ['Jo dydis didėja pridedant elementus, todėl nereikia spėti didžiausio kiekio', 'Jis visada užima mažiau atminties', 'Jo elementai numeruojami nuo 1', 'Jame galima laikyti skirtingų tipų reikšmes'], c: 0, e: 'push_back prailgina vektorių tiek, kiek reikia.' }
+];
+(function () {
+  const m = MODS.find(x => x.id === 'ii4');
+  if (m && m.theory.includes('<h3>Funkcijos</h3>')) m.theory = m.theory.replace('<h3>Funkcijos</h3>', VEC_TH + '<h3>Funkcijos</h3>');
+  else thIns('ii4', VEC_TH);
+})();
+addQ('ii4', VEC_Q);
+thIns('g10f', VEC_TH); addQ('g10f', VEC_Q.map(q => ({ ...q })));
+
 // ===== Programavimo užduočių paaiškinimai žingsnis po žingsnio (su masyvų indeksais) =====
 const EXPL = {
 P1: [
@@ -14658,6 +14766,7 @@ const TCONC = [
   { id: 'avg', t: 'Vidurkis ir realioji dalyba', re: /\(double\)|\.0\b|setprecision/, d: 'Dalijant du sveikuosius skaičius, trupmeninė dalis atmetama (7 / 2 = 3). Reikia bent vieną paversti realiuoju: <code>(double)suma / n</code> arba <code>suma / 4.0</code>. Kiek skaitmenų po kablelio, nustato <code>fixed &lt;&lt; setprecision(2)</code>.', c: '#include <iomanip>\n\ndouble vid = (double)suma / n;\ncout << fixed << setprecision(2) << vid << endl;' },
   { id: 'mod', t: 'Sveikoji dalyba ir liekana', re: /\s%\s/, d: '<code>/</code> su sveikaisiais skaičiais – sveikoji dalyba, <code>%</code> – liekana. Taip atskiriami skaitmenys, tikrinamas lyginumas, paverčiamas laikas.', c: 'int x = 4071;\nint paskutinis = x % 10;   // 1\nx = x / 10;               // 407\nbool lyginis = (x % 2 == 0);' },
   { id: 'arr', t: 'Masyvai', re: /\w+\s+\w+\[(\w+|\d+)\]\s*(=|;)|\w+\[i\]/, d: 'Masyvas – daug to paties tipo reikšmių vienu vardu. Elementai numeruojami nuo 0: <code>a[0]</code>, <code>a[1]</code>, …, <code>a[n − 1]</code>. Dydį patogu aprašyti konstanta.', c: 'const int CMax = 100;\nint a[CMax];\nint n;\ncin >> n;\nfor (int i = 0; i < n; i++) {\n    cin >> a[i];\n}' },
+  { id: 'vec', t: 'Vektoriai (vector)', re: /vector</, d: 'Vektorius – masyvas, kurio dydis keičiasi: <code>push_back</code> prideda elementą į galą, <code>size()</code> grąžina kiekį, <code>a[i]</code> – elementas (nuo 0). Funkcijai perduodamas su <code>&amp;</code>, jei ji jį keičia.', c: 'vector<int> a;\nint x;\nwhile (cin >> x) {\n    a.push_back(x);\n}\nfor (int i = 0; i < (int)a.size(); i++) {\n    cout << a[i] << " ";\n}' },
   { id: 'struct', t: 'Struktūros', re: /struct\s/, d: 'Struktūra sujungia kelis vieno objekto duomenis. Laukas pasiekiamas tašku, o struktūrų masyve – <code>d[i].vardas</code>. Struktūroje gali būti ir masyvas.', c: 'struct Mokinys {\n    string vardas;\n    int k;\n    int p[10];\n};\n\nMokinys m[30];\ncin >> m[0].vardas >> m[0].k;' },
   { id: 'func', t: 'Funkcijos ir parametrai', re: /^(?!int main)(int|double|void|bool|string|long long)\s+[A-Za-z]\w*\([^)]*\)\s*\{/m, d: 'Funkcija atlieka vieną aiškų darbą. Parametras su <code>&amp;</code> perduodamas nuoroda – funkcija gali jį pakeisti; <code>const &amp;</code> – perduodama be kopijavimo ir nekeičiama.', c: 'int Suma(const int a[], int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++) {\n        s += a[i];\n    }\n    return s;\n}\n\nvoid Skaityti(int a[], int &n) {\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n}' },
   { id: 'find', t: 'Paieška: grąžinamas indeksas arba −1', re: /return -1|== -1/, d: 'Paieškos funkcija grąžina rasto elemento indeksą, o neradusi – −1. Taip grupuojami duomenys: jei grupės nėra, ji pridedama.', c: 'int Rasti(const string v[], int n, const string &x) {\n    for (int i = 0; i < n; i++) {\n        if (v[i] == x) {\n            return i;\n        }\n    }\n    return -1;\n}' },
